@@ -1,0 +1,479 @@
+/* CRAY BOX — Lightweight Arabic RTL Gaming Platform Launcher */
+
+:root {
+  --cb-bg: #121316;
+  --cb-surface: #1a1c21;
+  --cb-surface-hover: #20232a;
+  --cb-surface-locked: #16181c;
+  --cb-border: rgba(255, 255, 255, 0.09);
+  --cb-border-locked: rgba(255, 255, 255, 0.06);
+  --cb-text: #f5f5f4;
+  --cb-text-muted: #a8a29e;
+  --cb-text-subtle: #78716c;
+  --cb-accent: #f59e0b;
+  --cb-accent-hover: #fbbf24;
+  --cb-accent-ink: #121316;
+}
+
+#cray-launcher {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cb-bg);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 80% -10%, rgba(245, 158, 11, 0.11), transparent 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+  color: var(--cb-text);
+  font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  direction: rtl;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+#cray-launcher[data-hidden="true"] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#cray-launcher,
+#cray-launcher *,
+#cray-launcher *::before,
+#cray-launcher *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+.cb-header {
+  width: 100%;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+}
+
+.cb-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  direction: ltr;
+}
+
+.cb-logo-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.cb-brand-name {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--cb-text);
+  white-space: nowrap;
+}
+
+.cb-brand-name span {
+  color: var(--cb-accent);
+}
+
+.cb-header-note {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cb-text-muted);
+  white-space: nowrap;
+}
+
+/* Main Content */
+.cb-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+/* Featured Official Map Card */
+.cb-featured-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+  transition: border-color 180ms ease;
+}
+
+.cb-featured-card:hover {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.cb-featured-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #27241e;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(160deg, #3c3428 0%, #1c1b1a 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  overflow: hidden;
+}
+
+.cb-featured-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cb-featured-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 30px;
+}
+
+.cb-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cb-accent);
+  letter-spacing: 0.01em;
+}
+
+.cb-map-title {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--cb-text);
+  direction: ltr;
+  text-align: right;
+}
+
+.cb-map-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--cb-text-muted);
+}
+
+.cb-meta-line {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cb-text-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-meta-sep {
+  opacity: 0.55;
+}
+
+.cb-actions {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cb-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  min-width: 176px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cb-accent);
+  color: var(--cb-accent-ink);
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);
+  transition: background 140ms ease, transform 110ms ease, opacity 140ms ease;
+}
+
+.cb-play-btn:hover:not(:disabled) {
+  background: var(--cb-accent-hover);
+}
+
+.cb-play-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.cb-play-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.cb-play-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.cb-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(18, 19, 22, 0.28);
+  border-top-color: var(--cb-accent-ink);
+  animation: cb-spin 0.7s linear infinite;
+}
+
+@keyframes cb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cb-error-msg {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: #f87171;
+  min-height: 0;
+}
+
+/* Secondary Locked Community Cards */
+.cb-locked-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cb-locked-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: var(--cb-surface-locked);
+  border: 1px dashed rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  color: var(--cb-text-muted);
+}
+
+.cb-lock-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--cb-border-locked);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cb-text-subtle);
+}
+
+.cb-lock-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cb-locked-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cb-locked-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #d6d3d1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-locked-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cb-text-subtle);
+}
+
+/* Mobile Portrait (e.g. 390x844) */
+@media (max-width: 760px) {
+  .cb-header {
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  }
+
+  .cb-brand-name {
+    font-size: 1.1rem;
+  }
+
+  .cb-logo-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cb-header-note {
+    font-size: 0.78rem;
+  }
+
+  .cb-main {
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 16px max(16px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .cb-featured-card {
+    grid-template-columns: 1fr;
+    border-radius: 18px;
+  }
+
+  .cb-featured-body {
+    padding: 18px 18px 20px;
+    gap: 9px;
+  }
+
+  .cb-map-desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .cb-play-btn {
+    width: 100%;
+  }
+
+  .cb-locked-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .cb-locked-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+}
+
+/* Mobile Landscape (e.g. 844x390) — keep entire launcher crisp & above the fold */
+@media (max-height: 480px) and (orientation: landscape) {
+  .cb-header {
+    padding: 8px max(18px, env(safe-area-inset-right)) 8px max(18px, env(safe-area-inset-left));
+  }
+
+  .cb-logo-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .cb-brand-name {
+    font-size: 1rem;
+  }
+
+  .cb-header-note {
+    font-size: 0.75rem;
+  }
+
+  .cb-main {
+    justify-content: center;
+    gap: 10px;
+    padding: 12px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+
+  .cb-featured-card {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    border-radius: 16px;
+  }
+
+  .cb-featured-media {
+    aspect-ratio: auto;
+    min-height: 175px;
+    max-height: 215px;
+  }
+
+  .cb-featured-body {
+    padding: 14px 18px;
+    gap: 6px;
+  }
+
+  .cb-map-title {
+    font-size: 1.45rem;
+  }
+
+  .cb-map-desc {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .cb-meta-line {
+    font-size: 0.74rem;
+  }
+
+  .cb-actions {
+    margin-top: 4px;
+  }
+
+  .cb-play-btn {
+    min-height: 44px;
+    min-width: 148px;
+    padding: 0 22px;
+    font-size: 0.92rem;
+  }
+
+  .cb-locked-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cb-locked-card {
+    padding: 10px 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .cb-lock-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .cb-locked-title {
+    font-size: 0.84rem;
+  }
+
+  .cb-locked-sub {
+    font-size: 0.74rem;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Sketchbook",
+  "description": "3D playground built on Three.js and Cannon.js focused on third-person character controls, physics vehicles, and interactive Blender glTF worlds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
