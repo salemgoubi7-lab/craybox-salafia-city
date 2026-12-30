@@ -50,11 +50,14 @@ export class LoadingManager
 
 	public loadGLTF(path: string, onLoadingFinished: (gltf: any) => void): void
 	{
+		// Resolve against the document base so relative asset paths keep working when
+		// the app is served from a sub-path or a preview URL.
+		const resolvedPath = new URL(path, document.baseURI).href;
 		let trackerEntry = this.addLoadingEntry(path);
 
-		if (shouldCacheGLTF(path) && gltfAssetCache.has(path))
+		if (shouldCacheGLTF(resolvedPath) && gltfAssetCache.has(resolvedPath))
 		{
-			const cached = cloneGLTFAsset(gltfAssetCache.get(path));
+			const cached = cloneGLTFAsset(gltfAssetCache.get(resolvedPath));
 			setTimeout(() => {
 				onLoadingFinished(cached);
 				this.doneLoading(trackerEntry);
@@ -62,12 +65,12 @@ export class LoadingManager
 			return;
 		}
 
-		this.gltfLoader.load(path,
+		this.gltfLoader.load(resolvedPath,
 		(gltf)  =>
 		{
-			if (shouldCacheGLTF(path))
+			if (shouldCacheGLTF(resolvedPath))
 			{
-				gltfAssetCache.set(path, gltf);
+				gltfAssetCache.set(resolvedPath, gltf);
 				onLoadingFinished(cloneGLTFAsset(gltf));
 			}
 			else
@@ -85,7 +88,9 @@ export class LoadingManager
 		},
 		(error)  =>
 		{
-			console.error(error);
+			// Never leave the loading screen stuck at 0% when an asset is missing.
+			console.error('Failed to load GLTF asset: ' + resolvedPath, error);
+			this.doneLoading(trackerEntry);
 		});
 	}
 
