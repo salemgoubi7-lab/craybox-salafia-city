@@ -94,6 +94,43 @@ for (const inst of layout.instances.filter((i) => i.category === 'garage')) {
   if (!(clearance.width > 4 && clearance.height > 2.2)) warnings.push(`garage ${inst.id} clearance is small`);
 }
 
+// --- prefab GLB normals must be unit length ---------------------------------
+function readGlbNormals(file) {
+  const buffer = fs.readFileSync(file);
+  const jsonLength = buffer.readUInt32LE(12);
+  const gltf = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'));
+  const bin = buffer.subarray(20 + jsonLength + 8);
+  const out = [];
+  for (const mesh of gltf.meshes || []) {
+    for (const prim of mesh.primitives || []) {
+      if (prim.attributes.NORMAL === undefined) continue;
+      const accessor = gltf.accessors[prim.attributes.NORMAL];
+      const view = gltf.bufferViews[accessor.bufferView];
+      const offset = (view.byteOffset || 0) + (accessor.byteOffset || 0);
+      for (let i = 0; i < accessor.count * 3; i += 1) out.push(bin.readFloatLE(offset + i * 4));
+    }
+  }
+  return out;
+}
+
+let normalCount = 0;
+for (const prefab of manifest.prefabs) {
+  const file = path.join(root, 'public/assets/prefabs', prefab.file);
+  if (!fs.existsSync(file)) {
+    errors.push(`missing prefab file: ${prefab.file}`);
+    continue;
+  }
+  const normals = readGlbNormals(file);
+  normalCount += normals.length / 3;
+  for (let i = 0; i < normals.length; i += 3) {
+    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]);
+    if (Math.abs(length - 1) > 1e-4) {
+      errors.push(`non-unit normal in ${prefab.file} at vertex ${i / 3} (|n| = ${length.toFixed(4)})`);
+      break;
+    }
+  }
+}
+
 // --- stats -----------------------------------------------------------------
 const triangles = layout.instances.reduce((sum, inst) => {
   const p = byId.get(inst.prefab);
@@ -107,6 +144,7 @@ console.log(`layout instances    : ${layout.instances.length}`);
 console.log(`unique instanced    : ${[...instanced].join(', ')}`);
 console.log(`naive triangles     : ${triangles} (before instancing/batching)`);
 console.log(`world colliders     : ${worldBoxes.length}`);
+console.log(`prefab normals      : ${normalCount} (all unit length)`);
 console.log(`errors              : ${errors.length}`);
 for (const e of errors.slice(0, 25)) console.log('  ✖', e);
 for (const w of warnings.slice(0, 10)) console.log('  ! ', w);

@@ -4,7 +4,13 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "module": "ESNext",
-    "types": ["vite/client"],
+    "types": [
+      "vite/client",
+      "node",
+      "lodash",
+      "jquery",
+      "cannon"
+    ],
     "lib": [
       "ES2022",
       "DOM",
@@ -19,10 +25,20 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "src/*": [
+        "./src/*"
       ]
     },
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "strict": false,
+    "esModuleInterop": true
   },
-  "exclude": ["dist", "public", "src/ts", "src/lib"]
+  "exclude": [
+    "dist",
+    "public",
+    "src/ts",
+    "src/lib"
+  ]
 }

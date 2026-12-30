@@ -86,7 +86,7 @@ export class Buf {
       throw new Error(`Buf.vert: invalid colour ${JSON.stringify(color)} at vertex ${this.positions.length / 3}`);
     }
     const wp = this.tp(p);
-    const wn = this.tDir(n);
+    const wn = unit3(this.tDir(n));
     const idx = this.positions.length / 3;
     this.positions.push(wp[0], wp[1], wp[2]);
     this.normals.push(wn[0], wn[1], wn[2]);
@@ -171,6 +171,14 @@ function faceNormal(a, b, c) {
 
 function dot3(a, b) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// Callers pass hand-written normals such as [0, 1, -1] for sloped roof planes;
+// glTF requires unit length, so normalise once here instead of per call site.
+function unit3(n) {
+  const len = Math.hypot(n[0], n[1], n[2]);
+  if (!len) throw new Error('Buf: zero-length normal');
+  return [n[0] / len, n[1] / len, n[2] / len];
 }
 
 function align4(n) {

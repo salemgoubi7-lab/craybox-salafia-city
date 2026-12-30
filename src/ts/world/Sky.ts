@@ -11,7 +11,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 	public updateOrder: number = 5;
 
 	public sunPosition: THREE.Vector3 = new THREE.Vector3();
-	public csm: CSM;
+	public csm: any;
 
 	set theta(value: number) {
 		this._theta = value;

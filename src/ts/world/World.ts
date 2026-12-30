@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon';
 import Swal from 'sweetalert2';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 import { CameraOperator } from '../core/CameraOperator';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
@@ -44,7 +44,7 @@ export class World
 	public renderer: THREE.WebGLRenderer;
 	public camera: THREE.PerspectiveCamera;
 	public composer: any;
-	public stats: Stats;
+	public stats: any;
 	public graphicsWorld: THREE.Scene;
 	public sky: Sky;
 	public ocean: Ocean;
@@ -65,7 +65,7 @@ export class World
 	public cameraOperator: CameraOperator;
 	public timeScaleTarget: number = 1;
 	public console: InfoStack;
-	public cannonDebugRenderer: CannonDebugRenderer;
+	public cannonDebugRenderer: any;
 	public scenarios: Scenario[] = [];
 	public characters: Character[] = [];
 	public vehicles: Vehicle[] = [];

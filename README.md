@@ -5,6 +5,56 @@
 	<br>
 </p>
 
+# CRAY BOX — Southeast BOX district
+
+CRAY BOX is an Arabic-first, mobile-first open-world playground built on the Sketchbook engine
+(three.js + cannon.js) and wrapped in a React/Vite launcher. The first map, **Southeast BOX**, is a
+low-poly Californian suburban neighbourhood generated from a deterministic GLB prefab pipeline.
+
+## Build chain
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server (sandbox runtime uses `npx vite --port 12000 --host 0.0.0.0`) |
+| `npm run build:engine` | esbuild bundles `src/ts/**` → `public/build/sketchbook.min.js` |
+| `npm run build:prefabs` | Regenerates prefab GLBs + `public/maps/southeast_layout.json` |
+| `npm run validate:prefabs` | Validates layout refs, collider overlaps, garage opening, GLB normals |
+| `npm run build` | `build:engine` + `build:prefabs` + Vite production build |
+| `npx tsc --noEmit` | Type check (must stay at 0 errors) |
+
+`src/CrayBoxLauncher.ts` injects `build/sketchbook.min.js` at runtime, so **edits under `src/ts/**`
+have no effect until `npm run build:engine` runs**. `public/build/` is gitignored; the layout JSON and
+GLB prefabs under `public/maps` and `public/assets` are fetched live and need no engine rebuild.
+
+## Prefab pipeline
+
+`scripts/prefabs/geomkit.mjs` (geometry kit: houses, hip roofs, garage shells, props) and
+`scripts/prefabs/glb.mjs` (GLB writer, normalises every vertex normal) feed
+`scripts/build-prefabs.mjs`, which writes the GLBs plus `prefabs_manifest.json`.
+`scripts/build-layout.mjs` then places 239 instances (9 houses, 1 garage, 206 props, 23 road
+segments) into `public/maps/southeast_layout.json`, consumed at runtime by
+`src/ts/world/prefabs/PrefabManager.ts` and streamed through `ChunkManager`.
+
+## Garage interaction
+
+The garage prefab declares a `doorCollider` node and an entrance offset. `PrefabManager.spawnGarage()`
+builds a static cannon body for the door and a `GarageController`
+(`src/ts/world/prefabs/GarageController.ts`) that animates the door mesh, moves the collider with it
+and toggles its collision filters. `src/GarageUI.ts` shows the nearest garage within 4.5 m and the
+Arabic action button (`فتح الجراج` / `إغلاق الجراج`).
+
+Verified end to end in Southeast BOX: while closed the door body blocks the doorway
+(`collisionFilterMask = -1`, `collisionResponse = true`); when open the collider rides up with the
+panel (`y 1.30 → 5.86`) and is made non-colliding (`mask = 0`, `response = false`); closing restores
+it.
+
+## Status
+
+Southeast BOX is under active development: the district, the prefab pipeline, a type-clean build and
+the garage interaction are in place; further prop detail, street furniture and map polish are ongoing.
+
+---
+
 # Final update (20. Feb 2023)
 
 As I have no more interest in developing this project, it comes to a conclusion. In order to remain honest about the true state of the project, I am archiving this repository.
