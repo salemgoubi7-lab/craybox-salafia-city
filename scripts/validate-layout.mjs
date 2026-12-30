@@ -469,7 +469,7 @@ for (const entry of footprints) {
   const roadDistance = polyDistance(entry.collider, AVENUE_POLY);
   const ringDistance =
     Math.min(...entry.yard.map(([x, z]) => Math.hypot(x - CULDESAC.centre[0], z - CULDESAC_Z))) - (CULDESAC.radius + 2.5);
-  if (roadDistance < 3) errors.push(`cul-de-sac house ${house.id} collider is only ${roadDistance.toFixed(2)} m from the road/curb`);
+  if (roadDistance < 4) errors.push(`cul-de-sac house ${house.id} collider is only ${roadDistance.toFixed(2)} m from the road/curb (need >= 4)`);
   if (ringDistance < 0) errors.push(`cul-de-sac house ${house.id} yard overlaps the cul-de-sac ring`);
   const radius = Math.hypot(house.position[0] - CULDESAC.centre[0], house.position[2] - CULDESAC_Z);
   culdesacRows.push({
@@ -493,9 +493,9 @@ for (let i = 0; i < footprints.length; i += 1) {
     const yardDistance = polyDistance(footprints[i].yard, footprints[j].yard);
     minHouseClearance = Math.min(minHouseClearance, colliderDistance);
     minYardClearance = Math.min(minYardClearance, yardDistance);
-    if (colliderDistance < 3) {
+    if (colliderDistance < 10) {
       errors.push(
-        `cul-de-sac houses ${footprints[i].house.id} <-> ${footprints[j].house.id} clearance ${colliderDistance.toFixed(2)} m < 3 m`
+        `cul-de-sac houses ${footprints[i].house.id} <-> ${footprints[j].house.id} clearance ${colliderDistance.toFixed(2)} m < 10 m`
       );
     }
     if (yardDistance < 0) errors.push(`cul-de-sac yards overlap: ${footprints[i].house.id} <-> ${footprints[j].house.id}`);
@@ -512,6 +512,166 @@ for (const inst of layout.instances) {
     const d = Math.hypot(inst.position[0] + c.offset[0] - CULDESAC.centre[0], inst.position[2] + c.offset[2] - CULDESAC_Z);
     const half = Math.max(c.size[0], c.size[2]) / 2;
     if (d - half < CULDESAC.radius) errors.push(`cul-de-sac prop ${inst.id} stands on the roadway (r=${d.toFixed(2)})`);
+  }
+}
+
+/* --------------------------------------------------- houses: shell + interior */
+// Part 2 contract: six varied hollow house prefabs at realistic scale, each with interior
+// partitions, reserved furniture slots and (two-storey) walkable stairs.
+const HOUSE_SPECS = {
+  house_pink_1story_open: { floors: 1, paletteKey: 'house_pink', wall: '#E8B4A0' },
+  house_blue_2story_open: { floors: 2, paletteKey: 'house_blue', wall: '#7A9BB8' },
+  house_beige_1story_open: { floors: 1, paletteKey: 'house_beige', wall: '#D4C4A8' },
+  house_gray_1story_open: { floors: 1, paletteKey: 'house_gray', wall: '#C8C8C0' },
+  house_white_2story_open: { floors: 2, paletteKey: 'house_white', wall: '#E8E6DC' },
+  house_yellow_1story_open: { floors: 1, paletteKey: 'house_yellow', wall: '#E0D4A0' },
+};
+const STEP_HEIGHT = 0.26; // Character.stepHeight: taller risers are unclimbable
+const stylePalette = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/prefabs/style_palette.json'), 'utf8')).palette;
+const houseReport = [];
+
+for (const [id, spec] of Object.entries(HOUSE_SPECS)) {
+  const prefab = byId.get(id);
+  if (!prefab) {
+    errors.push(`missing house prefab ${id}`);
+    continue;
+  }
+  if (prefab.category !== 'house') errors.push(`${id} category ${prefab.category} != house`);
+  if ((stylePalette[spec.paletteKey] || '').toUpperCase() !== spec.wall.toUpperCase()) {
+    errors.push(`${id} palette ${spec.paletteKey} = ${stylePalette[spec.paletteKey]} != ${spec.wall}`);
+  }
+
+  const two = spec.floors === 2;
+  const body = prefab.bodyBbox;
+  if (!body) {
+    errors.push(`${id} has no bodyBbox`);
+    continue;
+  }
+  const [bw, bh, bd] = body;
+  const limits = two
+    ? { w: [10, 12.05], d: [10, 12.05], h: [6.5, 7.55] }
+    : { w: [10, 12.05], d: [9, 11.05], h: [4, 5.05] };
+  if (bw < limits.w[0] || bw > limits.w[1]) errors.push(`${id} body width ${bw} outside ${limits.w.join('-')} m`);
+  if (bd < limits.d[0] || bd > limits.d[1]) errors.push(`${id} body depth ${bd} outside ${limits.d.join('-')} m`);
+  if (bh < limits.h[0] || bh > limits.h[1]) errors.push(`${id} body height ${bh} outside ${limits.h.join('-')} m`);
+
+  const interior = prefab.interior;
+  if (!interior) {
+    errors.push(`${id} has no interior block`);
+    continue;
+  }
+  if (interior.floors !== spec.floors) errors.push(`${id} interior floors ${interior.floors} != ${spec.floors}`);
+  const needRooms = two ? ['living_kitchen', 'bedroom_1', 'bathroom_1', 'landing', 'bedroom_2'] : ['living_kitchen', 'bedroom_1', 'bathroom_1'];
+  for (const room of needRooms) {
+    if (!(interior.rooms || []).includes(room)) errors.push(`${id} interior is missing room ${room}`);
+  }
+
+  const partitions = prefab.colliders.filter((c) => c.name.startsWith('partition'));
+  if (partitions.length < 3) errors.push(`${id} has ${partitions.length} partition colliders (need >= 3)`);
+  if (!prefab.colliders.some((c) => c.name.startsWith('ceiling'))) errors.push(`${id} has no ceiling collider`);
+
+  const slots = prefab.furnitureSlots || [];
+  const slotTypes = new Set(slots.map((s) => s.type));
+  for (const type of ['bed', 'sofa', 'table', 'kitchen']) {
+    if (!slotTypes.has(type)) errors.push(`${id} furniture slots are missing type ${type}`);
+  }
+  const wallBoxes = prefab.colliders.filter((c) => c.name.startsWith('wall_') || c.name.startsWith('partition'));
+  for (const slot of slots) {
+    const [sx, sy, sz] = slot.position;
+    const [ix0, ix1] = interior.interior.x;
+    const [iz0, iz1] = interior.interior.z;
+    if (sx < ix0 || sx > ix1 || sz < iz0 || sz > iz1) errors.push(`${id} slot ${slot.id} is outside the interior shell`);
+    const level = slot.floor === 1 ? interior.upperFloorY : interior.floorY;
+    if (Math.abs(sy - level) > EPS) errors.push(`${id} slot ${slot.id} y ${sy} != floor level ${level}`);
+    const blocked = wallBoxes.some(
+      (c) =>
+        Math.abs(sx - c.offset[0]) < c.size[0] / 2 + 0.1 &&
+        Math.abs(sz - c.offset[2]) < c.size[2] / 2 + 0.1 &&
+        sy > c.offset[1] - c.size[1] / 2 - 0.05 &&
+        sy < c.offset[1] + c.size[1] / 2 + 0.05
+    );
+    if (blocked) errors.push(`${id} slot ${slot.id} sits inside a wall`);
+  }
+
+  let stairReport = null;
+  if (two) {
+    const st = interior.stairs;
+    if (!st) {
+      errors.push(`${id} is two-storey but has no stairs`);
+    } else {
+      if (st.steps < 12) errors.push(`${id} stairs have ${st.steps} steps (need >= 12)`);
+      if (st.rise > STEP_HEIGHT + 1e-6) errors.push(`${id} stair rise ${st.rise} exceeds stepHeight ${STEP_HEIGHT}`);
+      if (Math.abs(st.topY - interior.upperFloorY) > EPS) errors.push(`${id} stair top ${st.topY} != upper floor ${interior.upperFloorY}`);
+      if (Math.abs(st.bottomY - interior.floorY) > EPS) errors.push(`${id} stair bottom ${st.bottomY} != ground floor ${interior.floorY}`);
+
+      const treads = prefab.colliders.filter((c) => c.name.startsWith('stair_') && !c.name.startsWith('stair_rail'));
+      if (treads.length !== st.steps) errors.push(`${id} has ${treads.length} tread colliders for ${st.steps} steps`);
+      const sortedTreads = [...treads].sort((a, b) => a.offset[1] - b.offset[1]);
+      for (let i = 1; i < sortedTreads.length; i += 1) {
+        const rise = sortedTreads[i].offset[1] - sortedTreads[i - 1].offset[1];
+        if (Math.abs(rise - st.rise) > 2e-3) errors.push(`${id} tread ${i} rise ${rise.toFixed(3)} != ${st.rise}`);
+      }
+      if (!prefab.colliders.some((c) => c.name.startsWith('stair_rail'))) errors.push(`${id} stair well has no guard rail collider`);
+
+      // the well must stay open: no slab may sit in the headroom above a tread
+      const slabs = prefab.colliders.filter((c) => c.name.startsWith('upper_slab'));
+      if (slabs.length < 3) errors.push(`${id} upper floor has ${slabs.length} slab pieces (need >= 3 around the well)`);
+      let covered = false;
+      for (const tread of treads) {
+        const top = tread.offset[1] + tread.size[1] / 2;
+        for (const slab of slabs) {
+          const overlapX = Math.abs(tread.offset[0] - slab.offset[0]) < (tread.size[0] + slab.size[0]) / 2 - 0.02;
+          const overlapZ = Math.abs(tread.offset[2] - slab.offset[2]) < (tread.size[2] + slab.size[2]) / 2 - 0.02;
+          const above = slab.offset[1] - slab.size[1] / 2 > top + 0.05 && slab.offset[1] - slab.size[1] / 2 < top + 1.9;
+          if (overlapX && overlapZ && above) covered = true;
+        }
+      }
+      if (covered) errors.push(`${id} stair well is covered by the upper floor slab`);
+      stairReport = { steps: st.steps, rise: st.rise, run: st.run, topY: st.topY, well: st.hole };
+    }
+  }
+
+  houseReport.push({
+    id,
+    floors: spec.floors,
+    body: body.join(' x '),
+    bbox: prefab.bbox.join(' x '),
+    rooms: (interior.rooms || []).length,
+    partitions: partitions.length,
+    slots: slots.length,
+    stairs: stairReport,
+  });
+}
+
+/* ------------------------------------------------------- houses: placement */
+const houseInstances = layout.instances.filter((i) => i.category === 'house');
+const usedHouseTypes = new Set(houseInstances.map((i) => i.prefab));
+for (const id of Object.keys(HOUSE_SPECS)) {
+  if (!usedHouseTypes.has(id)) errors.push(`house prefab ${id} exists but is never placed`);
+}
+for (const inst of houseInstances) {
+  if (!HOUSE_SPECS[inst.prefab]) errors.push(`${inst.id} uses retired house prefab ${inst.prefab}`);
+}
+if (usedHouseTypes.size < 6) errors.push(`only ${usedHouseTypes.size} house types are in use (need 6)`);
+
+const drivewayInstances = layout.instances.filter((i) => i.prefab === 'driveway_pad');
+if (drivewayInstances.length !== houseInstances.length) {
+  errors.push(`${drivewayInstances.length} driveway pads for ${houseInstances.length} houses`);
+}
+for (const house of houseInstances) {
+  const pad = drivewayInstances.find(
+    (d) => d.position[0] === house.position[0] && d.position[2] === house.position[2] && d.rotationY === house.rotationY
+  );
+  if (!pad) {
+    errors.push(`house ${house.id} has no driveway pad aligned with its facade`);
+    continue;
+  }
+  if ((house.tags || []).includes('culdesac')) continue;
+  // kerb end of the pad (local x 3.6, z -14.4) must land on the avenue sidewalk band
+  const kerb = rot([3.6, 0, -14.4], house.rotationY);
+  const kerbX = Math.abs(house.position[0] + kerb[0]);
+  if (kerbX > CURB_HALF + 0.2 || kerbX < AVENUE_HALF - 0.2) {
+    errors.push(`driveway ${pad.id} kerb end at |x| = ${kerbX.toFixed(2)} misses the sidewalk band`);
   }
 }
 
@@ -721,6 +881,12 @@ for (const row of culdesacRows) {
     `  ${row.id} ${row.prefab} @ (${row.x}, ${row.z}) rotY=${row.rotationY} R=${row.radius} facing=${row.facing} roadClearance=${row.roadClearance} m`
   );
 }
+console.log(`house prefabs       : ${houseReport.length} varied styles (${houseReport.filter((h) => h.floors === 2).length} two-storey)`);
+for (const h of houseReport) {
+  const st = h.stairs ? ` stairs ${h.stairs.steps}x${h.stairs.rise} m -> y ${h.stairs.topY}` : '';
+  console.log(`  ${h.id.padEnd(24)} ${h.floors}F body ${h.body} rooms ${h.rooms} partitions ${h.partitions} slots ${h.slots}${st}`);
+}
+console.log(`house placement     : ${houseInstances.length} houses, ${usedHouseTypes.size} types, ${drivewayInstances.length} driveway pads`);
 console.log(`errors              : ${errors.length}`);
 for (const e of errors.slice(0, 40)) console.log('  ✖', e);
 for (const w of warnings.slice(0, 10)) console.log('  ! ', w);

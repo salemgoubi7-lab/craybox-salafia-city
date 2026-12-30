@@ -123,14 +123,14 @@ BRIDGE_ABUTMENT_X.forEach((x, index) => {
 // Lots keep clear of the overpass footprint (Z ∈ [-216, -204]) and of the plaza ring.
 const HOUSES = [
   { prefab: 'house_blue_2story_open', position: [24, 0, -28], rotationY: 90, id: 'house_blue' },
-  { prefab: 'house_gray_open', position: [24, 0, -90], rotationY: 90, id: 'house_gray_east' },
-  { prefab: 'house_beige_open', position: [24, 0, -140], rotationY: 90, id: 'house_beige_east' },
-  { prefab: 'house_pink_open', position: [24, 0, -180], rotationY: 90, id: 'house_pink_east' },
-  { prefab: 'house_pink_open', position: [-24, 0, -12], rotationY: 270, id: 'house_pink' },
-  { prefab: 'house_beige_open', position: [-24, 0, -65], rotationY: 270, id: 'house_beige' },
-  { prefab: 'house_gray_open', position: [-24, 0, -90], rotationY: 270, id: 'house_gray' },
-  { prefab: 'house_gray_open', position: [-24, 0, -140], rotationY: 270, id: 'house_gray_west' },
-  { prefab: 'house_beige_open', position: [-24, 0, -180], rotationY: 270, id: 'house_beige_west' },
+  { prefab: 'house_gray_1story_open', position: [24, 0, -90], rotationY: 90, id: 'house_gray_east' },
+  { prefab: 'house_beige_1story_open', position: [24, 0, -140], rotationY: 90, id: 'house_beige_east' },
+  { prefab: 'house_pink_1story_open', position: [24, 0, -180], rotationY: 90, id: 'house_pink_east' },
+  { prefab: 'house_pink_1story_open', position: [-24, 0, -12], rotationY: 270, id: 'house_pink' },
+  { prefab: 'house_yellow_1story_open', position: [-24, 0, -65], rotationY: 270, id: 'house_yellow' },
+  { prefab: 'house_gray_1story_open', position: [-24, 0, -90], rotationY: 270, id: 'house_gray' },
+  { prefab: 'house_white_2story_open', position: [-24, 0, -140], rotationY: 270, id: 'house_white_west' },
+  { prefab: 'house_beige_1story_open', position: [-24, 0, -180], rotationY: 270, id: 'house_beige_west' },
 ];
 
 for (const house of HOUSES) {
@@ -157,12 +157,12 @@ add({
 // also stays south of the overpass footprint (Z ∈ [-216, -204]) at this radius.
 const CULDESAC_HOUSE_R = 50;
 const CULDESAC_HOUSES = [
-  { phi: 30, prefab: 'house_pink_open' },
-  { phi: 150, prefab: 'house_beige_open' },
-  { phi: 198, prefab: 'house_gray_open' },
-  { phi: 246, prefab: 'house_pink_open' },
+  { phi: 30, prefab: 'house_pink_1story_open' },
+  { phi: 150, prefab: 'house_beige_1story_open' },
+  { phi: 198, prefab: 'house_yellow_1story_open' },
+  { phi: 246, prefab: 'house_white_2story_open' },
   { phi: 294, prefab: 'house_blue_2story_open' },
-  { phi: 342, prefab: 'house_beige_open' },
+  { phi: 342, prefab: 'house_gray_1story_open' },
 ].map((house, index) => {
   const position = aroundCentre(house.phi, CULDESAC_HOUSE_R);
   return {
@@ -184,6 +184,26 @@ for (const house of CULDESAC_HOUSES) {
     tags: ['house', 'landmark', 'culdesac'],
     shadow: true,
     meta: { phiDeg: house.phi, radius: CULDESAC_HOUSE_R, facesCentre: 1 },
+  });
+}
+
+/* ------------------------------------------------ lot frontage paving (driveways) */
+// The paving lives in its own prefab so the house bbox stays a clean house-sized box.
+// Authored in the house's local frame: driveway on the +X side, walkway on the porch axis.
+const PAVING_SPANS = [
+  [1.4, 5.8],
+  [-2.8, -1.2],
+];
+for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
+  add({
+    id: `${house.id}_driveway`,
+    prefab: 'driveway_pad',
+    position: house.position,
+    rotationY: house.rotationY,
+    category: 'prop',
+    instanced: true,
+    tags: ['driveway', 'paving'],
+    shadow: false,
   });
 }
 
@@ -241,10 +261,10 @@ for (const house of HOUSES) {
 for (const house of HOUSES) {
   const east = house.rotationY === 90;
   const sign = east ? 1 : -1;
-  const prefab = house.id === 'house_blue' || house.id === 'house_pink' ? 'chain_fence_segment' : 'wood_fence_segment';
-  const gaps = east
-    ? [[7, 10.6], [-2.2, -0.8]]
-    : [[-10.6, -7], [0.8, 2.2]];
+  const chainLot = house.prefab === 'house_blue_2story_open' || house.prefab === 'house_pink_1story_open';
+  const prefab = chainLot ? 'chain_fence_segment' : 'wood_fence_segment';
+  // gaps line up with the driveway + walkway spans (local x maps to world z offset)
+  const gaps = PAVING_SPANS.map(([lo, hi]) => (east ? [-hi, -lo] : [lo, hi]));
   for (let z0 = -12; z0 < 12; z0 += 4) {
     const zc = z0 + 2;
     if (gaps.some(([a, b]) => zc > a - 2.2 && zc < b + 2.2)) continue;
@@ -399,18 +419,10 @@ const PALM_YARD_OFFSETS = [
   [10.8, 3.0],
 ];
 
-// local-x spans of the paved approaches per house prefab (driveway + front walkway)
-const APPROACH_SPANS = {
-  house_pink_open: [[5.08, 8.88], [-3.0, -1.4]],
-  house_beige_open: [[1.6, 5.8], [-2.8, -1.2]],
-  house_gray_open: [[1.6, 5.8], [-2.8, -1.2]],
-  house_blue_2story_open: [[1.8, 5.9], [-2.6, -0.9]],
-};
-
 const avenueApproachZ = [];
 for (const house of HOUSES) {
   const east = house.rotationY === 90;
-  for (const [lo, hi] of APPROACH_SPANS[house.prefab] || []) {
+  for (const [lo, hi] of PAVING_SPANS) {
     avenueApproachZ.push(east ? [house.position[2] - hi, house.position[2] - lo] : [house.position[2] + lo, house.position[2] + hi]);
   }
 }
@@ -571,6 +583,8 @@ const layout = {
     palms: instances.filter((i) => i.prefab === PALM_PREFAB).length,
     hills: instances.filter((i) => i.category === 'terrain').length,
     bridgeSegments: instances.filter((i) => i.prefab === 'overpass_bridge_30m').length,
+    driveways: instances.filter((i) => i.prefab === 'driveway_pad').length,
+    houseTypes: [...new Set(instances.filter((i) => i.category === 'house').map((i) => i.prefab))].sort(),
   },
   instances,
 };

@@ -166,16 +166,25 @@
   },
   "generatedBy": "scripts/build-layout.mjs",
   "stats": {
-    "instances": 381,
+    "instances": 396,
     "roads": 30,
     "houses": 15,
     "culdesacHouses": 6,
     "garages": 1,
-    "props": 330,
-    "instancedProps": 328,
+    "props": 345,
+    "instancedProps": 343,
     "palms": 89,
     "hills": 5,
-    "bridgeSegments": 6
+    "bridgeSegments": 6,
+    "driveways": 15,
+    "houseTypes": [
+      "house_beige_1story_open",
+      "house_blue_2story_open",
+      "house_gray_1story_open",
+      "house_pink_1story_open",
+      "house_white_2story_open",
+      "house_yellow_1story_open"
+    ]
   },
   "instances": [
     {
@@ -735,7 +744,7 @@
     },
     {
       "id": "house_gray_east",
-      "prefab": "house_gray_open",
+      "prefab": "house_gray_1story_open",
       "position": [
         24,
         0,
@@ -751,7 +760,7 @@
     },
     {
       "id": "house_beige_east",
-      "prefab": "house_beige_open",
+      "prefab": "house_beige_1story_open",
       "position": [
         24,
         0,
@@ -767,7 +776,7 @@
     },
     {
       "id": "house_pink_east",
-      "prefab": "house_pink_open",
+      "prefab": "house_pink_1story_open",
       "position": [
         24,
         0,
@@ -783,7 +792,7 @@
     },
     {
       "id": "house_pink",
-      "prefab": "house_pink_open",
+      "prefab": "house_pink_1story_open",
       "position": [
         -24,
         0,
@@ -798,8 +807,8 @@
       "shadow": true
     },
     {
-      "id": "house_beige",
-      "prefab": "house_beige_open",
+      "id": "house_yellow",
+      "prefab": "house_yellow_1story_open",
       "position": [
         -24,
         0,
@@ -815,7 +824,7 @@
     },
     {
       "id": "house_gray",
-      "prefab": "house_gray_open",
+      "prefab": "house_gray_1story_open",
       "position": [
         -24,
         0,
@@ -830,8 +839,8 @@
       "shadow": true
     },
     {
-      "id": "house_gray_west",
-      "prefab": "house_gray_open",
+      "id": "house_white_west",
+      "prefab": "house_white_2story_open",
       "position": [
         -24,
         0,
@@ -847,7 +856,7 @@
     },
     {
       "id": "house_beige_west",
-      "prefab": "house_beige_open",
+      "prefab": "house_beige_1story_open",
       "position": [
         -24,
         0,
@@ -879,7 +888,7 @@
     },
     {
       "id": "culdesac_house_01",
-      "prefab": "house_pink_open",
+      "prefab": "house_pink_1story_open",
       "position": [
         43.301,
         0,
@@ -901,7 +910,7 @@
     },
     {
       "id": "culdesac_house_02",
-      "prefab": "house_beige_open",
+      "prefab": "house_beige_1story_open",
       "position": [
         -43.301,
         0,
@@ -923,7 +932,7 @@
     },
     {
       "id": "culdesac_house_03",
-      "prefab": "house_gray_open",
+      "prefab": "house_yellow_1story_open",
       "position": [
         -47.553,
         0,
@@ -945,7 +954,7 @@
     },
     {
       "id": "culdesac_house_04",
-      "prefab": "house_pink_open",
+      "prefab": "house_white_2story_open",
       "position": [
         -20.337,
         0,
@@ -989,7 +998,7 @@
     },
     {
       "id": "culdesac_house_06",
-      "prefab": "house_beige_open",
+      "prefab": "house_gray_1story_open",
       "position": [
         47.553,
         0,
@@ -1008,6 +1017,261 @@
         "radius": 50,
         "facesCentre": 1
       }
+    },
+    {
+      "id": "house_blue_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        24,
+        0,
+        -28
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_gray_east_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        24,
+        0,
+        -90
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_beige_east_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        24,
+        0,
+        -140
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_pink_east_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        24,
+        0,
+        -180
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_pink_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -24,
+        0,
+        -12
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_yellow_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -24,
+        0,
+        -65
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_gray_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -24,
+        0,
+        -90
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_white_west_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -24,
+        0,
+        -140
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "house_beige_west_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -24,
+        0,
+        -180
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_01_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        43.301,
+        0,
+        -235
+      ],
+      "rotationY": 60,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_02_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -43.301,
+        0,
+        -235
+      ],
+      "rotationY": 300,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_03_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -47.553,
+        0,
+        -275.451
+      ],
+      "rotationY": 252,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_04_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        -20.337,
+        0,
+        -305.677
+      ],
+      "rotationY": 204,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_05_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        20.337,
+        0,
+        -305.677
+      ],
+      "rotationY": 156,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "culdesac_house_06_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        47.553,
+        0,
+        -275.451
+      ],
+      "rotationY": 108,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
     },
     {
       "id": "street_lamp_001",
@@ -2897,7 +3161,7 @@
       "position": [
         13.2,
         0,
-        -34
+        -22
       ],
       "rotationY": 90,
       "category": "prop",
@@ -2914,7 +3178,7 @@
       "position": [
         13.2,
         0,
-        -26
+        -18
       ],
       "rotationY": 90,
       "category": "prop",
@@ -2948,7 +3212,7 @@
       "position": [
         13.2,
         0,
-        -96
+        -84
       ],
       "rotationY": 90,
       "category": "prop",
@@ -2965,7 +3229,7 @@
       "position": [
         13.2,
         0,
-        -88
+        -80
       ],
       "rotationY": 90,
       "category": "prop",
@@ -2999,7 +3263,7 @@
       "position": [
         13.2,
         0,
-        -146
+        -134
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3016,7 +3280,7 @@
       "position": [
         13.2,
         0,
-        -138
+        -130
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3028,8 +3292,8 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_120",
-      "prefab": "wood_fence_segment",
+      "id": "chain_fence_segment_120",
+      "prefab": "chain_fence_segment",
       "position": [
         13.2,
         0,
@@ -3040,41 +3304,41 @@
       "instanced": true,
       "tags": [
         "fence",
-        "wood"
+        "chain"
       ],
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_121",
-      "prefab": "wood_fence_segment",
+      "id": "chain_fence_segment_121",
+      "prefab": "chain_fence_segment",
       "position": [
         13.2,
         0,
-        -186
+        -174
       ],
       "rotationY": 90,
       "category": "prop",
       "instanced": true,
       "tags": [
         "fence",
-        "wood"
+        "chain"
       ],
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_122",
-      "prefab": "wood_fence_segment",
+      "id": "chain_fence_segment_122",
+      "prefab": "chain_fence_segment",
       "position": [
         13.2,
         0,
-        -178
+        -170
       ],
       "rotationY": 90,
       "category": "prop",
       "instanced": true,
       "tags": [
         "fence",
-        "wood"
+        "chain"
       ],
       "shadow": false
     },
@@ -3084,7 +3348,7 @@
       "position": [
         -13.2,
         0,
-        -14
+        -22
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3101,7 +3365,7 @@
       "position": [
         -13.2,
         0,
-        -6
+        -18
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3135,7 +3399,7 @@
       "position": [
         -13.2,
         0,
-        -67
+        -75
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3152,7 +3416,7 @@
       "position": [
         -13.2,
         0,
-        -59
+        -71
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3186,7 +3450,7 @@
       "position": [
         -13.2,
         0,
-        -92
+        -100
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3203,7 +3467,7 @@
       "position": [
         -13.2,
         0,
-        -84
+        -96
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3237,7 +3501,7 @@
       "position": [
         -13.2,
         0,
-        -142
+        -150
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3254,7 +3518,7 @@
       "position": [
         -13.2,
         0,
-        -134
+        -146
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3288,7 +3552,7 @@
       "position": [
         -13.2,
         0,
-        -182
+        -190
       ],
       "rotationY": 90,
       "category": "prop",
@@ -3305,7 +3569,7 @@
       "position": [
         -13.2,
         0,
-        -174
+        -186
       ],
       "rotationY": 90,
       "category": "prop",

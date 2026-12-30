@@ -260,3 +260,19 @@ export function buildOverpassAbutment() {
     ],
   };
 }
+
+/**
+ * Frontage paving for one house lot, authored in the house's local frame: the driveway
+ * runs from the garage side of the facade to the kerb, the walkway links the porch steps.
+ * Pivot = house origin, front facade at -Z, so the pad lines up with every house prefab.
+ */
+export function buildDrivewayPad() {
+  const buf = new Buf();
+  // driveway: 9.6 m from the facade line to the kerb
+  buf.boxMinMax(1.4, 0, -14.4, 5.8, 0.02, -4.8, C.driveway);
+  // kerb apron so the pad reads as a dropped crossing
+  buf.boxMinMax(1.5, 0, -14.4, 5.7, 0.03, -13.9, mix(C.driveway, C.sidewalk, 0.35));
+  // walkway from the porch steps to the kerb
+  buf.boxMinMax(-2.8, 0, -14.4, -1.2, 0.02, -8.1, C.sidewalk);
+  return { nodes: [{ name: 'DrivewayPad', buf }], colliders: [] };
+}

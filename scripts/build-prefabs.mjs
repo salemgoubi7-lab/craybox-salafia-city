@@ -7,8 +7,22 @@ import { fileURLToPath } from 'url';
 import { writeGLB } from './prefabs/glb.mjs';
 import { PALETTE, STYLE_BIBLE, MATERIALS } from './prefabs/palette.mjs';
 import { C } from './prefabs/geomkit.mjs';
-import { buildAvenueCulDeSac60, buildAvenueStraight, buildOverpassAbutment, buildOverpassBridge } from './prefabs/roads.mjs';
-import { buildBungalow, buildBlueTwoStory, buildGarage } from './prefabs/houses.mjs';
+import {
+  buildAvenueCulDeSac60,
+  buildAvenueStraight,
+  buildDrivewayPad,
+  buildOverpassAbutment,
+  buildOverpassBridge,
+} from './prefabs/roads.mjs';
+import {
+  buildGarage,
+  buildHouseBeige1Story,
+  buildHouseBlue2Story,
+  buildHouseGray1Story,
+  buildHousePink1Story,
+  buildHouseWhite2Story,
+  buildHouseYellow1Story,
+} from './prefabs/houses.mjs';
 import {
   buildChainFence,
   buildFireHydrant,
@@ -30,29 +44,42 @@ const PREFABS = [
   { id: 'overpass_bridge_30m', file: 'roads/overpass_bridge_30m.glb', category: 'road', build: buildOverpassBridge },
   { id: 'overpass_abutment', file: 'roads/overpass_abutment.glb', category: 'road', build: buildOverpassAbutment },
   {
+    id: 'house_pink_1story_open',
+    file: 'houses/house_pink_1story_open.glb',
+    category: 'house',
+    build: buildHousePink1Story,
+  },
+  {
     id: 'house_blue_2story_open',
     file: 'houses/house_blue_2story_open.glb',
     category: 'house',
-    build: () => buildBlueTwoStory(),
+    build: buildHouseBlue2Story,
   },
   {
-    id: 'house_pink_open',
-    file: 'houses/house_pink_open.glb',
+    id: 'house_beige_1story_open',
+    file: 'houses/house_beige_1story_open.glb',
     category: 'house',
-    build: () => buildBungalow({ wallColor: C.house_pink, roofColor: C.roof_grey, withAttachedGarage: true, variant: 0 }),
+    build: buildHouseBeige1Story,
   },
   {
-    id: 'house_beige_open',
-    file: 'houses/house_beige_open.glb',
+    id: 'house_gray_1story_open',
+    file: 'houses/house_gray_1story_open.glb',
     category: 'house',
-    build: () => buildBungalow({ wallColor: C.house_beige, roofColor: C.roof_grey, withAttachedGarage: false, variant: 1 }),
+    build: buildHouseGray1Story,
   },
   {
-    id: 'house_gray_open',
-    file: 'houses/house_gray_open.glb',
+    id: 'house_white_2story_open',
+    file: 'houses/house_white_2story_open.glb',
     category: 'house',
-    build: () => buildBungalow({ wallColor: C.house_gray, roofColor: C.roof_grey, withAttachedGarage: false, variant: 2 }),
+    build: buildHouseWhite2Story,
   },
+  {
+    id: 'house_yellow_1story_open',
+    file: 'houses/house_yellow_1story_open.glb',
+    category: 'house',
+    build: buildHouseYellow1Story,
+  },
+  { id: 'driveway_pad', file: 'roads/driveway_pad.glb', category: 'prop', build: buildDrivewayPad },
   { id: 'garage_open_door', file: 'houses/garage_open_door.glb', category: 'garage', build: buildGarage },
   { id: 'palm_short', file: 'props/palm_short.glb', category: 'prop', build: buildPalmShort },
   { id: 'wood_fence_segment', file: 'props/wood_fence_segment.glb', category: 'prop', build: buildWoodFence },
@@ -124,6 +151,18 @@ function compile(def) {
         }
       : {}),
     ...(built.notes ? { notes: built.notes } : {}),
+    ...(built.bodyExtent
+      ? { bodyBbox: [built.bodyExtent.w, built.bodyExtent.h, built.bodyExtent.d] }
+      : {}),
+    ...(built.furnitureSlots
+      ? {
+          furnitureSlots: built.furnitureSlots.map((slot) => ({
+            ...slot,
+            position: slot.position.map(round),
+          })),
+        }
+      : {}),
+    ...(built.interior ? { interior: built.interior } : {}),
   };
 }
 

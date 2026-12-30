@@ -125,6 +125,30 @@ export function hipRoof(buf, { x = 0, z = 0, y, w, d, h, overhang = 0.4, color, 
   }
 }
 
+/** Gable roof: ridge runs along Z, so the gable triangles face -Z / +Z (street front). */
+export function gableRoof(buf, { x = 0, z = 0, y, w, d, h, overhang = 0.4, color, ridgeColor, fasciaColor }) {
+  const hw = w / 2 + overhang;
+  const hd = d / 2 + overhang;
+  const A = [x - hw, y, z - hd];
+  const B = [x + hw, y, z - hd];
+  const Cc = [x + hw, y, z + hd];
+  const D = [x - hw, y, z + hd];
+  const R0 = [x, y + h, z - hd];
+  const R1 = [x, y + h, z + hd];
+
+  buf.quad(A, R0, R1, D, color, [-1, 1, 0]);
+  buf.quad(B, Cc, R1, R0, color, [1, 1, 0]);
+  buf.tri(A, B, R0, color, [0, 0, -1]);
+  buf.tri(D, R1, Cc, color, [0, 0, 1]);
+  buf.quad(A, D, Cc, B, fasciaColor || color, [0, -1, 0]);
+  if (ridgeColor) buf.box(x, y + h, z, 0.18, 0.12, d + overhang * 2, ridgeColor);
+  if (fasciaColor) {
+    for (const [px, pz] of [[A, -1], [B, -1], [D, 1], [Cc, 1]]) {
+      buf.box(px[0], y + 0.05, pz < 0 ? z - hd : z + hd, 0.1, 0.16, 0.1, fasciaColor);
+    }
+  }
+}
+
 /** Single-pitch porch roof, high edge at -Z (against the house). */
 export function shedRoof(buf, { x = 0, z = 0, w, d, yHigh, yLow, thick = 0.14, color, trim }) {
   const hw = w / 2;

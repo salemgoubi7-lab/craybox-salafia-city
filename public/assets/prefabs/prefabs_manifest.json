@@ -9,10 +9,10 @@
     "metallicFactor": 0
   },
   "totals": {
-    "prefabs": 18,
-    "bytes": 756364,
-    "triangles": 11754,
-    "vertices": 23730
+    "prefabs": 21,
+    "bytes": 1334916,
+    "triangles": 21028,
+    "vertices": 42282
   },
   "prefabs": [
     {
@@ -654,342 +654,1088 @@
       ]
     },
     {
+      "id": "house_pink_1story_open",
+      "file": "houses/house_pink_1story_open.glb",
+      "category": "house",
+      "pivot": "bottom_center",
+      "bbox": [
+        12.1,
+        4.94,
+        14.25
+      ],
+      "bboxMin": [
+        -6.05,
+        0,
+        -8.8
+      ],
+      "bboxMax": [
+        6.05,
+        4.94,
+        5.45
+      ],
+      "nodes": [
+        "HouseBody"
+      ],
+      "triangles": 2546,
+      "vertices": 5094,
+      "bytes": 159044,
+      "colliders": [
+        {
+          "name": "interior_floor",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.03,
+            9.32
+          ],
+          "offset": [
+            0,
+            0.297,
+            0
+          ]
+        },
+        {
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            2.95,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.025,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_01",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.7,
+            0.24
+          ],
+          "offset": [
+            -2,
+            2.8,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_02",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.4,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_03",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_04",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_05",
+          "shape": "box",
+          "size": [
+            0.75,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_06",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.2,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.9,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_back_00",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.45,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_01",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            3.5,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            2.4,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_left_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            2.01
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            -3.655
+          ]
+        },
+        {
+          "name": "wall_left_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.75
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            0.525
+          ]
+        },
+        {
+          "name": "wall_left_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.06
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            4.13
+          ]
+        },
+        {
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.81
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            -3.755
+          ]
+        },
+        {
+          "name": "wall_right_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            2.95,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.6
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            0.25
+          ]
+        },
+        {
+          "name": "wall_right_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            2.95,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.51
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            3.905
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            1.66,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -4.43,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            -3.125,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            5.25,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -0.025,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_03",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            3.075,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_04",
+          "shape": "box",
+          "size": [
+            1.71,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            4.405,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.12
+          ],
+          "offset": [
+            0.78,
+            1.655,
+            3.1
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.32
+          ],
+          "offset": [
+            0,
+            3.08,
+            0
+          ]
+        },
+        {
+          "name": "porch_floor",
+          "shape": "box",
+          "size": [
+            5.4,
+            0.38,
+            2.5
+          ],
+          "offset": [
+            -2.3,
+            0.19,
+            -6.15
+          ]
+        },
+        {
+          "name": "porch_step_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.285,
+            -7.57
+          ]
+        },
+        {
+          "name": "porch_step_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.095,
+            -7.91
+          ]
+        }
+      ],
+      "bodyBbox": [
+        12,
+        4.94,
+        10.8
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            3.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        }
+      ],
+      "interior": {
+        "floors": 1,
+        "floorY": 0.3,
+        "upperFloorY": null,
+        "ceilingY": 3.01,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.66,
+            4.66
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1"
+        ],
+        "stairs": null
+      }
+    },
+    {
       "id": "house_blue_2story_open",
       "file": "houses/house_blue_2story_open.glb",
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        13.55,
-        9.89,
-        19.6
+        12.1,
+        7.44,
+        14.95
       ],
       "bboxMin": [
-        -7.65,
+        -6.05,
         0,
-        -14.5
+        -9.2
       ],
       "bboxMax": [
-        5.9,
-        9.89,
-        5.1
+        6.05,
+        7.44,
+        5.75
       ],
       "nodes": [
-        "HouseBlue2Story"
+        "HouseBody"
       ],
-      "triangles": 3382,
-      "vertices": 6766,
-      "bytes": 210888,
+      "triangles": 4134,
+      "vertices": 8270,
+      "bytes": 257516,
       "colliders": [
         {
-          "name": "wall_0",
+          "name": "interior_floor",
           "shape": "box",
           "size": [
-            1.65,
-            6,
-            0.24
+            10.52,
+            0.03,
+            9.92
           ],
           "offset": [
-            -3.975,
-            3.3,
-            -4.38
+            0,
+            0.297,
+            0
           ]
         },
         {
-          "name": "wall_1",
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            1.75,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            -4.625,
+            3.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_01",
           "shape": "box",
           "size": [
             1.3,
-            3.85,
+            3.7,
             0.24
           ],
           "offset": [
-            -2.5,
-            2.225,
-            -4.38
+            -3.1,
+            2.15,
+            -5.08
           ]
         },
         {
-          "name": "wall_2",
+          "name": "wall_front_02",
           "shape": "box",
           "size": [
             1.3,
-            0.65,
+            0.55,
             0.24
           ],
           "offset": [
-            -2.5,
-            5.975,
-            -4.38
+            -3.1,
+            5.725,
+            -5.08
           ]
         },
         {
-          "name": "wall_3",
+          "name": "wall_front_03",
           "shape": "box",
           "size": [
-            1.14,
-            3.8,
-            0.24
-          ],
-          "offset": [
-            -1.75,
-            4.4,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_4",
-          "shape": "box",
-          "size": [
-            1.53,
-            6,
-            0.24
-          ],
-          "offset": [
-            -0.415,
-            3.3,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_5",
-          "shape": "box",
-          "size": [
-            1.5,
-            3.85,
-            0.24
-          ],
-          "offset": [
             1.1,
-            2.225,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_6",
-          "shape": "box",
-          "size": [
-            1.5,
-            0.65,
-            0.24
-          ],
-          "offset": [
-            1.1,
-            5.975,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_7",
-          "shape": "box",
-          "size": [
-            1.55,
-            0.95,
-            0.24
-          ],
-          "offset": [
-            1.6,
-            0.775,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_8",
-          "shape": "box",
-          "size": [
-            1.55,
             3.55,
             0.24
           ],
           "offset": [
-            1.6,
-            4.525,
-            -4.38
+            -2,
+            4.225,
+            -5.08
           ]
         },
         {
-          "name": "wall_9",
-          "shape": "box",
-          "size": [
-            2.425,
-            6,
-            0.24
-          ],
-          "offset": [
-            3.588,
-            3.3,
-            -4.38
-          ]
-        },
-        {
-          "name": "wall_10",
-          "shape": "box",
-          "size": [
-            1.7,
-            6,
-            0.24
-          ],
-          "offset": [
-            -3.95,
-            3.3,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_11",
-          "shape": "box",
-          "size": [
-            1.4,
-            0.95,
-            0.24
-          ],
-          "offset": [
-            -2.4,
-            0.775,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_12",
-          "shape": "box",
-          "size": [
-            1.4,
-            3.55,
-            0.24
-          ],
-          "offset": [
-            -2.4,
-            4.525,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_13",
-          "shape": "box",
-          "size": [
-            1.4,
-            3.85,
-            0.24
-          ],
-          "offset": [
-            -2.4,
-            2.225,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_14",
-          "shape": "box",
-          "size": [
-            1.4,
-            0.65,
-            0.24
-          ],
-          "offset": [
-            -2.4,
-            5.975,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_15",
-          "shape": "box",
-          "size": [
-            3.2,
-            6,
-            0.24
-          ],
-          "offset": [
-            -0.1,
-            3.3,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_16",
-          "shape": "box",
-          "size": [
-            1.4,
-            0.95,
-            0.24
-          ],
-          "offset": [
-            2.2,
-            0.775,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_17",
-          "shape": "box",
-          "size": [
-            1.4,
-            3.55,
-            0.24
-          ],
-          "offset": [
-            2.2,
-            4.525,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_18",
-          "shape": "box",
-          "size": [
-            1.4,
-            3.85,
-            0.24
-          ],
-          "offset": [
-            2.2,
-            2.225,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_19",
-          "shape": "box",
-          "size": [
-            1.4,
-            0.65,
-            0.24
-          ],
-          "offset": [
-            2.2,
-            5.975,
-            4.38
-          ]
-        },
-        {
-          "name": "wall_20",
+          "name": "wall_front_04",
           "shape": "box",
           "size": [
             1.9,
-            6,
+            5.7,
             0.24
           ],
           "offset": [
-            3.85,
-            3.3,
-            4.38
+            -0.5,
+            3.15,
+            -5.08
           ]
         },
         {
-          "name": "wall_21",
+          "name": "wall_front_05",
+          "shape": "box",
+          "size": [
+            1.5,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            1.2,
+            2.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_06",
+          "shape": "box",
+          "size": [
+            1.5,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            1.2,
+            5.725,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            0.775,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.7,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            4.375,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_09",
+          "shape": "box",
+          "size": [
+            0.75,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            3.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_10",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            0.775,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_11",
+          "shape": "box",
+          "size": [
+            1.2,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            4.375,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_12",
+          "shape": "box",
+          "size": [
+            1.2,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            4.9,
+            3.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_back_00",
+          "shape": "box",
+          "size": [
+            2.1,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            -4.45,
+            3.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_01",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            0.775,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            4.375,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            1.6,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            5.725,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            3.5,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            3.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_07",
+          "shape": "box",
+          "size": [
+            1.4,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            4.375,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_08",
+          "shape": "box",
+          "size": [
+            1.4,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_09",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            5.725,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_10",
+          "shape": "box",
+          "size": [
+            2.4,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            3.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_left_00",
           "shape": "box",
           "size": [
             0.24,
-            6,
-            1.51
+            5.7,
+            2.31
           ],
           "offset": [
-            -4.68,
-            3.3,
-            -3.505
+            -5.38,
+            3.15,
+            -3.805
           ]
         },
         {
-          "name": "wall_22",
+          "name": "wall_left_01",
           "shape": "box",
           "size": [
             0.24,
@@ -997,153 +1743,69 @@
             1.3
           ],
           "offset": [
-            -4.68,
+            -5.38,
             0.775,
-            -2.1
+            -2
           ]
         },
         {
-          "name": "wall_23",
+          "name": "wall_left_02",
           "shape": "box",
           "size": [
             0.24,
-            3.55,
+            3.25,
             1.3
           ],
           "offset": [
-            -4.68,
-            4.525,
-            -2.1
+            -5.38,
+            4.375,
+            -2
           ]
         },
         {
-          "name": "wall_24",
+          "name": "wall_left_03",
           "shape": "box",
           "size": [
             0.24,
-            3.85,
+            3.7,
             1.3
           ],
           "offset": [
-            -4.68,
-            2.225,
-            -2.1
+            -5.38,
+            2.15,
+            -2
           ]
         },
         {
-          "name": "wall_25",
+          "name": "wall_left_04",
           "shape": "box",
           "size": [
             0.24,
-            0.65,
+            0.55,
             1.3
           ],
           "offset": [
-            -4.68,
-            5.975,
-            -2.1
+            -5.38,
+            5.725,
+            -2
           ]
         },
         {
-          "name": "wall_26",
+          "name": "wall_left_05",
           "shape": "box",
           "size": [
             0.24,
-            6,
-            2.7
+            5.7,
+            3.75
           ],
           "offset": [
-            -4.68,
-            3.3,
-            -0.1
+            -5.38,
+            3.15,
+            0.525
           ]
         },
         {
-          "name": "wall_27",
-          "shape": "box",
-          "size": [
-            0.24,
-            0.95,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            0.775,
-            1.9
-          ]
-        },
-        {
-          "name": "wall_28",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.55,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            4.525,
-            1.9
-          ]
-        },
-        {
-          "name": "wall_29",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.85,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            2.225,
-            1.9
-          ]
-        },
-        {
-          "name": "wall_30",
-          "shape": "box",
-          "size": [
-            0.24,
-            0.65,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            5.975,
-            1.9
-          ]
-        },
-        {
-          "name": "wall_31",
-          "shape": "box",
-          "size": [
-            0.24,
-            6,
-            1.71
-          ],
-          "offset": [
-            -4.68,
-            3.3,
-            3.405
-          ]
-        },
-        {
-          "name": "wall_32",
-          "shape": "box",
-          "size": [
-            0.24,
-            6,
-            1.46
-          ],
-          "offset": [
-            4.68,
-            3.3,
-            -3.53
-          ]
-        },
-        {
-          "name": "wall_33",
+          "name": "wall_left_06",
           "shape": "box",
           "size": [
             0.24,
@@ -1151,139 +1813,1233 @@
             1.2
           ],
           "offset": [
-            4.68,
+            -5.38,
             0.775,
-            -2.2
+            3
           ]
         },
         {
-          "name": "wall_34",
+          "name": "wall_left_07",
           "shape": "box",
           "size": [
             0.24,
-            3.55,
+            3.25,
             1.2
           ],
           "offset": [
-            4.68,
-            4.525,
-            -2.2
+            -5.38,
+            4.375,
+            3
           ]
         },
         {
-          "name": "wall_35",
+          "name": "wall_left_08",
           "shape": "box",
           "size": [
             0.24,
-            3.85,
+            3.7,
             1.2
           ],
           "offset": [
-            4.68,
-            2.225,
-            -2.2
+            -5.38,
+            2.15,
+            3
           ]
         },
         {
-          "name": "wall_36",
+          "name": "wall_left_09",
           "shape": "box",
           "size": [
             0.24,
-            0.65,
+            0.55,
             1.2
           ],
           "offset": [
-            4.68,
-            5.975,
-            -2.2
+            -5.38,
+            5.725,
+            3
           ]
         },
         {
-          "name": "wall_37",
+          "name": "wall_left_10",
           "shape": "box",
           "size": [
             0.24,
-            6,
-            1.2
+            5.7,
+            1.36
           ],
           "offset": [
-            4.68,
-            3.3,
-            -1
+            -5.38,
+            3.15,
+            4.28
           ]
         },
         {
-          "name": "wall_38",
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            2.11
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            -3.905
+          ]
+        },
+        {
+          "name": "wall_right_01",
           "shape": "box",
           "size": [
             0.24,
             0.95,
-            1.2
+            1.3
           ],
           "offset": [
-            4.68,
+            5.38,
             0.775,
-            0.2
+            -2.2
           ]
         },
         {
-          "name": "wall_39",
+          "name": "wall_right_02",
           "shape": "box",
           "size": [
             0.24,
-            3.55,
-            1.2
+            3.25,
+            1.3
           ],
           "offset": [
-            4.68,
-            4.525,
-            0.2
+            5.38,
+            4.375,
+            -2.2
           ]
         },
         {
-          "name": "wall_40",
+          "name": "wall_right_03",
           "shape": "box",
           "size": [
             0.24,
-            3.85,
-            1.2
+            3.7,
+            1.3
           ],
           "offset": [
-            4.68,
-            2.225,
-            0.2
+            5.38,
+            2.15,
+            -2.2
           ]
         },
         {
-          "name": "wall_41",
+          "name": "wall_right_04",
           "shape": "box",
           "size": [
             0.24,
-            0.65,
-            1.2
+            0.55,
+            1.3
           ],
           "offset": [
-            4.68,
-            5.975,
-            0.2
+            5.38,
+            5.725,
+            -2.2
           ]
         },
         {
-          "name": "wall_42",
+          "name": "wall_right_05",
           "shape": "box",
           "size": [
             0.24,
-            6,
+            5.7,
+            3.6
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            0.25
+          ]
+        },
+        {
+          "name": "wall_right_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_07",
+          "shape": "box",
+          "size": [
+            0.24,
+            3.25,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            4.375,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_08",
+          "shape": "box",
+          "size": [
+            0.24,
+            3.7,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            2.15,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_09",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.55,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            5.725,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_10",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            1.81
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            4.055
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            1.66,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -4.43,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            -3.125,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            2.85,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -1.225,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.76,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            0.82,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.9,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            1.65,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            0.8,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            2.5,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.42
+          ],
+          "offset": [
+            0.32,
+            1.655,
+            3.25
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.42
+          ],
+          "offset": [
+            3.02,
+            1.655,
+            3.25
+          ]
+        },
+        {
+          "name": "stair_0",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            3.04,
+            3.38
+          ]
+        },
+        {
+          "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.821,
+            2.94
+          ]
+        },
+        {
+          "name": "stair_2",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.602,
+            2.5
+          ]
+        },
+        {
+          "name": "stair_3",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.383,
+            2.06
+          ]
+        },
+        {
+          "name": "stair_4",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.163,
+            1.62
+          ]
+        },
+        {
+          "name": "stair_5",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.944,
+            1.18
+          ]
+        },
+        {
+          "name": "stair_6",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.725,
+            0.74
+          ]
+        },
+        {
+          "name": "stair_7",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.506,
+            0.3
+          ]
+        },
+        {
+          "name": "stair_8",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.287,
+            -0.14
+          ]
+        },
+        {
+          "name": "stair_9",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.067,
+            -0.58
+          ]
+        },
+        {
+          "name": "stair_10",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.848,
+            -1.02
+          ]
+        },
+        {
+          "name": "stair_11",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.629,
+            -1.46
+          ]
+        },
+        {
+          "name": "stair_12",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.41,
+            -1.9
+          ]
+        },
+        {
+          "name": "upper_slab_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            2.74
+          ],
+          "offset": [
+            0,
+            3.08,
+            -3.59
+          ]
+        },
+        {
+          "name": "upper_slab_01",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            1.36
+          ],
+          "offset": [
+            0,
+            3.08,
+            4.28
+          ]
+        },
+        {
+          "name": "upper_slab_02",
+          "shape": "box",
+          "size": [
+            9.33,
+            0.14,
+            5.82
+          ],
+          "offset": [
+            -0.595,
+            3.08,
+            0.69
+          ]
+        },
+        {
+          "name": "stair_rail_side",
+          "shape": "box",
+          "size": [
+            0.14,
+            1,
+            5.82
+          ],
+          "offset": [
+            4.07,
+            3.65,
+            0.69
+          ]
+        },
+        {
+          "name": "stair_rail_front",
+          "shape": "box",
+          "size": [
+            1.19,
+            1,
+            0.14
+          ],
+          "offset": [
+            4.665,
+            3.65,
+            -2.22
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            5.76
+          ],
+          "offset": [
+            1.02,
+            4.505,
+            -2.08
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.66,
             0.95
           ],
           "offset": [
-            4.68,
-            3.3,
+            1.02,
+            5.53,
             1.275
           ]
         },
         {
-          "name": "wall_43",
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.21
+          ],
+          "offset": [
+            1.02,
+            4.505,
+            3.355
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.92
+          ],
+          "offset": [
+            0,
+            5.93,
+            0
+          ]
+        },
+        {
+          "name": "porch_floor",
+          "shape": "box",
+          "size": [
+            5.6,
+            0.38,
+            2.6
+          ],
+          "offset": [
+            -2.4,
+            0.19,
+            -6.5
+          ]
+        },
+        {
+          "name": "porch_step_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.285,
+            -7.97
+          ]
+        },
+        {
+          "name": "porch_step_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.095,
+            -8.31
+          ]
+        }
+      ],
+      "bodyBbox": [
+        12,
+        7.44,
+        11.4
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            1.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        },
+        {
+          "id": "bed_2",
+          "type": "bed",
+          "floor": 1,
+          "position": [
+            -3.2,
+            3.15,
+            0.6
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "desk_2",
+          "type": "desk",
+          "floor": 1,
+          "position": [
+            -3.4,
+            3.15,
+            3.6
+          ],
+          "rotationY": 0
+        }
+      ],
+      "interior": {
+        "floors": 2,
+        "floorY": 0.3,
+        "upperFloorY": 3.15,
+        "ceilingY": 5.86,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.96,
+            4.96
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1",
+          "landing",
+          "bedroom_2"
+        ],
+        "stairs": {
+          "x": 4.67,
+          "width": 1.1,
+          "steps": 13,
+          "rise": 0.2192,
+          "run": 0.44,
+          "bottomZ": -2.1199999999999997,
+          "topZ": 3.6,
+          "bottomY": 0.3,
+          "topY": 3.15,
+          "hole": {
+            "x0": 4.07,
+            "x1": 5.26,
+            "z0": -2.2199999999999998,
+            "z1": 3.6
+          }
+        }
+      }
+    },
+    {
+      "id": "house_beige_1story_open",
+      "file": "houses/house_beige_1story_open.glb",
+      "category": "house",
+      "pivot": "bottom_center",
+      "bbox": [
+        12.1,
+        4.94,
+        14.15
+      ],
+      "bboxMin": [
+        -6.05,
+        0,
+        -8.7
+      ],
+      "bboxMax": [
+        6.05,
+        4.94,
+        5.45
+      ],
+      "nodes": [
+        "HouseBody"
+      ],
+      "triangles": 2522,
+      "vertices": 5046,
+      "bytes": 157572,
+      "colliders": [
+        {
+          "name": "interior_floor",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.03,
+            9.32
+          ],
+          "offset": [
+            0,
+            0.297,
+            0
+          ]
+        },
+        {
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            2.95,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.025,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_01",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.7,
+            0.24
+          ],
+          "offset": [
+            -2,
+            2.8,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_02",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.4,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_03",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_04",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_05",
+          "shape": "box",
+          "size": [
+            0.75,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_06",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.2,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.9,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_back_00",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.45,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_01",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            3.5,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            2.4,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_left_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            2.01
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            -3.655
+          ]
+        },
+        {
+          "name": "wall_left_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.75
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            0.525
+          ]
+        },
+        {
+          "name": "wall_left_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.06
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            4.13
+          ]
+        },
+        {
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.81
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            -3.755
+          ]
+        },
+        {
+          "name": "wall_right_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            2.95,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.6
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            0.25
+          ]
+        },
+        {
+          "name": "wall_right_04",
           "shape": "box",
           "size": [
             0.24,
@@ -1291,897 +3047,843 @@
             1.1
           ],
           "offset": [
-            4.68,
+            5.38,
             0.775,
-            2.3
-          ]
-        },
-        {
-          "name": "wall_44",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.55,
-            1.1
-          ],
-          "offset": [
-            4.68,
-            4.525,
-            2.3
-          ]
-        },
-        {
-          "name": "wall_45",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.85,
-            1.1
-          ],
-          "offset": [
-            4.68,
-            2.225,
-            2.3
-          ]
-        },
-        {
-          "name": "wall_46",
-          "shape": "box",
-          "size": [
-            0.24,
-            0.65,
-            1.1
-          ],
-          "offset": [
-            4.68,
-            5.975,
-            2.3
-          ]
-        },
-        {
-          "name": "wall_47",
-          "shape": "box",
-          "size": [
-            0.24,
-            6,
-            1.41
-          ],
-          "offset": [
-            4.68,
-            3.3,
-            3.555
-          ]
-        },
-        {
-          "name": "porch_front",
-          "shape": "box",
-          "size": [
-            5.3,
-            0.42,
             2.6
-          ],
-          "offset": [
-            -2.35,
-            0.21,
-            -5.8
           ]
         },
         {
-          "name": "porch_west",
+          "name": "wall_right_05",
           "shape": "box",
           "size": [
-            2.55,
-            0.42,
-            6.4
+            0.24,
+            0.4,
+            1.1
           ],
           "offset": [
-            -6.125,
-            0.21,
-            -3.8
+            5.38,
+            2.95,
+            2.6
           ]
         },
         {
-          "name": "stair_0",
+          "name": "wall_right_06",
           "shape": "box",
           "size": [
-            1.8,
-            0.21,
+            0.24,
+            2.85,
+            1.51
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            3.905
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            1.66,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -4.43,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            -3.125,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            5.25,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -0.025,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_03",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            3.075,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_04",
+          "shape": "box",
+          "size": [
+            1.71,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            4.405,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.12
+          ],
+          "offset": [
+            0.78,
+            1.655,
+            3.1
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.32
+          ],
+          "offset": [
+            0,
+            3.08,
+            0
+          ]
+        },
+        {
+          "name": "porch_floor",
+          "shape": "box",
+          "size": [
+            5,
+            0.38,
+            2.4
+          ],
+          "offset": [
+            -2.3,
+            0.19,
+            -6.1
+          ]
+        },
+        {
+          "name": "porch_step_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
             0.34
           ],
           "offset": [
-            -1.75,
-            0.315,
-            -7.27
+            -2,
+            0.285,
+            -7.47
           ]
         },
         {
-          "name": "stair_1",
+          "name": "porch_step_1",
           "shape": "box",
           "size": [
-            1.8,
-            0.21,
+            1.7,
+            0.19,
             0.34
           ],
           "offset": [
-            -1.75,
-            0.105,
-            -7.61
+            -2,
+            0.095,
+            -7.81
           ]
         }
-      ]
+      ],
+      "bodyBbox": [
+        12,
+        4.94,
+        10.8
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            3.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        }
+      ],
+      "interior": {
+        "floors": 1,
+        "floorY": 0.3,
+        "upperFloorY": null,
+        "ceilingY": 3.01,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.66,
+            4.66
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1"
+        ],
+        "stairs": null
+      }
     },
     {
-      "id": "house_pink_open",
-      "file": "houses/house_pink_open.glb",
+      "id": "house_gray_1story_open",
+      "file": "houses/house_gray_1story_open.glb",
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        14.975,
-        5.56,
-        19.3
+        12.1,
+        4.94,
+        14.15
       ],
       "bboxMin": [
-        -5.3,
+        -6.05,
         0,
-        -14.5
+        -8.7
       ],
       "bboxMax": [
-        9.675,
-        5.56,
-        4.8
+        6.05,
+        4.94,
+        5.45
       ],
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2096,
-      "vertices": 4194,
-      "bytes": 131156,
+      "triangles": 2522,
+      "vertices": 5046,
+      "bytes": 157572,
       "colliders": [
         {
-          "name": "wall_0",
+          "name": "interior_floor",
           "shape": "box",
           "size": [
-            2.05,
-            3.05,
-            0.24
+            10.52,
+            0.03,
+            9.32
           ],
           "offset": [
-            -3.775,
-            1.825,
-            -4.18
+            0,
+            0.297,
+            0
           ]
         },
         {
-          "name": "wall_1",
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            2.95,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.025,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_01",
           "shape": "box",
           "size": [
             1.1,
-            0.9,
+            0.7,
             0.24
           ],
           "offset": [
-            -2.2,
-            2.9,
-            -4.18
+            -2,
+            2.8,
+            -4.78
           ]
         },
         {
-          "name": "wall_2",
-          "shape": "box",
-          "size": [
-            2.25,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -0.525,
-            1.825,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_3",
-          "shape": "box",
-          "size": [
-            1.8,
-            1,
-            0.24
-          ],
-          "offset": [
-            1.5,
-            0.8,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_4",
-          "shape": "box",
-          "size": [
-            1.8,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            1.5,
-            3.05,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_5",
-          "shape": "box",
-          "size": [
-            2.4,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            3.6,
-            1.825,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_6",
-          "shape": "box",
-          "size": [
-            5.9,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -1.85,
-            1.825,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_7",
-          "shape": "box",
-          "size": [
-            1.6,
-            1,
-            0.24
-          ],
-          "offset": [
-            1.9,
-            0.8,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_8",
-          "shape": "box",
-          "size": [
-            1.6,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            1.9,
-            3.05,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_9",
+          "name": "wall_front_02",
           "shape": "box",
           "size": [
             2.1,
-            3.05,
+            2.85,
             0.24
           ],
           "offset": [
-            3.75,
-            1.825,
-            4.18
+            -0.4,
+            1.725,
+            -4.78
           ]
         },
         {
-          "name": "wall_10",
+          "name": "wall_front_03",
           "shape": "box",
           "size": [
-            0.24,
-            3.05,
-            1.61
+            1.7,
+            0.95,
+            0.24
           ],
           "offset": [
-            -4.68,
-            1.825,
-            -3.255
+            1.5,
+            0.775,
+            -4.78
           ]
         },
         {
-          "name": "wall_11",
+          "name": "wall_front_04",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_05",
+          "shape": "box",
+          "size": [
+            0.75,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_06",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.2,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.9,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_back_00",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.45,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_01",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            3.5,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            2.4,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_left_00",
           "shape": "box",
           "size": [
             0.24,
-            1,
+            2.85,
+            2.01
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            -3.655
+          ]
+        },
+        {
+          "name": "wall_left_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
             1.3
           ],
           "offset": [
-            -4.68,
-            0.8,
-            -1.8
+            -5.38,
+            0.775,
+            -2
           ]
         },
         {
-          "name": "wall_12",
+          "name": "wall_left_02",
           "shape": "box",
           "size": [
             0.24,
-            0.6,
+            0.4,
             1.3
           ],
           "offset": [
-            -4.68,
-            3.05,
-            -1.8
+            -5.38,
+            2.95,
+            -2
           ]
         },
         {
-          "name": "wall_13",
+          "name": "wall_left_03",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
-            5.21
+            2.85,
+            3.75
           ],
           "offset": [
-            -4.68,
-            1.825,
-            1.455
+            -5.38,
+            1.725,
+            0.525
           ]
         },
         {
-          "name": "wall_14",
+          "name": "wall_left_04",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
+            0.95,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.06
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            4.13
+          ]
+        },
+        {
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
             1.81
           ],
           "offset": [
-            4.68,
-            1.825,
-            -3.155
+            5.38,
+            1.725,
+            -3.755
           ]
         },
         {
-          "name": "wall_15",
+          "name": "wall_right_01",
           "shape": "box",
           "size": [
             0.24,
-            1,
+            0.95,
             1.3
           ],
           "offset": [
-            4.68,
-            0.8,
-            -1.6
+            5.38,
+            0.775,
+            -2.2
           ]
         },
         {
-          "name": "wall_16",
+          "name": "wall_right_02",
           "shape": "box",
           "size": [
             0.24,
-            0.6,
+            0.4,
             1.3
           ],
           "offset": [
-            4.68,
-            3.05,
-            -1.6
+            5.38,
+            2.95,
+            -2.2
           ]
         },
         {
-          "name": "wall_17",
+          "name": "wall_right_03",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
-            2.3
+            2.85,
+            3.6
           ],
           "offset": [
-            4.68,
-            1.825,
-            0.2
+            5.38,
+            1.725,
+            0.25
           ]
         },
         {
-          "name": "wall_18",
+          "name": "wall_right_04",
           "shape": "box",
           "size": [
             0.24,
-            1,
+            0.95,
             1.1
           ],
           "offset": [
-            4.68,
-            0.8,
-            1.9
+            5.38,
+            0.775,
+            2.6
           ]
         },
         {
-          "name": "wall_19",
+          "name": "wall_right_05",
           "shape": "box",
           "size": [
             0.24,
-            0.6,
+            0.4,
             1.1
           ],
           "offset": [
-            4.68,
-            3.05,
-            1.9
+            5.38,
+            2.95,
+            2.6
           ]
         },
         {
-          "name": "wall_20",
+          "name": "wall_right_06",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
-            1.61
+            2.85,
+            1.51
           ],
           "offset": [
-            4.68,
-            1.825,
-            3.255
+            5.38,
+            1.725,
+            3.905
           ]
         },
         {
-          "name": "porch_floor",
+          "name": "partition_00",
           "shape": "box",
           "size": [
-            5.1,
-            0.38,
-            2.5
-          ],
-          "offset": [
-            -2.35,
-            0.19,
-            -5.55
-          ]
-        },
-        {
-          "name": "stair_0",
-          "shape": "box",
-          "size": [
-            1.7,
-            0.19,
-            0.34
-          ],
-          "offset": [
-            -2.2,
-            0.285,
-            -6.97
-          ]
-        },
-        {
-          "name": "stair_1",
-          "shape": "box",
-          "size": [
-            1.7,
-            0.19,
-            0.34
-          ],
-          "offset": [
-            -2.2,
-            0.095,
-            -7.31
-          ]
-        },
-        {
-          "name": "wall_24",
-          "shape": "box",
-          "size": [
-            1.2,
-            2.75,
+            1.66,
+            2.71,
             0.24
           ],
           "offset": [
-            5.4,
-            1.675,
-            -2.78
+            -4.43,
+            1.655,
+            1.42
           ]
         },
         {
-          "name": "wall_25",
+          "name": "partition_01",
           "shape": "box",
           "size": [
-            2.2,
-            0.45,
+            0.95,
+            0.66,
             0.24
           ],
           "offset": [
-            7.1,
-            2.825,
-            -2.78
+            -3.125,
+            2.68,
+            1.42
           ]
         },
         {
-          "name": "wall_26",
+          "name": "partition_02",
           "shape": "box",
           "size": [
-            1.2,
-            2.75,
+            5.25,
+            2.71,
             0.24
           ],
           "offset": [
-            8.8,
-            1.675,
-            -2.78
+            -0.025,
+            1.655,
+            1.42
           ]
         },
         {
-          "name": "wall_27",
+          "name": "partition_03",
           "shape": "box",
           "size": [
-            4.6,
-            2.75,
+            0.95,
+            0.66,
             0.24
           ],
           "offset": [
-            7.1,
-            1.675,
-            2.78
+            3.075,
+            2.68,
+            1.42
           ]
         },
         {
-          "name": "wall_28",
+          "name": "partition_04",
+          "shape": "box",
+          "size": [
+            1.71,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            4.405,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
           "shape": "box",
           "size": [
             0.24,
-            2.75,
-            5.32
+            2.71,
+            3.12
           ],
           "offset": [
-            9.28,
-            1.675,
+            0.78,
+            1.655,
+            3.1
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.32
+          ],
+          "offset": [
+            0,
+            3.08,
             0
           ]
-        }
-      ]
-    },
-    {
-      "id": "house_beige_open",
-      "file": "houses/house_beige_open.glb",
-      "category": "house",
-      "pivot": "bottom_center",
-      "bbox": [
-        11.1,
-        5.56,
-        19.3
-      ],
-      "bboxMin": [
-        -5.3,
-        0,
-        -14.5
-      ],
-      "bboxMax": [
-        5.8,
-        5.56,
-        4.8
-      ],
-      "nodes": [
-        "HouseBody"
-      ],
-      "triangles": 1772,
-      "vertices": 3546,
-      "bytes": 111052,
-      "colliders": [
-        {
-          "name": "wall_0",
-          "shape": "box",
-          "size": [
-            2.25,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -3.675,
-            1.825,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_1",
-          "shape": "box",
-          "size": [
-            1.1,
-            0.9,
-            0.24
-          ],
-          "offset": [
-            -2,
-            2.9,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_2",
-          "shape": "box",
-          "size": [
-            2.05,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -0.425,
-            1.825,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_3",
-          "shape": "box",
-          "size": [
-            1.8,
-            1,
-            0.24
-          ],
-          "offset": [
-            1.5,
-            0.8,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_4",
-          "shape": "box",
-          "size": [
-            1.8,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            1.5,
-            3.05,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_5",
-          "shape": "box",
-          "size": [
-            2.4,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            3.6,
-            1.825,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_6",
-          "shape": "box",
-          "size": [
-            1.85,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -3.875,
-            1.825,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_7",
-          "shape": "box",
-          "size": [
-            1.5,
-            1,
-            0.24
-          ],
-          "offset": [
-            -2.2,
-            0.8,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_8",
-          "shape": "box",
-          "size": [
-            1.5,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            -2.2,
-            3.05,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_9",
-          "shape": "box",
-          "size": [
-            2.7,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -0.1,
-            1.825,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_10",
-          "shape": "box",
-          "size": [
-            1.5,
-            1,
-            0.24
-          ],
-          "offset": [
-            2,
-            0.8,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_11",
-          "shape": "box",
-          "size": [
-            1.5,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            2,
-            3.05,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_12",
-          "shape": "box",
-          "size": [
-            2.05,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            3.775,
-            1.825,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_13",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.05,
-            1.61
-          ],
-          "offset": [
-            -4.68,
-            1.825,
-            -3.255
-          ]
-        },
-        {
-          "name": "wall_14",
-          "shape": "box",
-          "size": [
-            0.24,
-            1,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            0.8,
-            -1.8
-          ]
-        },
-        {
-          "name": "wall_15",
-          "shape": "box",
-          "size": [
-            0.24,
-            0.6,
-            1.3
-          ],
-          "offset": [
-            -4.68,
-            3.05,
-            -1.8
-          ]
-        },
-        {
-          "name": "wall_16",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.05,
-            5.21
-          ],
-          "offset": [
-            -4.68,
-            1.825,
-            1.455
-          ]
-        },
-        {
-          "name": "wall_17",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.05,
-            4.61
-          ],
-          "offset": [
-            4.68,
-            1.825,
-            -1.755
-          ]
-        },
-        {
-          "name": "wall_18",
-          "shape": "box",
-          "size": [
-            0.24,
-            1,
-            1.3
-          ],
-          "offset": [
-            4.68,
-            0.8,
-            1.2
-          ]
-        },
-        {
-          "name": "wall_19",
-          "shape": "box",
-          "size": [
-            0.24,
-            0.6,
-            1.3
-          ],
-          "offset": [
-            4.68,
-            3.05,
-            1.2
-          ]
-        },
-        {
-          "name": "wall_20",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.05,
-            2.21
-          ],
-          "offset": [
-            4.68,
-            1.825,
-            2.955
-          ]
         },
         {
           "name": "porch_floor",
           "shape": "box",
           "size": [
-            5.1,
+            5,
             0.38,
-            2.5
+            2.4
           ],
           "offset": [
-            -2.35,
+            -2.3,
             0.19,
-            -5.55
+            -6.1
           ]
         },
         {
-          "name": "stair_0",
+          "name": "porch_step_0",
           "shape": "box",
           "size": [
             1.7,
@@ -2191,11 +3893,11 @@
           "offset": [
             -2,
             0.285,
-            -6.97
+            -7.47
           ]
         },
         {
-          "name": "stair_1",
+          "name": "porch_step_1",
           "shape": "box",
           "size": [
             1.7,
@@ -2205,362 +3907,1219 @@
           "offset": [
             -2,
             0.095,
-            -7.31
+            -7.81
           ]
         }
-      ]
+      ],
+      "bodyBbox": [
+        12,
+        4.94,
+        10.8
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            3.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        }
+      ],
+      "interior": {
+        "floors": 1,
+        "floorY": 0.3,
+        "upperFloorY": null,
+        "ceilingY": 3.01,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.66,
+            4.66
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1"
+        ],
+        "stairs": null
+      }
     },
     {
-      "id": "house_gray_open",
-      "file": "houses/house_gray_open.glb",
+      "id": "house_white_2story_open",
+      "file": "houses/house_white_2story_open.glb",
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        11.1,
-        5.56,
-        19.3
+        12.1,
+        7.44,
+        14.45
       ],
       "bboxMin": [
-        -5.3,
+        -6.05,
         0,
-        -14.5
+        -8.7
       ],
       "bboxMax": [
-        5.8,
-        5.56,
-        4.8
+        6.05,
+        7.44,
+        5.75
       ],
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 1796,
-      "vertices": 3594,
-      "bytes": 112540,
+      "triangles": 4038,
+      "vertices": 8078,
+      "bytes": 251564,
       "colliders": [
         {
-          "name": "wall_0",
+          "name": "interior_floor",
           "shape": "box",
           "size": [
-            2.05,
-            3.05,
-            0.24
+            10.52,
+            0.03,
+            9.92
           ],
           "offset": [
-            -3.775,
-            1.825,
-            -4.18
+            0,
+            0.297,
+            0
           ]
         },
         {
-          "name": "wall_1",
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            1.75,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            -4.625,
+            3.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_01",
+          "shape": "box",
+          "size": [
+            1.3,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            -3.1,
+            2.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_02",
+          "shape": "box",
+          "size": [
+            1.3,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            -3.1,
+            5.725,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_03",
           "shape": "box",
           "size": [
             1.1,
-            0.9,
+            3.55,
             0.24
           ],
           "offset": [
-            -2.2,
-            2.9,
-            -4.18
+            -2,
+            4.225,
+            -5.08
           ]
         },
         {
-          "name": "wall_2",
+          "name": "wall_front_04",
           "shape": "box",
           "size": [
-            2.2,
-            3.05,
+            1.9,
+            5.7,
             0.24
           ],
           "offset": [
-            -0.55,
-            1.825,
-            -4.18
+            -0.5,
+            3.15,
+            -5.08
           ]
         },
         {
-          "name": "wall_3",
+          "name": "wall_front_05",
           "shape": "box",
           "size": [
-            1.7,
-            1,
+            1.5,
+            3.7,
             0.24
           ],
           "offset": [
-            1.4,
-            0.8,
-            -4.18
+            1.2,
+            2.15,
+            -5.08
           ]
         },
         {
-          "name": "wall_4",
+          "name": "wall_front_06",
           "shape": "box",
           "size": [
-            1.7,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            1.4,
-            3.05,
-            -4.18
-          ]
-        },
-        {
-          "name": "wall_5",
-          "shape": "box",
-          "size": [
+            1.5,
             0.55,
-            3.05,
             0.24
           ],
           "offset": [
-            2.525,
-            1.825,
-            -4.18
+            1.2,
+            5.725,
+            -5.08
           ]
         },
         {
-          "name": "wall_6",
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            0.775,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.7,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            4.375,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_09",
+          "shape": "box",
+          "size": [
+            0.75,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            3.15,
+            -5.08
+          ]
+        },
+        {
+          "name": "wall_front_10",
           "shape": "box",
           "size": [
             1.2,
-            1,
+            0.95,
             0.24
           ],
           "offset": [
-            3.4,
-            0.8,
-            -4.18
+            3.7,
+            0.775,
+            -5.08
           ]
         },
         {
-          "name": "wall_7",
+          "name": "wall_front_11",
           "shape": "box",
           "size": [
             1.2,
-            0.6,
+            3.25,
             0.24
           ],
           "offset": [
-            3.4,
-            3.05,
-            -4.18
+            3.7,
+            4.375,
+            -5.08
           ]
         },
         {
-          "name": "wall_8",
+          "name": "wall_front_12",
           "shape": "box",
           "size": [
-            0.8,
-            3.05,
+            1.2,
+            5.7,
             0.24
           ],
           "offset": [
-            4.4,
-            1.825,
-            -4.18
+            4.9,
+            3.15,
+            -5.08
           ]
         },
         {
-          "name": "wall_9",
-          "shape": "box",
-          "size": [
-            5.9,
-            3.05,
-            0.24
-          ],
-          "offset": [
-            -1.85,
-            1.825,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_10",
-          "shape": "box",
-          "size": [
-            1.6,
-            1,
-            0.24
-          ],
-          "offset": [
-            1.9,
-            0.8,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_11",
-          "shape": "box",
-          "size": [
-            1.6,
-            0.6,
-            0.24
-          ],
-          "offset": [
-            1.9,
-            3.05,
-            4.18
-          ]
-        },
-        {
-          "name": "wall_12",
+          "name": "wall_back_00",
           "shape": "box",
           "size": [
             2.1,
-            3.05,
+            5.7,
             0.24
           ],
           "offset": [
-            3.75,
-            1.825,
-            4.18
+            -4.45,
+            3.15,
+            5.08
           ]
         },
         {
-          "name": "wall_13",
+          "name": "wall_back_01",
           "shape": "box",
           "size": [
-            0.24,
-            3.05,
-            1.61
+            1.6,
+            0.95,
+            0.24
           ],
           "offset": [
-            -4.68,
-            1.825,
-            -3.255
+            -2.6,
+            0.775,
+            5.08
           ]
         },
         {
-          "name": "wall_14",
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            4.375,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            1.6,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            5.725,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            3.5,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            3.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_07",
+          "shape": "box",
+          "size": [
+            1.4,
+            3.25,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            4.375,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_08",
+          "shape": "box",
+          "size": [
+            1.4,
+            3.7,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_09",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.55,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            5.725,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_back_10",
+          "shape": "box",
+          "size": [
+            2.4,
+            5.7,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            3.15,
+            5.08
+          ]
+        },
+        {
+          "name": "wall_left_00",
           "shape": "box",
           "size": [
             0.24,
-            1,
+            5.7,
+            2.31
+          ],
+          "offset": [
+            -5.38,
+            3.15,
+            -3.805
+          ]
+        },
+        {
+          "name": "wall_left_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
             1.3
           ],
           "offset": [
-            -4.68,
-            0.8,
-            -1.8
+            -5.38,
+            0.775,
+            -2
           ]
         },
         {
-          "name": "wall_15",
+          "name": "wall_left_02",
           "shape": "box",
           "size": [
             0.24,
-            0.6,
+            3.25,
             1.3
           ],
           "offset": [
-            -4.68,
-            3.05,
-            -1.8
+            -5.38,
+            4.375,
+            -2
           ]
         },
         {
-          "name": "wall_16",
+          "name": "wall_left_03",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
-            5.21
-          ],
-          "offset": [
-            -4.68,
-            1.825,
-            1.455
-          ]
-        },
-        {
-          "name": "wall_17",
-          "shape": "box",
-          "size": [
-            0.24,
-            3.05,
-            4.61
-          ],
-          "offset": [
-            4.68,
-            1.825,
-            -1.755
-          ]
-        },
-        {
-          "name": "wall_18",
-          "shape": "box",
-          "size": [
-            0.24,
-            1,
+            3.7,
             1.3
           ],
           "offset": [
-            4.68,
-            0.8,
+            -5.38,
+            2.15,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.55,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            5.725,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            3.75
+          ],
+          "offset": [
+            -5.38,
+            3.15,
+            0.525
+          ]
+        },
+        {
+          "name": "wall_left_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
             1.2
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            3
           ]
         },
         {
-          "name": "wall_19",
+          "name": "wall_left_07",
           "shape": "box",
           "size": [
             0.24,
-            0.6,
+            3.25,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            4.375,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_08",
+          "shape": "box",
+          "size": [
+            0.24,
+            3.7,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            2.15,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_09",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.55,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            5.725,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_10",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            1.36
+          ],
+          "offset": [
+            -5.38,
+            3.15,
+            4.28
+          ]
+        },
+        {
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            2.11
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            -3.905
+          ]
+        },
+        {
+          "name": "wall_right_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
             1.3
           ],
           "offset": [
-            4.68,
-            3.05,
-            1.2
+            5.38,
+            0.775,
+            -2.2
           ]
         },
         {
-          "name": "wall_20",
+          "name": "wall_right_02",
           "shape": "box",
           "size": [
             0.24,
-            3.05,
-            2.21
+            3.25,
+            1.3
           ],
           "offset": [
-            4.68,
-            1.825,
-            2.955
+            5.38,
+            4.375,
+            -2.2
           ]
         },
         {
-          "name": "porch_floor",
+          "name": "wall_right_03",
           "shape": "box",
           "size": [
-            5.1,
-            0.38,
-            2.5
+            0.24,
+            3.7,
+            1.3
           ],
           "offset": [
-            -2.35,
-            0.19,
-            -5.55
+            5.38,
+            2.15,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.55,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            5.725,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            3.6
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            0.25
+          ]
+        },
+        {
+          "name": "wall_right_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_07",
+          "shape": "box",
+          "size": [
+            0.24,
+            3.25,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            4.375,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_08",
+          "shape": "box",
+          "size": [
+            0.24,
+            3.7,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            2.15,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_09",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.55,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            5.725,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_10",
+          "shape": "box",
+          "size": [
+            0.24,
+            5.7,
+            1.81
+          ],
+          "offset": [
+            5.38,
+            3.15,
+            4.055
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            1.66,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -4.43,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            -3.125,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            2.85,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -1.225,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.76,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            0.82,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.9,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            1.65,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            0.8,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            2.5,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.42
+          ],
+          "offset": [
+            0.32,
+            1.655,
+            3.25
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.42
+          ],
+          "offset": [
+            3.02,
+            1.655,
+            3.25
           ]
         },
         {
           "name": "stair_0",
           "shape": "box",
           "size": [
-            1.7,
-            0.19,
-            0.34
+            1.1,
+            0.219,
+            0.44
           ],
           "offset": [
-            -2.2,
-            0.285,
-            -6.97
+            4.67,
+            3.04,
+            3.38
           ]
         },
         {
           "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.821,
+            2.94
+          ]
+        },
+        {
+          "name": "stair_2",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.602,
+            2.5
+          ]
+        },
+        {
+          "name": "stair_3",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.383,
+            2.06
+          ]
+        },
+        {
+          "name": "stair_4",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            2.163,
+            1.62
+          ]
+        },
+        {
+          "name": "stair_5",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.944,
+            1.18
+          ]
+        },
+        {
+          "name": "stair_6",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.725,
+            0.74
+          ]
+        },
+        {
+          "name": "stair_7",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.506,
+            0.3
+          ]
+        },
+        {
+          "name": "stair_8",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.287,
+            -0.14
+          ]
+        },
+        {
+          "name": "stair_9",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            1.067,
+            -0.58
+          ]
+        },
+        {
+          "name": "stair_10",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.848,
+            -1.02
+          ]
+        },
+        {
+          "name": "stair_11",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.629,
+            -1.46
+          ]
+        },
+        {
+          "name": "stair_12",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.219,
+            0.44
+          ],
+          "offset": [
+            4.67,
+            0.41,
+            -1.9
+          ]
+        },
+        {
+          "name": "upper_slab_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            2.74
+          ],
+          "offset": [
+            0,
+            3.08,
+            -3.59
+          ]
+        },
+        {
+          "name": "upper_slab_01",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            1.36
+          ],
+          "offset": [
+            0,
+            3.08,
+            4.28
+          ]
+        },
+        {
+          "name": "upper_slab_02",
+          "shape": "box",
+          "size": [
+            9.33,
+            0.14,
+            5.82
+          ],
+          "offset": [
+            -0.595,
+            3.08,
+            0.69
+          ]
+        },
+        {
+          "name": "stair_rail_side",
+          "shape": "box",
+          "size": [
+            0.14,
+            1,
+            5.82
+          ],
+          "offset": [
+            4.07,
+            3.65,
+            0.69
+          ]
+        },
+        {
+          "name": "stair_rail_front",
+          "shape": "box",
+          "size": [
+            1.19,
+            1,
+            0.14
+          ],
+          "offset": [
+            4.665,
+            3.65,
+            -2.22
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            5.76
+          ],
+          "offset": [
+            1.02,
+            4.505,
+            -2.08
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.66,
+            0.95
+          ],
+          "offset": [
+            1.02,
+            5.53,
+            1.275
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.21
+          ],
+          "offset": [
+            1.02,
+            4.505,
+            3.355
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.92
+          ],
+          "offset": [
+            0,
+            5.93,
+            0
+          ]
+        },
+        {
+          "name": "porch_floor",
+          "shape": "box",
+          "size": [
+            3.7,
+            0.38,
+            2.1
+          ],
+          "offset": [
+            -1.75,
+            0.19,
+            -6.25
+          ]
+        },
+        {
+          "name": "porch_step_0",
           "shape": "box",
           "size": [
             1.7,
@@ -2568,12 +5127,871 @@
             0.34
           ],
           "offset": [
-            -2.2,
+            -2,
+            0.285,
+            -7.47
+          ]
+        },
+        {
+          "name": "porch_step_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
             0.095,
-            -7.31
+            -7.81
           ]
         }
-      ]
+      ],
+      "bodyBbox": [
+        12,
+        7.44,
+        11.4
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            1.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        },
+        {
+          "id": "bed_2",
+          "type": "bed",
+          "floor": 1,
+          "position": [
+            -3.2,
+            3.15,
+            0.6
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "desk_2",
+          "type": "desk",
+          "floor": 1,
+          "position": [
+            -3.4,
+            3.15,
+            3.6
+          ],
+          "rotationY": 0
+        }
+      ],
+      "interior": {
+        "floors": 2,
+        "floorY": 0.3,
+        "upperFloorY": 3.15,
+        "ceilingY": 5.86,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.96,
+            4.96
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1",
+          "landing",
+          "bedroom_2"
+        ],
+        "stairs": {
+          "x": 4.67,
+          "width": 1.1,
+          "steps": 13,
+          "rise": 0.2192,
+          "run": 0.44,
+          "bottomZ": -2.1199999999999997,
+          "topZ": 3.6,
+          "bottomY": 0.3,
+          "topY": 3.15,
+          "hole": {
+            "x0": 4.07,
+            "x1": 5.26,
+            "z0": -2.2199999999999998,
+            "z1": 3.6
+          }
+        }
+      }
+    },
+    {
+      "id": "house_yellow_1story_open",
+      "file": "houses/house_yellow_1story_open.glb",
+      "category": "house",
+      "pivot": "bottom_center",
+      "bbox": [
+        12.1,
+        4.94,
+        14.15
+      ],
+      "bboxMin": [
+        -6.05,
+        0,
+        -8.7
+      ],
+      "bboxMax": [
+        6.05,
+        4.94,
+        5.45
+      ],
+      "nodes": [
+        "HouseBody"
+      ],
+      "triangles": 2522,
+      "vertices": 5046,
+      "bytes": 157572,
+      "colliders": [
+        {
+          "name": "interior_floor",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.03,
+            9.32
+          ],
+          "offset": [
+            0,
+            0.297,
+            0
+          ]
+        },
+        {
+          "name": "wall_front_00",
+          "shape": "box",
+          "size": [
+            2.95,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.025,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_01",
+          "shape": "box",
+          "size": [
+            1.1,
+            0.7,
+            0.24
+          ],
+          "offset": [
+            -2,
+            2.8,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_02",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.4,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_03",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_04",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            1.5,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_05",
+          "shape": "box",
+          "size": [
+            0.75,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            2.725,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_06",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            0.775,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_07",
+          "shape": "box",
+          "size": [
+            1.2,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            3.7,
+            2.95,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_front_08",
+          "shape": "box",
+          "size": [
+            1.2,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.9,
+            1.725,
+            -4.78
+          ]
+        },
+        {
+          "name": "wall_back_00",
+          "shape": "box",
+          "size": [
+            2.1,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -4.45,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_01",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_02",
+          "shape": "box",
+          "size": [
+            1.6,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            -2.6,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_03",
+          "shape": "box",
+          "size": [
+            3.5,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            -0.05,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_04",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.95,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            0.775,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_05",
+          "shape": "box",
+          "size": [
+            1.4,
+            0.4,
+            0.24
+          ],
+          "offset": [
+            2.4,
+            2.95,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_back_06",
+          "shape": "box",
+          "size": [
+            2.4,
+            2.85,
+            0.24
+          ],
+          "offset": [
+            4.3,
+            1.725,
+            4.78
+          ]
+        },
+        {
+          "name": "wall_left_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            2.01
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            -3.655
+          ]
+        },
+        {
+          "name": "wall_left_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            -2
+          ]
+        },
+        {
+          "name": "wall_left_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.75
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            0.525
+          ]
+        },
+        {
+          "name": "wall_left_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            0.775,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.2
+          ],
+          "offset": [
+            -5.38,
+            2.95,
+            3
+          ]
+        },
+        {
+          "name": "wall_left_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.06
+          ],
+          "offset": [
+            -5.38,
+            1.725,
+            4.13
+          ]
+        },
+        {
+          "name": "wall_right_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.81
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            -3.755
+          ]
+        },
+        {
+          "name": "wall_right_01",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_02",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.3
+          ],
+          "offset": [
+            5.38,
+            2.95,
+            -2.2
+          ]
+        },
+        {
+          "name": "wall_right_03",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            3.6
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            0.25
+          ]
+        },
+        {
+          "name": "wall_right_04",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.95,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            0.775,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_05",
+          "shape": "box",
+          "size": [
+            0.24,
+            0.4,
+            1.1
+          ],
+          "offset": [
+            5.38,
+            2.95,
+            2.6
+          ]
+        },
+        {
+          "name": "wall_right_06",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.85,
+            1.51
+          ],
+          "offset": [
+            5.38,
+            1.725,
+            3.905
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            1.66,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -4.43,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_01",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            -3.125,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_02",
+          "shape": "box",
+          "size": [
+            5.25,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            -0.025,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_03",
+          "shape": "box",
+          "size": [
+            0.95,
+            0.66,
+            0.24
+          ],
+          "offset": [
+            3.075,
+            2.68,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_04",
+          "shape": "box",
+          "size": [
+            1.71,
+            2.71,
+            0.24
+          ],
+          "offset": [
+            4.405,
+            1.655,
+            1.42
+          ]
+        },
+        {
+          "name": "partition_00",
+          "shape": "box",
+          "size": [
+            0.24,
+            2.71,
+            3.12
+          ],
+          "offset": [
+            0.78,
+            1.655,
+            3.1
+          ]
+        },
+        {
+          "name": "ceiling_00",
+          "shape": "box",
+          "size": [
+            10.52,
+            0.14,
+            9.32
+          ],
+          "offset": [
+            0,
+            3.08,
+            0
+          ]
+        },
+        {
+          "name": "porch_floor",
+          "shape": "box",
+          "size": [
+            5,
+            0.38,
+            2.4
+          ],
+          "offset": [
+            -2.3,
+            0.19,
+            -6.1
+          ]
+        },
+        {
+          "name": "porch_step_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.285,
+            -7.47
+          ]
+        },
+        {
+          "name": "porch_step_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.095,
+            -7.81
+          ]
+        }
+      ],
+      "bodyBbox": [
+        12,
+        4.94,
+        10.8
+      ],
+      "furnitureSlots": [
+        {
+          "id": "bed_1",
+          "type": "bed",
+          "floor": 0,
+          "position": [
+            -2.8,
+            0.3,
+            3.4
+          ],
+          "rotationY": 180
+        },
+        {
+          "id": "sofa_1",
+          "type": "sofa",
+          "floor": 0,
+          "position": [
+            0.2,
+            0.3,
+            -2.4
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "table_1",
+          "type": "table",
+          "floor": 0,
+          "position": [
+            2.9,
+            0.3,
+            -2
+          ],
+          "rotationY": 90
+        },
+        {
+          "id": "kitchen_1",
+          "type": "kitchen",
+          "floor": 0,
+          "position": [
+            -4.3,
+            0.3,
+            -3.5
+          ],
+          "rotationY": 0
+        },
+        {
+          "id": "bath_1",
+          "type": "bath",
+          "floor": 0,
+          "position": [
+            3.6,
+            0.3,
+            3.5
+          ],
+          "rotationY": 270
+        }
+      ],
+      "interior": {
+        "floors": 1,
+        "floorY": 0.3,
+        "upperFloorY": null,
+        "ceilingY": 3.01,
+        "wallThickness": 0.24,
+        "doorWidth": 0.95,
+        "doorHeight": 2.05,
+        "interior": {
+          "x": [
+            -5.26,
+            5.26
+          ],
+          "z": [
+            -4.66,
+            4.66
+          ]
+        },
+        "rooms": [
+          "living_kitchen",
+          "bedroom_1",
+          "bathroom_1"
+        ],
+        "stairs": null
+      }
+    },
+    {
+      "id": "driveway_pad",
+      "file": "roads/driveway_pad.glb",
+      "category": "prop",
+      "pivot": "bottom_center",
+      "bbox": [
+        8.6,
+        0.03,
+        9.6
+      ],
+      "bboxMin": [
+        -2.8,
+        0,
+        -14.4
+      ],
+      "bboxMax": [
+        5.8,
+        0.03,
+        -4.8
+      ],
+      "nodes": [
+        "DrivewayPad"
+      ],
+      "triangles": 36,
+      "vertices": 72,
+      "bytes": 3348,
+      "colliders": []
     },
     {
       "id": "garage_open_door",
