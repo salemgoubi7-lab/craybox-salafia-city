@@ -137,6 +137,20 @@ export class Buf {
     this.indices.push(i0, i1, i2, i0, i2, i3);
   }
 
+  /**
+   * Box with a per-face colour map. `colors` may hold any of px/nx/py/ny/pz/nz and
+   * falls back to `colors.all`; used to paint interior wall linings without extra geometry.
+   */
+  boxMinMaxFaces(x0, y0, z0, x1, y1, z1, colors) {
+    const pick = (key) => colors[key] || colors.all;
+    this.quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], pick('px'), [1, 0, 0]);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], pick('nx'), [-1, 0, 0]);
+    this.quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], pick('py'), [0, 1, 0]);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x1, y0, z1], [x1, y0, z0], pick('ny'), [0, -1, 0]);
+    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], pick('pz'), [0, 0, 1]);
+    this.quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], pick('nz'), [0, 0, -1]);
+  }
+
   boxMinMax(x0, y0, z0, x1, y1, z1, color) {
     this.quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], color, [1, 0, 0]);
     this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], color, [-1, 0, 0]);

@@ -880,20 +880,20 @@ export class Character extends THREE.Object3D implements IWorldEntity
 		const orient = this.orientation;
 		let dirX = orient.x * this.velocity.z + orient.z * this.velocity.x;
 		let dirZ = orient.z * this.velocity.z - orient.x * this.velocity.x;
-		let speed = Math.sqrt(dirX * dirX + dirZ * dirZ) * this.moveSpeed;
-		if (speed < 0.2) {
+		let len = Math.sqrt(dirX * dirX + dirZ * dirZ);
+		if (len * this.moveSpeed < 0.2) {
 			dirX = body.velocity.x;
 			dirZ = body.velocity.z;
-			speed = Math.sqrt(dirX * dirX + dirZ * dirZ);
+			len = Math.sqrt(dirX * dirX + dirZ * dirZ);
 		}
-		if (speed < 0.2) return; // standing still: nothing to climb
+		if (len < 1e-4) return; // standing still: nothing to climb
 
 		const feetY = body.position.y - this.rayCastLength;
 		const ahead = this.stepProbeDistance;
 		_stepRayStart.set(
-			body.position.x + (dirX / speed) * ahead,
+			body.position.x + (dirX / len) * ahead,
 			feetY + this.stepHeight + 0.12,
-			body.position.z + (dirZ / speed) * ahead
+			body.position.z + (dirZ / len) * ahead
 		);
 		_stepRayEnd.set(_stepRayStart.x, feetY - 0.18, _stepRayStart.z);
 

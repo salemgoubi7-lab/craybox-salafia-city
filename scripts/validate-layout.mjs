@@ -703,6 +703,44 @@ for (const inst of instancedProps) {
   }
 }
 
+/* ------------------------------------------------------ A2: prop inventory */
+// Every prefab that the layout places must be a real, visible mesh with colliders attached:
+// the earlier bug left instanced batches rendering invisibly while their bodies stayed live.
+const inventory = new Map();
+for (const inst of layout.instances) {
+  const prefab = byId.get(inst.prefab);
+  if (!prefab) continue;
+  const row = inventory.get(inst.prefab) || {
+    id: inst.prefab,
+    count: 0,
+    instanced: 0,
+    colliders: (prefab.colliders || []).length,
+    triangles: prefab.triangles,
+    nodes: (prefab.nodes || []).length,
+    shadow: 0,
+  };
+  row.count += 1;
+  if (inst.instanced) row.instanced += 1;
+  if (inst.shadow !== false) row.shadow += 1;
+  inventory.set(inst.prefab, row);
+}
+// flat paving and background terrain are ground cover: they need no body of their own
+const NO_COLLIDER_OK = new Set(['driveway_pad']);
+for (const row of inventory.values()) {
+  if (row.nodes < 1 || row.triangles < 1) errors.push(`prefab ${row.id} has no renderable node`);
+  const prefab = byId.get(row.id);
+  const decorative = prefab && (prefab.category === 'terrain' || NO_COLLIDER_OK.has(row.id));
+  if (row.colliders < 1 && !decorative) {
+    errors.push(`prefab ${row.id} is placed but has no collider (invisible collider risk)`);
+  }
+}
+for (const inst of instancedProps) {
+  const row = inventory.get(inst.prefab);
+  if (row && row.instanced !== row.count) {
+    errors.push(`prefab ${inst.prefab} mixes instanced and non-instanced instances`);
+  }
+}
+
 /* --------------------------------------------- palms, hills, environment pass */
 const PALM_PREFAB_ID = 'palm_short';
 const palms = layout.instances.filter((i) => i.prefab === PALM_PREFAB_ID);
@@ -760,7 +798,11 @@ for (const [key, value] of Object.entries(envExpect)) {
 for (const [key, value] of Object.entries({ fogColor: '#dce8f0', skyTop: '#8fbce0', skyHorizon: '#dce8f0', sun: '#fff4e0', hemiSky: '#a8c8e8', hemiGround: '#8f9a78' })) {
   if (String(env[key] || '').toLowerCase() !== value) errors.push(`environment.${key} is ${env[key]} (expected ${value})`);
 }
-if (!env.shadow || env.shadow.radius !== 4) errors.push('environment.shadow.radius must be 4');
+if (!env.shadow || env.shadow.radius !== 2) errors.push('environment.shadow.radius must be 2');
+if (!env.shadow || env.shadow.bias !== -0.0005) errors.push('environment.shadow.bias must be -0.0005');
+if (!env.shadow || env.shadow.normalBias !== 0.03) errors.push('environment.shadow.normalBias must be 0.03');
+if (String(env.ambient || '').toLowerCase() !== '#ffe9cf') errors.push('environment.ambient must be #ffe9cf (interior fill)');
+if (env.ambientIntensity !== 0.42) errors.push('environment.ambientIntensity must be 0.42');
 const terrainCfg = layout.terrain || {};
 for (const [key, value] of Object.entries({ grass: '#7ba55c', grassLight: '#8fb86a', grassDark: '#6b9550' })) {
   if (String(terrainCfg[key] || '').toLowerCase() !== value) errors.push(`terrain.${key} is ${terrainCfg[key]} (expected ${value})`);
@@ -816,7 +858,17 @@ const sourceChecks = [
   },
   {
     file: 'src/ts/world/Sky.ts',
-    must: ['GradientSkyShader', '0xfff4e0', 'shadow.radius = 4', 'depthWrite: false'],
+    must: [
+      'GradientSkyShader',
+      '0xfff4e0',
+      'shadow.bias = -0.0005',
+      'shadow.normalBias = 0.03',
+      'shadow.radius = 2',
+      'depthWrite: false',
+      'AmbientLight',
+      'focusSunShadow',
+      'SUN_SHADOW_HALF',
+    ],
     mustNot: ["lib/shaders/SkyShader'"],
   },
   {
@@ -832,6 +884,32 @@ const sourceChecks = [
   { file: 'src/ts/characters/ContactShadow.ts', must: ['class ContactShadow', 'polygonOffset'], mustNot: [] },
   { file: 'src/ts/characters/Character.ts', must: ['stepProbe', 'stepHeight', 'stepOffsetY', 'contactShadow'], mustNot: [] },
   { file: 'src/ts/world/World.ts', must: ['Debug_Physics: false'], mustNot: [] },
+  {
+    // A6/A7: camera raycast pull-in, ground clamp and a near plane that matches the margin
+    file: 'src/ts/core/CameraOperator.ts',
+    must: ['resolveWallCollision', 'clampAboveGround', 'CAMERA_WALL_MARGIN', 'CAMERA_GROUND_MARGIN', 'raycastClosest'],
+    mustNot: [],
+  },
+  {
+    // A9: anti-aliasing, capped pixel ratio and sRGB output
+    file: 'src/ts/world/World.ts',
+    must: [
+      'antialias: true',
+      'setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))',
+      'sRGBEncoding',
+      'PCFSoftShadowMap',
+    ],
+    mustNot: [],
+  },
+  {
+    // A1/A2: instanced batches keep a real bounding sphere and stream with their chunk
+    file: 'src/ts/world/prefabs/PrefabManager.ts',
+    must: ['boundingSphere', 'frustumCulled', 'registerChunk', 'cb_lowpoly_instanced'],
+    mustNot: [],
+  },
+  { file: 'src/ts/maps/southeast_box/SoutheastBoxMap.ts', must: ['anisotropy = 4'], mustNot: [] },
+  { file: 'scripts/prefabs/houses.mjs', must: ['railingX', 'railingZ', 'furnitureSlots'], mustNot: [] },
+  { file: 'scripts/prefabs/geomkit.mjs', must: ['shedRoof', 'boxMinMaxFaces', 'innerColor'], mustNot: [] },
 ];
 for (const check of sourceChecks) {
   const file = path.join(root, check.file);
@@ -887,6 +965,13 @@ for (const h of houseReport) {
   console.log(`  ${h.id.padEnd(24)} ${h.floors}F body ${h.body} rooms ${h.rooms} partitions ${h.partitions} slots ${h.slots}${st}`);
 }
 console.log(`house placement     : ${houseInstances.length} houses, ${usedHouseTypes.size} types, ${drivewayInstances.length} driveway pads`);
+console.log(`prefab inventory    : ${inventory.size} types placed`);
+for (const row of [...inventory.values()].sort((a, b) => b.count - a.count)) {
+  const mode = row.instanced === row.count ? 'instanced' : row.instanced ? 'mixed' : 'group';
+  console.log(
+    `  ${row.id.padEnd(24)} n=${String(row.count).padEnd(4)} ${mode.padEnd(9)} colliders=${String(row.colliders).padEnd(3)} tris=${row.triangles}`
+  );
+}
 console.log(`errors              : ${errors.length}`);
 for (const e of errors.slice(0, 40)) console.log('  ✖', e);
 for (const w of warnings.slice(0, 10)) console.log('  ! ', w);

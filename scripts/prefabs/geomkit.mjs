@@ -15,6 +15,20 @@ export { C, mix };
 const BLACK = [0, 0, 0];
 const WHITE = [1, 1, 1];
 
+function faceNormal(a, b, c) {
+  const ux = b[0] - a[0];
+  const uy = b[1] - a[1];
+  const uz = b[2] - a[2];
+  const vx = c[0] - a[0];
+  const vy = c[1] - a[1];
+  const vz = c[2] - a[2];
+  const nx = uy * vz - uz * vy;
+  const ny = uz * vx - ux * vz;
+  const nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  return [nx / len, ny / len, nz / len];
+}
+
 /* ------------------------------------------------------------------ primitives */
 
 export function cylinder(buf, { x = 0, y = 0, z = 0, r0, r1 = r0, h, seg = 8, color, cap = true }) {
@@ -149,27 +163,31 @@ export function gableRoof(buf, { x = 0, z = 0, y, w, d, h, overhang = 0.4, color
   }
 }
 
-/** Single-pitch porch roof, high edge at -Z (against the house). */
-export function shedRoof(buf, { x = 0, z = 0, w, d, yHigh, yLow, thick = 0.14, color, trim }) {
+/**
+ * Single-pitch porch roof. `highEdge` names the edge that sits against the house:
+ * '-z' (default, eave at +Z) or '+z' (eave at -Z, used by the street-facing porch).
+ */
+export function shedRoof(buf, { x = 0, z = 0, w, d, yHigh, yLow, thick = 0.14, color, trim, highEdge = '-z' }) {
   const hw = w / 2;
   const hd = d / 2;
-  const H0 = [x - hw, yHigh, z - hd];
-  const H1 = [x + hw, yHigh, z - hd];
-  const L0 = [x + hw, yLow, z + hd];
-  const L1 = [x - hw, yLow, z + hd];
-  buf.quad(H0, H1, L0, L1, color, [0, 1, 1]);
-  buf.quad(
-    [H0[0], H0[1] - thick, H0[2]],
-    [H1[0], H1[1] - thick, H1[2]],
-    [L0[0], L0[1] - thick, L0[2]],
-    [L1[0], L1[1] - thick, L1[2]],
-    trim || color,
-    [0, -1, -1]
-  );
-  buf.quad(H0, H1, [H1[0], H1[1] - thick, H1[2]], [H0[0], H0[1] - thick, H0[2]], trim || color, [0, 0, -1]);
-  buf.quad(L1, L0, [L0[0], L0[1] - thick, L0[2]], [L1[0], L1[1] - thick, L1[2]], trim || color, [0, 0, 1]);
-  buf.quad(H0, L1, [L1[0], L1[1] - thick, L1[2]], [H0[0], H0[1] - thick, H0[2]], trim || color, [-1, 0, 0]);
-  buf.quad(H1, L0, [L0[0], L0[1] - thick, L0[2]], [H1[0], H1[1] - thick, H1[2]], trim || color, [1, 0, 0]);
+  const s = highEdge === '+z' ? 1 : -1;
+  const H0 = [x - hw, yHigh, z + s * hd];
+  const H1 = [x + hw, yHigh, z + s * hd];
+  const L0 = [x + hw, yLow, z - s * hd];
+  const L1 = [x - hw, yLow, z - s * hd];
+  let n = faceNormal(H0, H1, L0);
+  if (n[1] < 0) n = [-n[0], -n[1], -n[2]];
+  const H0b = [H0[0], H0[1] - thick, H0[2]];
+  const H1b = [H1[0], H1[1] - thick, H1[2]];
+  const L0b = [L0[0], L0[1] - thick, L0[2]];
+  const L1b = [L1[0], L1[1] - thick, L1[2]];
+
+  buf.quad(H0, H1, L0, L1, color, n);
+  buf.quad(H0b, H1b, L0b, L1b, trim || color, [-n[0], -n[1], -n[2]]);
+  buf.quad(H0, H1, H1b, H0b, trim || color, [0, 0, s]);
+  buf.quad(L1, L0, L0b, L1b, trim || color, [0, 0, -s]);
+  buf.quad(H0, L1, L1b, H0b, trim || color, [-1, 0, 0]);
+  buf.quad(H1, L0, L0b, H1b, trim || color, [1, 0, 0]);
 }
 
 /* ---------------------------------------------------------------------- walls */
@@ -178,11 +196,16 @@ export function shedRoof(buf, { x = 0, z = 0, w, d, yHigh, yLow, thick = 0.14, c
  * Wall running along X, spanning z0..z1 (thickness), y0..y1, with rectangular
  * openings. Returns the solid/lintel boxes so callers can emit box colliders.
  */
-export function wallX(buf, { x0, x1, z0, z1, y0, y1, color, openings = [], grooveColor, grooveStep = 0, grooveZ }) {
+export function wallX(buf, { x0, x1, z0, z1, y0, y1, color, innerColor, inner = [0, 0, 1], openings = [], grooveColor, grooveStep = 0, grooveZ }) {
   const boxes = [];
+  const key = inner[2] > 0 ? 'pz' : inner[2] < 0 ? 'nz' : inner[0] > 0 ? 'px' : 'nx';
   const push = (a0, a1, b0, b1) => {
     if (a1 - a0 <= 0.001 || b1 - b0 <= 0.001) return;
-    buf.boxMinMax(a0, b0, z0, a1, b1, z1, color);
+    if (innerColor) {
+      buf.boxMinMaxFaces(a0, b0, z0, a1, b1, z1, { all: color, [key]: innerColor });
+    } else {
+      buf.boxMinMax(a0, b0, z0, a1, b1, z1, color);
+    }
     boxes.push({ x: (a0 + a1) / 2, y: (b0 + b1) / 2, z: (z0 + z1) / 2, w: a1 - a0, h: b1 - b0, d: z1 - z0 });
   };
 
@@ -208,11 +231,16 @@ export function wallX(buf, { x0, x1, z0, z1, y0, y1, color, openings = [], groov
 }
 
 /** Wall running along Z, spanning x0..x1 (thickness), y0..y1. */
-export function wallZ(buf, { z0, z1, x0, x1, y0, y1, color, openings = [], grooveColor, grooveStep = 0, grooveX }) {
+export function wallZ(buf, { z0, z1, x0, x1, y0, y1, color, innerColor, inner = [0, 0, 1], openings = [], grooveColor, grooveStep = 0, grooveX }) {
   const boxes = [];
+  const key = inner[2] > 0 ? 'pz' : inner[2] < 0 ? 'nz' : inner[0] > 0 ? 'px' : 'nx';
   const push = (a0, a1, b0, b1) => {
     if (a1 - a0 <= 0.001 || b1 - b0 <= 0.001) return;
-    buf.boxMinMax(x0, b0, a0, x1, b1, a1, color);
+    if (innerColor) {
+      buf.boxMinMaxFaces(x0, b0, a0, x1, b1, a1, { all: color, [key]: innerColor });
+    } else {
+      buf.boxMinMax(x0, b0, a0, x1, b1, a1, color);
+    }
     boxes.push({ x: (x0 + x1) / 2, y: (b0 + b1) / 2, z: (a0 + a1) / 2, w: x1 - x0, h: b1 - b0, d: a1 - a0 });
   };
 
@@ -243,14 +271,10 @@ export function wallZ(buf, { z0, z1, x0, x1, y0, y1, color, openings = [], groov
 export function windowZ(buf, { x, y, z, w = 1.3, h = 1.5, facing = -1, trim = C.trim, glass = C.glass, bars = true }) {
   const t = 0.1;
   const f = facing;
-  buf.quad(
-    [x - w / 2, y, z + f * 0.01],
-    [x + w / 2, y, z + f * 0.01],
-    [x + w / 2, y + h, z + f * 0.01],
-    [x - w / 2, y + h, z + f * 0.01],
-    glass,
-    [0, 0, f]
-  );
+  // glazed pane is a thin slab, not a single quad: it reads from the interior too
+  const g0 = z + f * 0.01;
+  const g1 = z + f * 0.06;
+  buf.boxMinMax(x - w / 2, y, Math.min(g0, g1), x + w / 2, y + h, Math.max(g0, g1), glass);
   buf.box(x, y + h + t / 2, z + f * 0.05, w + 0.3, t, 0.12, trim);
   buf.box(x, y - t / 2, z + f * 0.05, w + 0.3, t, 0.16, trim);
   buf.box(x - w / 2 - t / 2, y + h / 2, z + f * 0.05, t, h, 0.12, trim);
@@ -264,14 +288,9 @@ export function windowZ(buf, { x, y, z, w = 1.3, h = 1.5, facing = -1, trim = C.
 export function windowX(buf, { z, y, x, w = 1.3, h = 1.5, facing = 1, trim = C.trim, glass = C.glass, bars = true }) {
   const t = 0.1;
   const f = facing;
-  buf.quad(
-    [x + f * 0.01, y, z - w / 2],
-    [x + f * 0.01, y, z + w / 2],
-    [x + f * 0.01, y + h, z + w / 2],
-    [x + f * 0.01, y + h, z - w / 2],
-    glass,
-    [f, 0, 0]
-  );
+  const g0 = x + f * 0.01;
+  const g1 = x + f * 0.06;
+  buf.boxMinMax(Math.min(g0, g1), y, z - w / 2, Math.max(g0, g1), y + h, z + w / 2, glass);
   buf.box(x + f * 0.05, y + h + t / 2, z, 0.12, t, w + 0.3, trim);
   buf.box(x + f * 0.05, y - t / 2, z, 0.16, t, w + 0.3, trim);
   buf.box(x + f * 0.05, y + h / 2, z - w / 2 - t / 2, 0.12, h, t, trim);
@@ -284,18 +303,22 @@ export function windowX(buf, { z, y, x, w = 1.3, h = 1.5, facing = 1, trim = C.t
 
 export function doorZ(buf, { x, y, z, w = 1.0, h = 2.1, facing = -1, trim = C.trim, panel = C.door_wood }) {
   const f = facing;
-  buf.quad(
-    [x - w / 2, y, z + f * 0.01],
-    [x + w / 2, y, z + f * 0.01],
-    [x + w / 2, y + h, z + f * 0.01],
-    [x - w / 2, y + h, z + f * 0.01],
-    panel,
-    [0, 0, f]
-  );
+  // A real 6 cm panel (not a one-sided quad) so the doorway never reads as a black hole
+  // from the interior, plus two recessed panels for depth at zero extra draw cost.
+  const d0 = z + f * 0.01;
+  const d1 = z + f * 0.07;
+  buf.boxMinMax(x - w / 2, y, Math.min(d0, d1), x + w / 2, y + h, Math.max(d0, d1), panel);
+  for (const [py0, py1] of [
+    [y + 0.18, y + h * 0.48],
+    [y + h * 0.56, y + h - 0.16],
+  ]) {
+    const inset = f * 0.075;
+    buf.boxMinMax(x - w / 2 + 0.16, py0, z + inset, x + w / 2 - 0.16, py1, z + inset + 0.012, mix(panel, BLACK, 0.22));
+  }
   buf.box(x - w / 2 - 0.07, y + h / 2, z + f * 0.06, 0.14, h + 0.1, 0.14, trim);
   buf.box(x + w / 2 + 0.07, y + h / 2, z + f * 0.06, 0.14, h + 0.1, 0.14, trim);
   buf.box(x, y + h + 0.06, z + f * 0.06, w + 0.4, 0.14, 0.14, trim);
-  buf.box(x + w * 0.28, y + h * 0.52, z + f * 0.05, 0.07, 0.07, 0.1, C.metal);
+  buf.box(x + w * 0.28, y + h * 0.52, z + f * 0.09, 0.07, 0.07, 0.1, C.metal);
 }
 
 /* --------------------------------------------------------------------- details */

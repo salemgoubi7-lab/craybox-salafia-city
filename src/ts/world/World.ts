@@ -104,11 +104,15 @@ export class World
 		// Renderer
 		const isMobile = isMobileDevice();
 
-		this.renderer = new THREE.WebGLRenderer();
-		this.renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : (window.devicePixelRatio || 1));
+		// MSAA + a 1.5x pixel-ratio cap: sharp silhouette edges on the road, sidewalk and fences
+		// without the fill-rate cost of a full-DPR buffer on high-density phone screens.
+		this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 		this.renderer.setSize(window.innerWidth, window.innerHeight);
 		this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
 		this.renderer.toneMappingExposure = 0.95;
+		// Authored palette is sRGB; encode on output so vertex colours land on their hex values.
+		this.renderer.outputEncoding = THREE.sRGBEncoding;
 		this.renderer.shadowMap.enabled = true;
 		this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -136,7 +140,8 @@ export class World
 
 		// Three.js scene
 		this.graphicsWorld = new THREE.Scene();
-		this.camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.1, 1010);
+		// near 0.12 pairs with the 0.25 m camera-collision margin: the near plane never cuts into a wall
+		this.camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.12, 1010);
 
 		// EffectComposer & FXAA are created lazily only when FXAA is enabled to save full-res offscreen FBO VRAM on mobile
 		this.composer = undefined;

@@ -270,11 +270,12 @@ export class PrefabManager {
 
 			const batchMeshes: THREE.InstancedMesh[] = [];
 			for (const mesh of meshes) {
-				const instancedMesh = new THREE.InstancedMesh(mesh.geometry, this.instancedMaterial, bucket.instances.length);
+				const batchGeometry = this.createBatchGeometry(mesh.geometry as THREE.BufferGeometry, bucket.instances);
+				const instancedMesh = new THREE.InstancedMesh(batchGeometry, this.instancedMaterial, bucket.instances.length);
 				instancedMesh.name = `instanced_${prefabId}_${mesh.name}`;
 				instancedMesh.castShadow = false;
 				instancedMesh.receiveShadow = true;
-				instancedMesh.frustumCulled = false;
+				instancedMesh.frustumCulled = true;
 
 				bucket.instances.forEach((instance, index) => {
 					position.set(instance.position[0], instance.position[1], instance.position[2]);
@@ -299,9 +300,90 @@ export class PrefabManager {
 
 			if (!chunkManager) continue;
 			for (const batchMesh of batchMeshes) {
-				chunkManager.registerChunk(bucket.x, bucket.z, batchMesh, bodies, false);
+				chunkManager.registerChunk(bucket.x, bucket.z, batchMesh, bodies, true);
 			}
 		}
+	}
+
+	/**
+	 * Wraps a shared prefab geometry with a batch-specific bounding sphere. Attributes are reused
+	 * (same GPU buffers), so this costs one JS object per batch and no extra VRAM.
+	 */
+	private createBatchGeometry(base: THREE.BufferGeometry, instances: LayoutInstance[]): THREE.BufferGeometry {
+		if (!base.boundingSphere) base.computeBoundingSphere();
+		const geometry = new THREE.BufferGeometry();
+		if (base.index) geometry.setIndex(base.index);
+		for (const name of Object.keys(base.attributes)) {
+			geometry.setAttribute(name, (base.attributes as any)[name]);
+		}
+		const radius = base.boundingSphere ? base.boundingSphere.radius : 1;
+		const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+		const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+		for (const instance of instances) {
+			const s = (instance.scale ?? 1) * radius;
+			min.x = Math.min(min.x, instance.position[0] - s);
+			min.y = Math.min(min.y, instance.position[1] - s);
+			min.z = Math.min(min.z, instance.position[2] - s);
+			max.x = Math.max(max.x, instance.position[0] + s);
+			max.y = Math.max(max.y, instance.position[1] + s);
+			max.z = Math.max(max.z, instance.position[2] + s);
+		}
+		geometry.boundingBox = new THREE.Box3(min, max);
+		geometry.boundingSphere = new THREE.Sphere();
+		geometry.boundingBox.getBoundingSphere(geometry.boundingSphere);
+		return geometry;
+	}
+
+	/**
+	 * Per-chunk visual/physics sync audit used by the browser QA pass: a visible batch must own
+	 * at least one attached body (when it has colliders) and a hidden batch must own none.
+	 */
+	public getChunkSyncAudit(): { chunks: number; visibleWithoutBodies: number; hiddenWithBodies: number } {
+		const chunkManager = this.world.chunkManager;
+		if (!chunkManager) return { chunks: 0, visibleWithoutBodies: 0, hiddenWithBodies: 0 };
+		const bodies = this.world.physicsWorld.bodies;
+		let visibleWithoutBodies = 0;
+		let hiddenWithBodies = 0;
+		for (const chunk of chunkManager.chunks.values()) {
+			const visible = chunk.meshes.some((entry) => entry.object.visible);
+			const attached = chunk.physicsBodies.filter((body) => bodies.indexOf(body) !== -1).length;
+			if (visible && chunk.physicsBodies.length > 0 && attached === 0) visibleWithoutBodies += 1;
+			if (!visible && attached > 0) hiddenWithBodies += 1;
+		}
+		return { chunks: chunkManager.chunks.size, visibleWithoutBodies, hiddenWithBodies };
+	}
+
+	/** Per-prefab runtime report (draw mode, material, colliders) for the QA pass. */
+	public getPropReport(): any[] {
+		const rows: any[] = [];
+		const layout = this.layout;
+		if (!layout) return rows;
+		const counts = new Map<string, number>();
+		for (const instance of layout.instances) {
+			counts.set(instance.prefab, (counts.get(instance.prefab) ?? 0) + 1);
+		}
+		for (const [prefabId, count] of counts) {
+			const def = this.manifest?.prefabs.find((p) => p.id === prefabId);
+			const template = this.templates.get(prefabId);
+			const instanced = layout.instances.some((i) => i.prefab === prefabId && i.instanced);
+			let meshes = 0;
+			const materials: string[] = [];
+			template?.scene.traverse((child: any) => {
+				if (!child.isMesh) return;
+				meshes += 1;
+				materials.push(child.material?.name ?? 'none');
+			});
+			rows.push({
+				prefab: prefabId,
+				count,
+				mode: instanced ? 'instanced' : 'group',
+				meshes,
+				materials: [...new Set(materials)],
+				colliders: def ? def.colliders.length : 0,
+				csm: !!(this.material.defines && this.material.defines.USE_CSM),
+			});
+		}
+		return rows;
 	}
 
 	private createBody(instance: LayoutInstance, colliders: PrefabDef['colliders']): CANNON.Body | null {
@@ -346,11 +428,9 @@ export class PrefabManager {
 	private registerWithChunk(instance: LayoutInstance, group: THREE.Group, bodies: CANNON.Body[]): void {
 		const chunkManager = this.world.chunkManager;
 		if (!chunkManager) return;
-		const isLandmark =
-			instance.category === 'house' ||
-			instance.category === 'garage' ||
-			(instance.tags ?? []).indexOf('overpass') !== -1;
-		chunkManager.registerChunk(instance.position[0], instance.position[2], group, bodies, isLandmark);
+		// Everything in the district stays visible through the LOD zone: a 250 m chunk border
+		// must never pop a palm, road tile or hill out of view while its collider stays behind.
+		chunkManager.registerChunk(instance.position[0], instance.position[2], group, bodies, true);
 	}
 
 	/* ----------------------------------------------------------------- garage */

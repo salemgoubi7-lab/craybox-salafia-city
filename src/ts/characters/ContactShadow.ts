@@ -68,6 +68,7 @@ export class ContactShadow {
                         ctx.fillRect(0, 0, size, size);
                 }
                 const texture = new THREE.CanvasTexture(canvas);
+                texture.encoding = THREE.sRGBEncoding;
                 texture.minFilter = THREE.LinearMipMapLinearFilter;
                 texture.magFilter = THREE.LinearFilter;
                 texture.needsUpdate = true;

@@ -10,9 +10,9 @@
   },
   "totals": {
     "prefabs": 21,
-    "bytes": 1334916,
-    "triangles": 21028,
-    "vertices": 42282
+    "bytes": 1387252,
+    "triangles": 21872,
+    "vertices": 43970
   },
   "prefabs": [
     {
@@ -676,9 +676,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2546,
-      "vertices": 5094,
-      "bytes": 159044,
+      "triangles": 2660,
+      "vertices": 5322,
+      "bytes": 166112,
       "colliders": [
         {
           "name": "interior_floor",
@@ -1202,9 +1202,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.32
+            9.44
           ],
           "offset": [
             0,
@@ -1366,9 +1366,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 4134,
-      "vertices": 8270,
-      "bytes": 257516,
+      "triangles": 4328,
+      "vertices": 8658,
+      "bytes": 269548,
       "colliders": [
         {
           "name": "interior_floor",
@@ -2438,9 +2438,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.92
+            10.04
           ],
           "offset": [
             0,
@@ -2642,9 +2642,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2522,
-      "vertices": 5046,
-      "bytes": 157572,
+      "triangles": 2636,
+      "vertices": 5274,
+      "bytes": 164640,
       "colliders": [
         {
           "name": "interior_floor",
@@ -3168,9 +3168,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.32
+            9.44
           ],
           "offset": [
             0,
@@ -3332,9 +3332,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2522,
-      "vertices": 5046,
-      "bytes": 157572,
+      "triangles": 2636,
+      "vertices": 5274,
+      "bytes": 164640,
       "colliders": [
         {
           "name": "interior_floor",
@@ -3858,9 +3858,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.32
+            9.44
           ],
           "offset": [
             0,
@@ -4022,9 +4022,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 4038,
-      "vertices": 8078,
-      "bytes": 251564,
+      "triangles": 4232,
+      "vertices": 8466,
+      "bytes": 263596,
       "colliders": [
         {
           "name": "interior_floor",
@@ -5094,9 +5094,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.92
+            10.04
           ],
           "offset": [
             0,
@@ -5298,9 +5298,9 @@
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2522,
-      "vertices": 5046,
-      "bytes": 157572,
+      "triangles": 2636,
+      "vertices": 5274,
+      "bytes": 164640,
       "colliders": [
         {
           "name": "interior_floor",
@@ -5824,9 +5824,9 @@
           "name": "ceiling_00",
           "shape": "box",
           "size": [
-            10.52,
+            10.64,
             0.14,
-            9.32
+            9.44
           ],
           "offset": [
             0,

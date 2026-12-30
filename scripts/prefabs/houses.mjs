@@ -163,13 +163,14 @@ function pushBoxes(colliders, boxes, prefix) {
 /** Window with the trim outside and a glazed pane through the wall so it reads inside too. */
 function glazedZ(buf, { x, y, z, w, h, facing }) {
   windowZ(buf, { x, y, z, w, h, facing, trim: C.trim, glass: C.glass });
-  const zc = z - facing * (T / 2);
+  // glass sits mid-wall so it reads from inside too and never pokes through the interior lining
+  const zc = z;
   buf.boxMinMax(x - w / 2, y, zc - 0.035, x + w / 2, y + h, zc + 0.035, C.glass);
 }
 
 function glazedX(buf, { x, z, y, w, h, facing }) {
   windowX(buf, { x, z, y, w, h, facing, trim: C.trim, glass: C.glass });
-  const xc = x - facing * (T / 2);
+  const xc = x;
   buf.boxMinMax(xc - 0.035, y, z - w / 2, xc + 0.035, y + h, z + w / 2, C.glass);
 }
 
@@ -314,9 +315,13 @@ export function buildHouse(spec) {
       y0: BASE,
       y1: wallTop,
       color: wallColor,
+      innerColor: C.wall_int,
+      inner: [0, 0, 1],
       openings: frontOpenings,
       grooveColor: groove,
       grooveStep: 0.56,
+      // outer face: the default groove plane is z1, which is the interior lining on this wall
+      grooveZ: frontZ,
     }),
     'wall_front'
   );
@@ -340,6 +345,8 @@ export function buildHouse(spec) {
       y0: BASE,
       y1: wallTop,
       color: wallColor,
+      innerColor: C.wall_int,
+      inner: [0, 0, -1],
       openings: backOpenings,
       grooveColor: groove,
       grooveStep: 0.56,
@@ -371,6 +378,8 @@ export function buildHouse(spec) {
       y0: BASE,
       y1: wallTop,
       color: wallColor,
+      innerColor: C.wall_int,
+      inner: [1, 0, 0],
       openings: sideOpenings(sideLeft),
       grooveColor: groove,
       grooveStep: 0.56,
@@ -388,6 +397,8 @@ export function buildHouse(spec) {
       y0: BASE,
       y1: wallTop,
       color: wallColor,
+      innerColor: C.wall_int,
+      inner: [-1, 0, 0],
       openings: sideOpenings(sideRight),
       grooveColor: groove,
       grooveStep: 0.56,
@@ -532,13 +543,14 @@ export function buildHouse(spec) {
   }
 
   // ceilings
+  // 6 cm into the walls: a hairline gap at the wall head would otherwise show the sky (blue sliver)
   slabWithHole(buf, colliders, {
     y: ceilY,
     thick: SLAB,
-    x0: -inX,
-    x1: inX,
-    z0: -inZ,
-    z1: inZ,
+    x0: -inX - 0.06,
+    x1: inX + 0.06,
+    z0: -inZ - 0.06,
+    z1: inZ + 0.06,
     hole: null,
     color: C.ceiling,
     tag: 'ceiling',
@@ -580,7 +592,9 @@ export function buildHouse(spec) {
     const pz = frontZ - depth;
     buf.boxMinMax(x0, 0, pz, x1, porchFloorY, frontZ, C.sidewalk);
     colliders.push(boxCollider((x0 + x1) / 2, porchFloorY / 2, pz + depth / 2, x1 - x0, porchFloorY, depth, 'porch_floor'));
-    const columnTop = wallTop - 0.15;
+    // A two-storey porch is capped by the first-floor slab line, so the columns stop under the
+    // porch roof instead of running up through it to the second-floor eave.
+    const columnTop = (floors === 2 ? upperY : wallTop) - 0.15;
     for (const px of [x0 + 0.22, x1 - 0.22]) {
       buf.boxMinMax(px - 0.13, porchFloorY, pz + 0.18, px + 0.13, columnTop, pz + 0.44, C.trim);
     }
@@ -597,6 +611,8 @@ export function buildHouse(spec) {
       yLow: columnTop + 0.12,
       color: roofColor,
       trim: C.trim,
+      // house wall sits at +Z from the porch, so the roof must rise toward it
+      highEdge: '+z',
     });
     stairs(buf, { x: doorX, z: pz, y0: porchFloorY, w: 1.7, steps: 2, rise: 0.19, run: 0.34, color: C.sidewalk, facing: -1 });
     colliders.push(

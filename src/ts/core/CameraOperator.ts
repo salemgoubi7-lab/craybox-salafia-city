@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import * as CANNON from 'cannon';
 import * as Utils from './FunctionLibrary';
+import { CollisionGroups } from '../enums/CollisionGroups';
 import { World } from '../world/World';
 import { IInputReceiver } from '../interfaces/IInputReceiver';
 import { KeyBinding } from './KeyBinding';
@@ -8,6 +10,14 @@ import * as _ from 'lodash';
 import { IUpdatable } from '../interfaces/IUpdatable';
 
 const _camNewPos = new THREE.Vector3();
+const _camDesired = new THREE.Vector3();
+const _camRayFrom = new CANNON.Vec3();
+const _camRayTo = new CANNON.Vec3();
+const _camRayOptions = { collisionFilterMask: CollisionGroups.Default, skipBackfaces: true };
+/** Keeps the near plane (0.12 m) out of the wall the camera is pressed against. */
+const CAMERA_WALL_MARGIN = 0.25;
+/** Camera never dips below the surface under it by less than this. */
+const CAMERA_GROUND_MARGIN = 0.3;
 
 export class CameraOperator implements IInputReceiver, IUpdatable
 {
@@ -35,6 +45,11 @@ export class CameraOperator implements IInputReceiver, IUpdatable
 	public followMode: boolean = false;
 
 	public characterCaller: Character;
+
+	/** Last surface height under the camera, refreshed every second frame. */
+	private groundY: number = 0;
+	private frame: number = 0;
+	private rayResult: CANNON.RaycastResult = new CANNON.RaycastResult();
 
 	constructor(world: World, camera: THREE.Camera, sensitivityX: number = 1, sensitivityY: number = sensitivityX * 0.8)
 	{
@@ -96,15 +111,72 @@ export class CameraOperator implements IInputReceiver, IUpdatable
 			_camNewPos.subVectors(this.camera.position, this.target).normalize().multiplyScalar(this.targetRadius).add(this.target);
 			this.camera.position.copy(_camNewPos);
 		}
-		else 
+		else
 		{
 			this.radius = THREE.MathUtils.lerp(this.radius, this.targetRadius, 0.1);
-	
-			this.camera.position.x = this.target.x + this.radius * Math.sin(this.theta * Math.PI / 180) * Math.cos(this.phi * Math.PI / 180);
-			this.camera.position.y = this.target.y + this.radius * Math.sin(this.phi * Math.PI / 180);
-			this.camera.position.z = this.target.z + this.radius * Math.cos(this.theta * Math.PI / 180) * Math.cos(this.phi * Math.PI / 180);
+
+			_camDesired.set(
+				this.target.x + this.radius * Math.sin(this.theta * Math.PI / 180) * Math.cos(this.phi * Math.PI / 180),
+				this.target.y + this.radius * Math.sin(this.phi * Math.PI / 180),
+				this.target.z + this.radius * Math.cos(this.theta * Math.PI / 180) * Math.cos(this.phi * Math.PI / 180)
+			);
+
+			this.resolveWallCollision(_camDesired);
+			this.clampAboveGround(_camDesired);
+
+			this.camera.position.copy(_camDesired);
 			this.camera.updateMatrix();
 			this.camera.lookAt(this.target);
+		}
+	}
+
+	/**
+	 * One cheap ray from the character to the desired camera spot. A hit pulls the camera to
+	 * 25 cm in front of the wall so it never enters a facade, roof or the overpass deck.
+	 */
+	private resolveWallCollision(desired: THREE.Vector3): void
+	{
+		const dx = desired.x - this.target.x;
+		const dy = desired.y - this.target.y;
+		const dz = desired.z - this.target.z;
+		const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (distance < 1e-3) return;
+
+		_camRayFrom.set(this.target.x, this.target.y, this.target.z);
+		_camRayTo.set(desired.x, desired.y, desired.z);
+		if (!this.world.physicsWorld.raycastClosest(_camRayFrom, _camRayTo, _camRayOptions, this.rayResult)) return;
+
+		const hit = this.rayResult.hitPointWorld;
+		const rx = desired.x - hit.x;
+		const ry = desired.y - hit.y;
+		const rz = desired.z - hit.z;
+		const remaining = Math.sqrt(rx * rx + ry * ry + rz * rz);
+		if (remaining <= CAMERA_WALL_MARGIN) return;
+
+		// Park the camera on the character side of the hit, never behind the surface.
+                const k = CAMERA_WALL_MARGIN / remaining;
+		desired.set(hit.x - rx * k, hit.y - ry * k, hit.z - rz * k);
+	}
+
+	/**
+	 * Downward probe every second frame so the camera can never slip under a floor, sidewalk,
+	 * porch or the terrain and show the underside of the world.
+	 */
+	private clampAboveGround(desired: THREE.Vector3): void
+	{
+		this.frame += 1;
+		if (this.frame % 2 === 1)
+		{
+			_camRayFrom.set(desired.x, desired.y + 0.6, desired.z);
+			_camRayTo.set(desired.x, desired.y - 6, desired.z);
+			if (this.world.physicsWorld.raycastClosest(_camRayFrom, _camRayTo, _camRayOptions, this.rayResult))
+			{
+				this.groundY = this.rayResult.hitPointWorld.y;
+			}
+		}
+		if (desired.y < this.groundY + CAMERA_GROUND_MARGIN)
+		{
+			desired.y = this.groundY + CAMERA_GROUND_MARGIN;
 		}
 	}
 

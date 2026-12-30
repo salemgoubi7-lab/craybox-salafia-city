@@ -137,14 +137,16 @@
     "hemiSky": "#A8C8E8",
     "hemiGround": "#8F9A78",
     "hemiIntensity": 0.55,
+    "ambient": "#FFE9CF",
+    "ambientIntensity": 0.42,
     "fogColor": "#DCE8F0",
     "fogNear": 150,
     "fogFar": 600,
     "exposure": 0.95,
     "shadow": {
-      "radius": 4,
+      "radius": 2,
       "bias": -0.0005,
-      "normalBias": 0.02
+      "normalBias": 0.03
     }
   },
   "preservedAnchors": {

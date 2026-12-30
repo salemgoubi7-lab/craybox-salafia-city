@@ -30,7 +30,7 @@ export const PALETTE = {
   floor_wood: '#FFC287',
   floor_tile: '#E8DCC8',
   wall_int: '#FFEEDC',
-  ceiling: '#C8D8FF',
+  ceiling: '#F1EADC',
   palm_trunk: '#8B7355',
   palm_leaf: '#5B8C4A',
   palm_leaf_light: '#7BA55C',
@@ -51,28 +51,16 @@ export const PALETTE = {
   leaf_shadow: '#3F6930',
 };
 
-// Palette hexes are authored display values. Prefab materials are registered with CSM (1x sun,
-// not the summed cascades), and the bake applies this gamma so the lit surface lands on the
-// authored colour instead of reading chalky. Tuned against rendered pixel samples.
-export const ALBEDO_GAMMA = 1.45;
+// Palette hexes are authored sRGB display values. The renderer writes sRGB (renderer.outputEncoding),
+// so vertex colours are converted with the sRGB transfer function (gamma 2.2) and land back on the
+// authored hex once the light and tone mapping are applied.
+export const ALBEDO_GAMMA = 2.2;
 
-// Very light colours already sit high on the tone curve, so they need less compensation to
-// land on their authored hex (measured on the rendered sidewalk / driveway / paint).
+// Per-key tweaks kept for the few tones that read a touch darker after ACES tone mapping.
 export const ALBEDO_GAMMA_OVERRIDES = {
-  sidewalk: 1.2,
-  driveway: 1.2,
-  curb_top: 1.25,
-  curb_face: 1.3,
-  trim: 1.2,
-  overpass: 1.25,
-  line_white: 1.1,
-  line_yellow: 1.15,
-  glass: 1.05,
-  // interiors are lit by the hemisphere bounce only, so they stay at full albedo
-  ceiling: 1.0,
-  wall_int: 1.0,
-  floor_tile: 1.0,
-  floor_wood: 1.0,
+  line_white: 2.1,
+  line_yellow: 2.1,
+  glass: 2.05,
 };
 
 export const MATERIALS = {

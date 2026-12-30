@@ -134,7 +134,10 @@ export class SoutheastBoxMap {
 		// Horizon-matched fog (#DCE8F0): the terrain edge and the background hills dissolve
 		// into the sky instead of ending on a hard line.
 		if (!this.world.graphicsWorld.fog) {
-			this.world.graphicsWorld.fog = new THREE.Fog(0xdce8f0, 150, 600);
+			// sRGB output: linearise the authored horizon colour so the fogged edge still meets the sky
+			const fog = new THREE.Fog(0xdce8f0, 150, 600);
+			fog.color.convertSRGBToLinear();
+			this.world.graphicsWorld.fog = fog;
 		}
 
 		// 6. Add visual root group to scene
@@ -207,7 +210,7 @@ export class SoutheastBoxMap {
 		texture.wrapS = THREE.RepeatWrapping;
 		texture.wrapT = THREE.RepeatWrapping;
 		texture.repeat.set(SOUTHEAST_BOX_SIZE / 16, SOUTHEAST_BOX_SIZE / 16);
-		texture.anisotropy = isMobile ? 2 : 4;
+		texture.anisotropy = 4;
 		texture.minFilter = THREE.LinearMipMapLinearFilter;
 		texture.generateMipmaps = true;
 		texture.needsUpdate = true;
@@ -230,7 +233,7 @@ export class SoutheastBoxMap {
 		const chunkCell = 250;
 		const fineCell = 31.25;
 		// same partial gamma as the prefab palette so grass and asphalt read as authored
-		const gamma = (hex: number): number => Math.pow(hex / 255, 1.85);
+		const gamma = (hex: number): number => Math.pow(hex / 255, 2.2);
 		const dark = [gamma(0x6b), gamma(0x95), gamma(0x50)];
 		const light = [gamma(0x8f), gamma(0xb8), gamma(0x6a)];
 		const dirt = [gamma(0xc4), gamma(0xb0), gamma(0x8a)];
@@ -315,7 +318,7 @@ export class SoutheastBoxMap {
 				const wz = instance.position[2] - lx * sin + lz * cos;
 				positions.push(wx, y, wz);
 				const v = 0.86 + shade(wx, wz, 41) * 0.2;
-				colors.push(Math.pow(0xc4 / 255, 1.45) * v, Math.pow(0xb0 / 255, 1.45) * v, Math.pow(0x8a / 255, 1.45) * v);
+				colors.push(Math.pow(0xc4 / 255, 2.2) * v, Math.pow(0xb0 / 255, 2.2) * v, Math.pow(0x8a / 255, 2.2) * v);
 			}
 			indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
 		}
@@ -350,7 +353,7 @@ export class SoutheastBoxMap {
 		const ringGeo = new THREE.RingBufferGeometry(4.2, 4.7, 32);
 		ringGeo.rotateX(-Math.PI / 2);
 		const padMat = new THREE.MeshBasicMaterial({
-			color: 0xf4f4f5,
+			color: new THREE.Color(0xf4f4f5).convertSRGBToLinear(),
 			transparent: true,
 			opacity: 0.72,
 			side: THREE.FrontSide,
@@ -380,7 +383,7 @@ export class SoutheastBoxMap {
 		const ringGeo = new THREE.RingBufferGeometry(1.15, 1.32, 24);
 		ringGeo.rotateX(-Math.PI / 2);
 		const markerMat = new THREE.MeshBasicMaterial({
-			color: 0xf59e0b,
+			color: new THREE.Color(0xf59e0b).convertSRGBToLinear(),
 			transparent: true,
 			opacity: 0.65,
 			side: THREE.FrontSide,
@@ -396,9 +399,10 @@ export class SoutheastBoxMap {
 		this.spawnAnchors.forEach((a) => this.world.graphicsWorld.remove(a));
 		this.spawnAnchors = [];
 
-		// Player spawn on the avenue, framed looking south down the block
+		// Preserved anchors (see layout.preservedAnchors): player on the avenue centre line,
+		// car beside the spawn apron and the helicopter on its helipad.
 		const playerAnchor = new THREE.Object3D();
-		playerAnchor.position.set(0, 1.2, -20);
+		playerAnchor.position.set(0, 1.2, 0);
 		playerAnchor.rotation.set(0, 0, 0);
 		this.world.graphicsWorld.add(playerAnchor);
 		this.spawnAnchors.push(playerAnchor);
@@ -406,7 +410,7 @@ export class SoutheastBoxMap {
 
 		// 1 Car nearby for driving test
 		const carAnchor = new THREE.Object3D();
-		carAnchor.position.set(-5, 0, -30);
+		carAnchor.position.set(-4.5, 0.5, 8.5);
 		carAnchor.rotation.set(0, Math.PI * 0.5, 0);
 		this.world.graphicsWorld.add(carAnchor);
 		this.spawnAnchors.push(carAnchor);
@@ -416,7 +420,7 @@ export class SoutheastBoxMap {
 
 		// 1 Helicopter on the helipad nearby for flight test
 		const heliAnchor = new THREE.Object3D();
-		heliAnchor.position.set(0, 0.8, -228);
+		heliAnchor.position.set(9, 0.8, 11);
 		heliAnchor.rotation.set(0, 0, 0);
 		this.world.graphicsWorld.add(heliAnchor);
 		this.spawnAnchors.push(heliAnchor);
@@ -431,7 +435,7 @@ export class SoutheastBoxMap {
 		if (this.world.cameraOperator) {
 			this.world.cameraOperator.theta = 0;
 			this.world.cameraOperator.phi = 12;
-			this.world.cameraOperator.target.set(0, 1.2, -20);
+			this.world.cameraOperator.target.set(0, 1.2, 0);
 		}
 
 		// Sync spatial chunk streaming immediately
