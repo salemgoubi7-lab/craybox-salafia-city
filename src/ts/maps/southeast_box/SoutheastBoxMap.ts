@@ -137,15 +137,17 @@ export class SoutheastBoxMap {
 		// 6. Add visual root group to scene
 		this.world.graphicsWorld.add(this.rootGroup);
 
-		// 7. Solid Cannon.js physics floor slab (1000x1000, top at y = 0, zero Trimesh overhead)
+		// 7. Infinite Cannon.js physics plane at y = 0. Analytic plane contacts are
+		//    cheaper than a 1000x1000 box slab and cannot be missed by raycasts.
 		const floorBody = new CANNON.Body({
 			mass: 0,
 			material: getSharedCannonMaterial('groundMat', 0.4),
 		});
-		const slabShape = new CANNON.Box(new CANNON.Vec3(SOUTHEAST_BOX_HALF, 1, SOUTHEAST_BOX_HALF));
-		slabShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
-		floorBody.addShape(slabShape);
-		floorBody.position.set(0, -1, 0);
+		const floorShape = new CANNON.Plane();
+		floorShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+		floorBody.addShape(floorShape);
+		floorBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1, 0, 0), -Math.PI / 2);
+		floorBody.position.set(0, 0, 0);
 		floorBody.computeAABB();
 		this.groundBody = floorBody;
 		this.world.physicsWorld.addBody(floorBody);
@@ -258,7 +260,7 @@ export class SoutheastBoxMap {
 
 		// 1 Car nearby for driving test
 		const carAnchor = new THREE.Object3D();
-		carAnchor.position.set(-5, 0.5, -30);
+		carAnchor.position.set(-5, 0, -30);
 		carAnchor.rotation.set(0, Math.PI * 0.5, 0);
 		this.world.graphicsWorld.add(carAnchor);
 		this.spawnAnchors.push(carAnchor);

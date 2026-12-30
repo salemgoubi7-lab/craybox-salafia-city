@@ -36,8 +36,13 @@ export class VehicleSpawnPoint implements ISpawnPoint
 			this.object.getWorldPosition(worldPos);
 			this.object.getWorldQuaternion(worldQuat);
 
-			vehicle.setPosition(worldPos.x, worldPos.y + 1, worldPos.z);
-			vehicle.collision.quaternion.copy(Utils.cannonQuat(worldQuat));
+			// Wheeled vehicles spawn exactly at their resting height so they never
+			// hover above (or start sunk into) the ground; airborne ones still drop in.
+			const clearance = vehicle.getGroundClearance();
+			const spawnY = clearance > 0 ? worldPos.y + clearance + 0.02 : worldPos.y + 1;
+
+			vehicle.setPosition(worldPos.x, spawnY, worldPos.z);
+			vehicle.setRotation(Utils.cannonQuat(worldQuat));
 			world.add(vehicle);
 
 			if (this.driver !== undefined)

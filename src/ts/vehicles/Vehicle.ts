@@ -2,7 +2,7 @@ import { Character } from '../characters/Character';
 import * as THREE from 'three';
 import * as CANNON from 'cannon';
 import { World } from '../world/World';
-import _ = require('lodash');
+import * as _ from 'lodash';
 import { KeyBinding } from '../core/KeyBinding';
 import { VehicleSeat } from './VehicleSeat';
 import { Wheel } from './Wheel';
@@ -36,6 +36,7 @@ export abstract class Vehicle extends THREE.Object3D implements IWorldEntity
 	public materials: THREE.Material[] = [];
 	public spawnPoint: THREE.Object3D;
 	private modelContainer: THREE.Group;
+	private groundClearance: number = 0;
 
 	private firstPerson: boolean = false;
 
@@ -76,6 +77,11 @@ export abstract class Vehicle extends THREE.Object3D implements IWorldEntity
 			handlingSetup.chassisConnectionPointLocal.set(wheel.position.x, wheel.position.y + 0.2, wheel.position.z);
 			const index = this.rayCastVehicle.addWheel(handlingSetup);
 			wheel.rayCastWheelInfoIndex = index;
+
+			// Wheel centres are authored below the chassis origin, so the model
+			// touches the ground at (radius - wheel.position.y) above it.
+			const info = this.rayCastVehicle.wheelInfos[index];
+			this.groundClearance = Math.max(this.groundClearance, info.radius - wheel.position.y);
 		});
 
 		this.help = new THREE.AxesHelper(2);
@@ -283,9 +289,31 @@ export abstract class Vehicle extends THREE.Object3D implements IWorldEntity
 
 	public setPosition(x: number, y: number, z: number): void
 	{
-		this.collision.position.x = x;
-		this.collision.position.y = y;
-		this.collision.position.z = z;
+		this.collision.position.set(x, y, z);
+
+		// Cannon casts the wheel suspension rays from interpolatedPosition, which is
+		// lerped from previousPosition by World.step. Without this sync a freshly
+		// spawned vehicle raycasts from the world origin and gets launched by the
+		// suspension on its first step.
+		this.collision.previousPosition.copy(this.collision.position);
+		this.collision.interpolatedPosition.copy(this.collision.position);
+
+		this.position.set(x, y, z);
+	}
+
+	public setRotation(quaternion: CANNON.Quaternion): void
+	{
+		this.collision.quaternion.copy(quaternion);
+		this.collision.previousQuaternion.copy(quaternion);
+		this.collision.interpolatedQuaternion.copy(quaternion);
+
+		this.quaternion.set(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
+	}
+
+	/** Height of the chassis origin above the ground when the tyres touch it. */
+	public getGroundClearance(): number
+	{
+		return this.groundClearance;
 	}
 
 	public setSteeringValue(val: number): void
