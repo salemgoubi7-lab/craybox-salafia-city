@@ -1,0 +1,56 @@
+// Locked Calafia City / Southeast District style bible.
+// Single source of truth for every prefab colour. Generated into
+// public/assets/prefabs/style_palette.json and consumed by the runtime UI.
+
+export const PALETTE = {
+  asphalt: '#4A4C4F',
+  sidewalk: '#C9C7C0',
+  line_yellow: '#D6B24A',
+  line_white: '#E8E8E4',
+  grass: '#7D9B52',
+  fence_wood: '#9C7A54',
+  fence_chain: '#9AA0A6',
+  house_blue: '#5F7D95',
+  trim: '#D8D5CC',
+  roof_grey: '#8B8379',
+  house_pink: '#C98E7C',
+  house_beige: '#B8A88A',
+  house_gray: '#D9D9D4',
+  palm_trunk: '#7A5C3E',
+  palm_leaf: '#4E7C3A',
+  hydrant: '#C63B2F',
+  overpass: '#B5B2AA',
+  barrier: '#D0CEC6',
+  // Derived tones inside the locked family (documented in style_palette.json).
+  asphalt_edge: '#3F4144',
+  curb_face: '#B0ADA6',
+  glass: '#3C4650',
+  wood_dark: '#7B5E3F',
+  door_wood: '#6E5A46',
+  garage_door: '#C6B49A',
+  metal: '#8A8F94',
+  concrete_base: '#A9A69E',
+  roof_dark: '#6D655D',
+  trim_dark: '#C3C0B7',
+  leaf_shadow: '#3F6930',
+};
+
+export const MATERIALS = {
+  cb_lowpoly: { roughnessFactor: 0.92, metallicFactor: 0.0 },
+};
+
+export const STYLE_BIBLE = {
+  version: 1,
+  project: 'CRAY BOX — Southeast District (Calafia City)',
+  unit: 'meter',
+  up: '+Y',
+  look: 'clean low-poly Californian suburb, vertex colours, crisp edges, no baked lights',
+  palette: PALETTE,
+  materials: MATERIALS,
+  rules: [
+    'Y-up, 1 unit = 1 m, prefab pivot at bottom-centre (0,0,0) unless pivot says otherwise',
+    'No embedded cameras, lights or animations in prefabs',
+    'Vertex colours only (COLOR_0) + one shared material — no texture upload cost',
+    'Box colliders only; doorways and garage openings stay free of colliders',
+  ],
+};

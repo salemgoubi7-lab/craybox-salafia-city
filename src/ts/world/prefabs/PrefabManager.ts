@@ -1,0 +1,396 @@
+import * as THREE from 'three';
+import * as CANNON from 'cannon';
+import { World } from '../World';
+import { LoadingManager } from '../../core/LoadingManager';
+import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
+import { LayoutInstance, PrefabDef, PrefabManifest, SoutheastLayout } from './PrefabTypes';
+import { GarageController } from './GarageController';
+
+export const PREFAB_MANIFEST_PATH = 'assets/prefabs/prefabs_manifest.json';
+export const SOUTHEAST_LAYOUT_PATH = 'maps/southeast_layout.json';
+
+interface PrefabTemplate {
+	def: PrefabDef;
+	scene: THREE.Object3D;
+}
+
+export interface PrefabStats {
+	prefabs: number;
+	loadedPrefabs: number;
+	instances: number;
+	instancedMeshes: number;
+	groups: number;
+	bodies: number;
+	garages: number;
+	triangles: number;
+	prefabBytes: number;
+}
+
+/**
+ * STEP 4 — loads the deterministic JSON layout, instantiates every .glb prefab
+ * exactly once per file (shared geometry + one shared material), batches props
+ * into InstancedMesh, registers compound box colliders with the existing
+ * ChunkManager (250x250) and hands garages to GarageController.
+ */
+export class PrefabManager {
+	public readonly garages: GarageController[] = [];
+	public readonly root: THREE.Group = new THREE.Group();
+
+	private world: World;
+	private manifest: PrefabManifest | null = null;
+	private layout: SoutheastLayout | null = null;
+	private templates: Map<string, PrefabTemplate> = new Map();
+	private groups: THREE.Group[] = [];
+	private instancedMeshes: THREE.InstancedMesh[] = [];
+	private bodies: CANNON.Body[] = [];
+	private triangles = 0;
+	private disposed = false;
+	private material: THREE.MeshStandardMaterial;
+
+	constructor(world: World) {
+		this.world = world;
+		this.root.name = 'SoutheastPrefabs';
+		// One material for the entire district; vertex colours carry the palette.
+		this.material = new THREE.MeshStandardMaterial({
+			name: 'cb_lowpoly',
+			vertexColors: true as any,
+			metalness: 0.0,
+			roughness: 0.92,
+			side: THREE.FrontSide,
+		});
+	}
+
+	public load(loadingManager: LoadingManager): void {
+		const tracker = loadingManager.addLoadingEntry('prefabs:southeast');
+		Promise.all([this.fetchJson<PrefabManifest>(PREFAB_MANIFEST_PATH), this.fetchJson<SoutheastLayout>(SOUTHEAST_LAYOUT_PATH)])
+			.then(([manifest, layout]) => {
+				if (this.disposed) return;
+				this.manifest = manifest;
+				this.layout = layout;
+				this.loadPrefabs(loadingManager, tracker);
+			})
+			.catch((error) => {
+				console.error('[PrefabManager] failed to load layout/manifest', error);
+				loadingManager.doneLoading(tracker);
+			});
+	}
+
+	public getStats(): PrefabStats {
+		return {
+			prefabs: this.manifest?.prefabs.length ?? 0,
+			loadedPrefabs: this.templates.size,
+			instances: this.layout?.instances.length ?? 0,
+			instancedMeshes: this.instancedMeshes.length,
+			groups: this.groups.length,
+			bodies: this.bodies.length,
+			garages: this.garages.length,
+			triangles: this.triangles,
+			prefabBytes: this.manifest?.totals.bytes ?? 0,
+		};
+	}
+
+	public getManifest(): PrefabManifest | null {
+		return this.manifest;
+	}
+
+	public getLayout(): SoutheastLayout | null {
+		return this.layout;
+	}
+
+	/* ------------------------------------------------------------------ load */
+
+	private async fetchJson<T>(relativePath: string): Promise<T> {
+		const url = new URL(relativePath, document.baseURI).href;
+		const response = await fetch(url);
+		if (!response.ok) throw new Error(`${response.status} ${url}`);
+		return (await response.json()) as T;
+	}
+
+	private loadPrefabs(loadingManager: LoadingManager, tracker: any): void {
+		const used = new Set((this.layout?.instances ?? []).map((i) => i.prefab));
+		const defs = (this.manifest?.prefabs ?? []).filter((p) => used.has(p.id));
+		if (defs.length === 0) {
+			loadingManager.doneLoading(tracker);
+			return;
+		}
+
+		let pending = defs.length;
+		const finish = () => {
+			pending -= 1;
+			if (pending > 0) return;
+			if (!this.disposed) this.instantiateAll();
+			loadingManager.doneLoading(tracker);
+		};
+
+		for (const def of defs) {
+			loadingManager.loadGLTF(`assets/prefabs/${def.file}`, (gltf: any) => {
+				if (this.disposed) return finish();
+				const scene = gltf.scene as THREE.Object3D;
+				scene.traverse((child: any) => {
+					if (child.isMesh) {
+						child.material = this.material;
+						child.castShadow = false;
+						child.receiveShadow = true;
+					}
+				});
+				this.templates.set(def.id, { def, scene });
+				finish();
+			});
+		}
+	}
+
+	/* ------------------------------------------------------------- instantiate */
+
+	private instantiateAll(): void {
+		const layout = this.layout;
+		if (!layout) return;
+
+		const instancedBuckets = new Map<string, LayoutInstance[]>();
+		for (const instance of layout.instances) {
+			if (instance.instanced) {
+				const bucket = instancedBuckets.get(instance.prefab) ?? [];
+				bucket.push(instance);
+				instancedBuckets.set(instance.prefab, bucket);
+				continue;
+			}
+			this.spawnInstance(instance);
+		}
+
+		for (const [prefabId, instances] of instancedBuckets) {
+			this.spawnInstanced(prefabId, instances);
+		}
+
+		if (this.root.children.length > 0) {
+			this.world.graphicsWorld.add(this.root);
+		}
+
+		// Attach the freshly created static bodies to the chunks the player is in.
+		this.world.chunkManager?.refreshZones(true);
+	}
+
+	private spawnInstance(instance: LayoutInstance): void {
+		const template = this.templates.get(instance.prefab);
+		if (!template) return;
+		const { def } = template;
+
+		const object = template.scene.clone(true);
+		object.name = instance.id;
+		object.position.set(instance.position[0], instance.position[1], instance.position[2]);
+		object.rotation.y = (instance.rotationY * Math.PI) / 180;
+		const scale = instance.scale ?? 1;
+		object.scale.setScalar(scale);
+
+		const group = new THREE.Group();
+		group.name = `prefab_${instance.id}`;
+		group.add(object);
+
+		const castShadow = instance.shadow === true || def.category === 'house' || def.category === 'garage';
+		object.traverse((child: any) => {
+			if (!child.isMesh) return;
+			child.castShadow = castShadow;
+			child.receiveShadow = true;
+			if (child.geometry) {
+				const index = child.geometry.getIndex();
+				const position = child.geometry.getAttribute('position');
+				if (position) this.triangles += (index ? index.count : position.count) / 3;
+			}
+		});
+
+		this.world.graphicsWorld.add(group);
+		this.groups.push(group);
+
+		const bodies: CANNON.Body[] = [];
+		const body = this.createBody(instance, def.colliders);
+		if (body) bodies.push(body);
+
+		this.registerWithChunk(instance, group, bodies);
+		this.spawnGarage(instance, def, object);
+	}
+
+	/** Builds one InstancedMesh per prefab node so props cost a single draw call each. */
+	private spawnInstanced(prefabId: string, instances: LayoutInstance[]): void {
+		const template = this.templates.get(prefabId);
+		if (!template) return;
+		const { def, scene } = template;
+
+		const meshes: THREE.Mesh[] = [];
+		scene.traverse((child: any) => {
+			if (child.isMesh && child.geometry) meshes.push(child);
+		});
+		if (meshes.length === 0) return;
+
+		const matrix = new THREE.Matrix4();
+		const quaternion = new THREE.Quaternion();
+		const position = new THREE.Vector3();
+		const scaleVec = new THREE.Vector3();
+		const up = new THREE.Vector3(0, 1, 0);
+
+		for (const mesh of meshes) {
+			const instancedMesh = new THREE.InstancedMesh(mesh.geometry, this.material, instances.length);
+			instancedMesh.name = `instanced_${prefabId}_${mesh.name}`;
+			instancedMesh.castShadow = false;
+			instancedMesh.receiveShadow = true;
+			instancedMesh.frustumCulled = false;
+
+			instances.forEach((instance, index) => {
+				position.set(instance.position[0], instance.position[1], instance.position[2]);
+				quaternion.setFromAxisAngle(up, (instance.rotationY * Math.PI) / 180);
+				const s = instance.scale ?? 1;
+				scaleVec.set(s, s, s);
+				matrix.compose(position, quaternion, scaleVec);
+				instancedMesh.setMatrixAt(index, matrix);
+			});
+			instancedMesh.instanceMatrix.needsUpdate = true;
+			this.root.add(instancedMesh);
+			this.instancedMeshes.push(instancedMesh);
+
+			const geometry = mesh.geometry as THREE.BufferGeometry;
+			const positionAttr = geometry.getAttribute ? geometry.getAttribute('position') : null;
+			const indexAttr = geometry.getIndex ? geometry.getIndex() : null;
+			if (positionAttr) {
+				this.triangles += ((indexAttr ? indexAttr.count : positionAttr.count) / 3) * instances.length;
+			}
+		}
+		// props keep individual, cheap box colliders
+		for (const instance of instances) {
+			if (def.colliders.length === 0) continue;
+			const body = this.createBody(instance, def.colliders);
+			if (!body) continue;
+			this.world.chunkManager?.registerPhysicsBody(body, instance.position[0], instance.position[2]);
+		}
+	}
+
+	private createBody(instance: LayoutInstance, colliders: PrefabDef['colliders']): CANNON.Body | null {
+		if (colliders.length === 0) return null;
+		const scale = instance.scale ?? 1;
+		const body = new CANNON.Body({
+			mass: 0,
+			material: getSharedCannonMaterial('prefabMat', 0.45),
+		});
+		body.position.set(instance.position[0], instance.position[1], instance.position[2]);
+		body.quaternion.setFromAxisAngle(
+			new CANNON.Vec3(0, 1, 0),
+			(instance.rotationY * Math.PI) / 180
+		);
+
+		for (const collider of colliders) {
+			const half = new CANNON.Vec3(
+				(collider.size[0] * scale) / 2,
+				(collider.size[1] * scale) / 2,
+				(collider.size[2] * scale) / 2
+			);
+			const offset = new CANNON.Vec3(
+				collider.offset[0] * scale,
+				collider.offset[1] * scale,
+				collider.offset[2] * scale
+			);
+			body.addShape(new CANNON.Box(half), offset);
+		}
+		body.computeAABB();
+		this.world.physicsWorld.addBody(body);
+		this.bodies.push(body);
+		return body;
+	}
+
+	private registerWithChunk(instance: LayoutInstance, group: THREE.Group, bodies: CANNON.Body[]): void {
+		const chunkManager = this.world.chunkManager;
+		if (!chunkManager) return;
+		const isLandmark =
+			instance.category === 'house' ||
+			instance.category === 'garage' ||
+			(instance.tags ?? []).indexOf('overpass') !== -1;
+		chunkManager.registerChunk(instance.position[0], instance.position[2], group, bodies, isLandmark);
+	}
+
+	/* ----------------------------------------------------------------- garage */
+
+	private spawnGarage(instance: LayoutInstance, def: PrefabDef, object: THREE.Object3D): void {
+		const doorDef = def.doorCollider;
+		if (!doorDef) return;
+
+		let doorNode: THREE.Object3D | null = null;
+		object.traverse((child: THREE.Object3D) => {
+			if (!doorNode && child.name === doorDef.node) doorNode = child;
+		});
+		if (!doorNode) {
+			console.warn(`[PrefabManager] ${instance.id}: node "${doorDef.node}" not found`);
+			return;
+		}
+
+		const yaw = (instance.rotationY * Math.PI) / 180;
+		const cos = Math.cos(yaw);
+		const sin = Math.sin(yaw);
+		const toWorld = (offset: [number, number, number]) => {
+			const [ox, oy, oz] = offset;
+			return new THREE.Vector3(
+				instance.position[0] + ox * cos + oz * sin,
+				instance.position[1] + oy,
+				instance.position[2] - ox * sin + oz * cos
+			);
+		};
+
+		const doorWorld = toWorld(doorDef.offset);
+		const body = new CANNON.Body({ mass: 0, material: getSharedCannonMaterial('prefabMat', 0.4) });
+		body.addShape(new CANNON.Box(new CANNON.Vec3(doorDef.size[0] / 2, doorDef.size[1] / 2, doorDef.size[2] / 2)));
+		body.position.set(doorWorld.x, doorWorld.y, doorWorld.z);
+		body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
+		body.computeAABB();
+		this.world.physicsWorld.addBody(body);
+		this.bodies.push(body);
+		this.world.chunkManager?.registerPhysicsBody(body, doorWorld.x, doorWorld.z);
+
+		const entrance = toWorld(doorDef.entranceOffset);
+		const forward = new THREE.Vector3(-sin, 0, -cos);
+		const controller = new GarageController(
+			this.world,
+			instance.id,
+			doorDef,
+			doorNode,
+			body,
+			entrance,
+			forward,
+			yaw
+		);
+		this.garages.push(controller);
+		this.world.registerUpdatable(controller);
+	}
+
+	/* ------------------------------------------------------------------ dispose */
+
+	public dispose(): void {
+		this.disposed = true;
+		for (const controller of this.garages) {
+			controller.dispose();
+			this.world.unregisterUpdatable(controller);
+		}
+		this.garages.length = 0;
+
+		for (const body of this.bodies) {
+			if (typeof this.world.physicsWorld.removeBody === 'function') {
+				this.world.physicsWorld.removeBody(body);
+			} else {
+				this.world.physicsWorld.remove(body);
+			}
+		}
+		this.bodies.length = 0;
+
+		for (const group of this.groups) group.parent?.remove(group);
+		this.groups.length = 0;
+
+		for (const mesh of this.instancedMeshes) {
+			mesh.parent?.remove(mesh);
+			(mesh as any).dispose?.();
+		}
+		this.instancedMeshes.length = 0;
+
+		this.root.parent?.remove(this.root);
+
+		for (const template of this.templates.values()) {
+			template.scene.traverse((child: any) => {
+				if (child.isMesh && child.geometry) child.geometry.dispose();
+			});
+		}
+		this.templates.clear();
+		this.material.dispose();
+	}
+}

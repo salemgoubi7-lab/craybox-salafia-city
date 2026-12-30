@@ -33,6 +33,7 @@ import { Sky } from './Sky';
 import { Ocean } from './Ocean';
 import { ChunkManager } from './ChunkManager';
 import { SoutheastBoxMap, SOUTHEAST_BOX_HALF } from '../maps/southeast_box/SoutheastBoxMap';
+import type { PrefabManager } from './prefabs/PrefabManager';
 import { isMobileDevice } from '../core/MemoryManager';
 
 const _worldScratchPos = new THREE.Vector3();
@@ -73,6 +74,8 @@ export class World
 	public gui: any;
 	public updatables: IUpdatable[] = [];
 	public activeMap: string = '';
+	/** JSON-driven .glb prefab district (Southeast). Null until the map builds it. */
+	public prefabManager: PrefabManager | null = null;
 
 	private lastScenarioID: string;
 	private fxaaPass: any;

@@ -1,0 +1,71 @@
+// Shared types for the JSON-driven prefab district system.
+
+export interface PrefabColliderDef {
+	name: string;
+	shape: 'box';
+	size: [number, number, number];
+	offset: [number, number, number];
+}
+
+export interface PrefabDoorDef {
+	name: string;
+	size: [number, number, number];
+	offset: [number, number, number];
+	node: string;
+	openTiltDegrees: number;
+	clearance: { width: number; height: number };
+	entranceOffset: [number, number, number];
+}
+
+export interface PrefabDef {
+	id: string;
+	file: string;
+	category: string;
+	pivot: string;
+	bbox: [number, number, number];
+	bboxMin: [number, number, number];
+	bboxMax: [number, number, number];
+	nodes: string[];
+	triangles: number;
+	vertices: number;
+	bytes: number;
+	material: string;
+	colliders: PrefabColliderDef[];
+	doorCollider?: PrefabDoorDef;
+	notes?: string;
+}
+
+export interface PrefabManifest {
+	version: number;
+	project: string;
+	unit: string;
+	up: string;
+	totals: { prefabs: number; bytes: number; triangles: number; vertices: number };
+	prefabs: PrefabDef[];
+}
+
+export interface LayoutInstance {
+	id: string;
+	prefab: string;
+	position: [number, number, number];
+	rotationY: number;
+	category: string;
+	instanced?: boolean;
+	scale?: number;
+	shadow?: boolean;
+	tags?: string[];
+	meta?: Record<string, number | string>;
+}
+
+export interface SoutheastLayout {
+	version: number;
+	map: string;
+	district: string;
+	unit: string;
+	chunkSize: number;
+	bounds: [number, number];
+	rotationConvention: string;
+	preservedAnchors: Record<string, [number, number, number]>;
+	instances: LayoutInstance[];
+	stats: Record<string, number>;
+}

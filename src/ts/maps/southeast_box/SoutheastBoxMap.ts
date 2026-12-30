@@ -6,6 +6,7 @@ import { CharacterSpawnPoint } from '../../world/CharacterSpawnPoint';
 import { VehicleSpawnPoint } from '../../world/VehicleSpawnPoint';
 import { CollisionGroups } from '../../enums/CollisionGroups';
 import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
+import { PrefabManager } from '../../world/prefabs/PrefabManager';
 
 export const SOUTHEAST_BOX_SIZE = 1000;
 export const SOUTHEAST_BOX_HALF = SOUTHEAST_BOX_SIZE / 2;
@@ -18,6 +19,7 @@ export class SoutheastBoxMap {
 	private ownedGeometries: THREE.BufferGeometry[] = [];
 	private ownedMaterials: THREE.Material[] = [];
 	private ownedTextures: THREE.Texture[] = [];
+	private prefabManager: PrefabManager | null = null;
 
 	constructor(world: World) {
 		this.world = world;
@@ -120,6 +122,12 @@ export class SoutheastBoxMap {
 				this.world.chunkManager?.registerChunk(centerX, centerZ, tileGroup, [], isOuterBoundary);
 			}
 		}
+
+		// 4b. Deterministic .glb prefab district (roads, houses, garage, street props).
+		//     Loading is async and tracked by the LoadingManager, so the loading
+		//     screen stays up until every prefab instance is in place.
+		this.prefabManager = new PrefabManager(this.world);
+		this.world.prefabManager = this.prefabManager;
 
 		// 5. Add distant subtle low-poly border tone via scene fog matching sky horizon
 		if (!this.world.graphicsWorld.fog) {
@@ -240,9 +248,9 @@ export class SoutheastBoxMap {
 		this.spawnAnchors.forEach((a) => this.world.graphicsWorld.remove(a));
 		this.spawnAnchors = [];
 
-		// Player spawn at map center facing toward the car & helicopter
+		// Player spawn on the avenue, framed looking south down the block
 		const playerAnchor = new THREE.Object3D();
-		playerAnchor.position.set(0, 1.2, 0);
+		playerAnchor.position.set(0, 1.2, -20);
 		playerAnchor.rotation.set(0, 0, 0);
 		this.world.graphicsWorld.add(playerAnchor);
 		this.spawnAnchors.push(playerAnchor);
@@ -250,8 +258,8 @@ export class SoutheastBoxMap {
 
 		// 1 Car nearby for driving test
 		const carAnchor = new THREE.Object3D();
-		carAnchor.position.set(-4.5, 0.5, 8.5);
-		carAnchor.rotation.set(0, Math.PI * 0.18, 0);
+		carAnchor.position.set(-5, 0.5, -30);
+		carAnchor.rotation.set(0, Math.PI * 0.5, 0);
 		this.world.graphicsWorld.add(carAnchor);
 		this.spawnAnchors.push(carAnchor);
 		const carSpawn = new VehicleSpawnPoint(carAnchor);
@@ -260,19 +268,22 @@ export class SoutheastBoxMap {
 
 		// 1 Helicopter on the helipad nearby for flight test
 		const heliAnchor = new THREE.Object3D();
-		heliAnchor.position.set(9, 0.8, 11);
-		heliAnchor.rotation.set(0, -Math.PI * 0.25, 0);
+		heliAnchor.position.set(0, 0.8, -228);
+		heliAnchor.rotation.set(0, 0, 0);
 		this.world.graphicsWorld.add(heliAnchor);
 		this.spawnAnchors.push(heliAnchor);
 		const heliSpawn = new VehicleSpawnPoint(heliAnchor);
 		heliSpawn.type = 'heli';
 		heliSpawn.spawn(loadingManager, this.world);
 
-		// Frame player + vehicles + wide empty grid horizon
+		// Prefabs load in parallel with player/vehicles and gate the loading screen.
+		this.prefabManager?.load(loadingManager);
+
+		// Frame the player against the avenue, houses and overpass
 		if (this.world.cameraOperator) {
-			this.world.cameraOperator.theta = 192;
-			this.world.cameraOperator.phi = 16;
-			this.world.cameraOperator.target.set(0, 1.2, 0);
+			this.world.cameraOperator.theta = 0;
+			this.world.cameraOperator.phi = 12;
+			this.world.cameraOperator.target.set(0, 1.2, -20);
 		}
 
 		// Sync spatial chunk streaming immediately
@@ -280,6 +291,12 @@ export class SoutheastBoxMap {
 	}
 
 	public dispose(): void {
+		if (this.prefabManager) {
+			this.prefabManager.dispose();
+			this.prefabManager = null;
+			this.world.prefabManager = null;
+		}
+
 		if (this.groundBody && this.world.physicsWorld) {
 			try {
 				if (typeof this.world.physicsWorld.removeBody === 'function') {

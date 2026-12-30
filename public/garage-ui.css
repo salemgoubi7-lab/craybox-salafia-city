@@ -1,0 +1,69 @@
+/* STEP 3 — contextual garage action button (matches the mobile touch HUD). */
+#garage-ui {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(8px);
+  z-index: 12;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+#garage-ui[data-visible='true'] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.garage-touch-btn {
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.92));
+  color: #0f172a;
+  font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+  transition: transform 90ms ease, filter 120ms ease;
+}
+
+.garage-touch-btn:hover {
+  filter: brightness(1.05);
+}
+
+.garage-touch-btn:active {
+  transform: scale(0.96);
+}
+
+.garage-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.garage-icon svg {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .garage-touch-btn {
+    font-size: 13.5px;
+    padding: 10px 16px;
+  }
+  #garage-ui {
+    bottom: max(96px, calc(env(safe-area-inset-bottom) + 88px));
+  }
+}
