@@ -543,6 +543,98 @@ for (const inst of instancedProps) {
   }
 }
 
+/* --------------------------------------------- palms, hills, environment pass */
+const PALM_PREFAB_ID = 'palm_short';
+const palms = layout.instances.filter((i) => i.prefab === PALM_PREFAB_ID);
+const palmDef = byId.get(PALM_PREFAB_ID);
+if (!palmDef) {
+  errors.push(`manifest is missing ${PALM_PREFAB_ID}`);
+} else {
+  if (!(palmDef.colliders || []).length) errors.push(`${PALM_PREFAB_ID} exposes no trunk collider`);
+  if (!(palmDef.bbox[1] >= 4 && palmDef.bbox[1] <= 6)) {
+    errors.push(`${PALM_PREFAB_ID} height ${palmDef.bbox[1]} m is outside the 4-6 m short-palm range`);
+  }
+  if (palmDef.triangles > 260) errors.push(`${PALM_PREFAB_ID} is ${palmDef.triangles} tris (budget 260)`);
+}
+if (palms.length < 80 || palms.length > 120) {
+  errors.push(`palm count ${palms.length} is outside the 80-120 budget`);
+}
+if (layout.stats.palms !== palms.length) {
+  errors.push(`stats.palms ${layout.stats.palms} != actual ${palms.length}`);
+}
+const PLAZA_ASPHALT_R = 14.5;
+const palmOnAsphalt = (x, z) =>
+  (Math.abs(x) < CURB_HALF && z > layout.roadAxis.fromZ && z < layout.roadAxis.toZ) ||
+  Math.hypot(x - CULDESAC.centre[0], z - CULDESAC.centre[2]) < PLAZA_ASPHALT_R;
+for (const palm of palms) {
+  const [x, , z] = palm.position;
+  if (Math.abs(x) < 0.5 && Math.abs(z) < 0.5) errors.push(`palm ${palm.id} sits at the world origin`);
+  if (!(palm.scale >= 0.8 && palm.scale <= 1.05)) errors.push(`palm ${palm.id} scale ${palm.scale} outside 0.8-1.05`);
+  if (palmOnAsphalt(x, z)) errors.push(`palm ${palm.id} stands on asphalt at (${x}, ${z})`);
+  if (Math.abs(z - (bridge.z ?? -210)) < 10 && Math.abs(x) < 30) errors.push(`palm ${palm.id} sits in the overpass footprint`);
+}
+const hills = layout.instances.filter((i) => i.category === 'terrain');
+if (hills.length < 3) errors.push(`expected at least 3 background hills, found ${hills.length}`);
+for (const hill of hills) {
+  const [x, , z] = hill.position;
+  if (Math.abs(x) < 200 && Math.abs(z) < 200) errors.push(`hill ${hill.id} is inside the playable core (${x}, ${z})`);
+  if (hill.shadow !== false) errors.push(`hill ${hill.id} must not cast shadows`);
+}
+if (layout.stats.hills !== hills.length) {
+  errors.push(`stats.hills ${layout.stats.hills} != actual ${hills.length}`);
+}
+
+// environment contract: the layout is the single source of truth for sky/fog/light tuning
+const env = layout.environment || {};
+const envExpect = {
+  sunIntensity: 0.85,
+  hemiIntensity: 0.55,
+  sunElevationDeg: 45,
+  fogNear: 150,
+  fogFar: 600,
+  exposure: 0.95,
+};
+for (const [key, value] of Object.entries(envExpect)) {
+  if (env[key] !== value) errors.push(`environment.${key} is ${env[key]} (expected ${value})`);
+}
+for (const [key, value] of Object.entries({ fogColor: '#dce8f0', skyTop: '#8fbce0', skyHorizon: '#dce8f0', sun: '#fff4e0', hemiSky: '#a8c8e8', hemiGround: '#8f9a78' })) {
+  if (String(env[key] || '').toLowerCase() !== value) errors.push(`environment.${key} is ${env[key]} (expected ${value})`);
+}
+if (!env.shadow || env.shadow.radius !== 4) errors.push('environment.shadow.radius must be 4');
+const terrainCfg = layout.terrain || {};
+for (const [key, value] of Object.entries({ grass: '#7ba55c', grassLight: '#8fb86a', grassDark: '#6b9550' })) {
+  if (String(terrainCfg[key] || '').toLowerCase() !== value) errors.push(`terrain.${key} is ${terrainCfg[key]} (expected ${value})`);
+}
+if (!terrainCfg.palms || terrainCfg.palms.prefab !== PALM_PREFAB_ID) errors.push('terrain.palms contract is missing');
+if (!Array.isArray(terrainCfg.hills) || terrainCfg.hills.length !== hills.length) {
+  errors.push('terrain.hills does not list every hill instance');
+}
+
+/* ---------------------------------------------------- deterministic placement */
+// No Math.random anywhere in the layout pipeline or the runtime placement code.
+const noRandomFiles = [
+  'scripts/build-layout.mjs',
+  'scripts/build-prefabs.mjs',
+  ...fs.readdirSync(path.join(root, 'scripts/prefabs')).map((f) => `scripts/prefabs/${f}`),
+  'src/ts/world/prefabs/PrefabManager.ts',
+  'src/ts/world/GrassField.ts',
+  'src/ts/maps/southeast_box/SoutheastBoxMap.ts',
+];
+for (const rel of noRandomFiles) {
+  const file = path.join(root, rel);
+  if (!fs.existsSync(file)) continue;
+  // ignore comments: the codebase documents "no Math.random" in several headers
+  const code = fs
+    .readFileSync(file, 'utf8')
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      return !(trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*'));
+    })
+    .join('\n');
+  if (code.includes('Math.random')) errors.push(`${rel} uses Math.random (placement must stay deterministic)`);
+}
+
 /* ------------------------------------------------- runtime feature contract */
 // The terrain / lighting / grounding work is source-level, so assert the code that
 // implements it is present and that the debug-only helpers stay off by default.
@@ -552,7 +644,31 @@ const sourceChecks = [
     must: ['createGrassTexture', 'paintGrassTint', 'GrassField', 'MeshLambertMaterial'],
     mustNot: ['createGridTexture'],
   },
-  { file: 'src/ts/world/GrassField.ts', must: ['InstancedMesh', 'hash01', 'CULL_RADIUS'], mustNot: [] },
+  {
+    file: 'src/ts/world/GrassField.ts',
+    must: ['InstancedMesh', 'hash01', 'CULL_RADIUS', 'csm.setupMaterial'],
+    mustNot: [],
+  },
+  {
+    file: 'src/ts/world/prefabs/PrefabManager.ts',
+    must: ['cb_lowpoly_instanced', 'this.material.clone()', 'csm.setupMaterial'],
+    mustNot: ['Math.random'],
+  },
+  {
+    file: 'src/ts/world/Sky.ts',
+    must: ['GradientSkyShader', '0xfff4e0', 'shadow.radius = 4', 'depthWrite: false'],
+    mustNot: ["lib/shaders/SkyShader'"],
+  },
+  {
+    file: 'src/lib/shaders/GradientSkyShader.js',
+    must: ['topColor', 'horizonColor', 'sunColor'],
+    mustNot: [],
+  },
+  {
+    file: 'src/ts/maps/southeast_box/SoutheastBoxMap.ts',
+    must: ['spawnYardDirt', '0xdce8f0', 'YardDirt'],
+    mustNot: [],
+  },
   { file: 'src/ts/characters/ContactShadow.ts', must: ['class ContactShadow', 'polygonOffset'], mustNot: [] },
   { file: 'src/ts/characters/Character.ts', must: ['stepProbe', 'stepHeight', 'stepOffsetY', 'contactShadow'], mustNot: [] },
   { file: 'src/ts/world/World.ts', must: ['Debug_Physics: false'], mustNot: [] },
@@ -586,6 +702,9 @@ console.log(`  houses            : ${layout.instances.filter((i) => i.category =
 console.log(`  road pieces       : ${layout.instances.filter((i) => i.category === 'road').length}`);
 console.log(`  props             : ${layout.instances.filter((i) => i.category === 'prop').length} (instanced ${instancedProps.length})`);
 console.log(`unique instanced    : ${[...instanced].join(', ')}`);
+console.log(
+  `palms / hills       : ${palms.length} palms (verge ${palms.filter((p) => p.tags.includes('verge')).length}, plaza ${palms.filter((p) => p.tags.includes('plaza')).length}, yard ${palms.filter((p) => p.tags.includes('yard')).length}), ${hills.length} hills`
+);
 console.log(`naive triangles     : ${triangles} (before instancing/batching)`);
 console.log(`world colliders     : ${worldBoxes.length}`);
 console.log(`prefab normals      : ${normalCount} (all unit length)`);

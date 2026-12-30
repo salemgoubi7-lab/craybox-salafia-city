@@ -10,10 +10,12 @@ import { C } from './prefabs/geomkit.mjs';
 import { buildAvenueCulDeSac60, buildAvenueStraight, buildOverpassAbutment, buildOverpassBridge } from './prefabs/roads.mjs';
 import { buildBungalow, buildBlueTwoStory, buildGarage } from './prefabs/houses.mjs';
 import {
-  buildBush,
   buildChainFence,
   buildFireHydrant,
-  buildPalmTree,
+  buildHillLarge,
+  buildHillMedium,
+  buildHillSmall,
+  buildPalmShort,
   buildStreetLamp,
   buildTrashBin,
   buildWoodFence,
@@ -52,13 +54,15 @@ const PREFABS = [
     build: () => buildBungalow({ wallColor: C.house_gray, roofColor: C.roof_grey, withAttachedGarage: false, variant: 2 }),
   },
   { id: 'garage_open_door', file: 'houses/garage_open_door.glb', category: 'garage', build: buildGarage },
-  { id: 'palm_tree', file: 'props/palm_tree.glb', category: 'prop', build: buildPalmTree },
+  { id: 'palm_short', file: 'props/palm_short.glb', category: 'prop', build: buildPalmShort },
   { id: 'wood_fence_segment', file: 'props/wood_fence_segment.glb', category: 'prop', build: buildWoodFence },
   { id: 'chain_fence_segment', file: 'props/chain_fence_segment.glb', category: 'prop', build: buildChainFence },
   { id: 'street_lamp', file: 'props/street_lamp.glb', category: 'prop', build: buildStreetLamp },
   { id: 'fire_hydrant', file: 'props/fire_hydrant.glb', category: 'prop', build: buildFireHydrant },
-  { id: 'bush', file: 'props/bush.glb', category: 'prop', build: buildBush },
   { id: 'trash_bin', file: 'props/trash_bin.glb', category: 'prop', build: buildTrashBin },
+  { id: 'terrain_hill_large', file: 'terrain/hill_large.glb', category: 'terrain', build: buildHillLarge },
+  { id: 'terrain_hill_medium', file: 'terrain/hill_medium.glb', category: 'terrain', build: buildHillMedium },
+  { id: 'terrain_hill_small', file: 'terrain/hill_small.glb', category: 'terrain', build: buildHillSmall },
 ];
 
 const round = (v) => Math.round(v * 1000) / 1000;

@@ -1,4 +1,4 @@
-import { SkyShader } from '../../lib/shaders/SkyShader';
+import { GradientSkyShader } from '../../lib/shaders/GradientSkyShader';
 import * as THREE from 'three';
 import { World } from './World';
 import { EntityType } from '../enums/EntityType';
@@ -24,12 +24,12 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		this.refreshHemiIntensity();
 	}
 
-	private _phi: number = 50;
+	private _phi: number = 45;
 	private _theta: number = 145;
 
 	private hemiLight: THREE.HemisphereLight;
-	private maxHemiIntensity: number = 0.34;
-	private minHemiIntensity: number = 0.16;
+	private maxHemiIntensity: number = 0.55;
+	private minHemiIntensity: number = 0.55;
 
 	private skyMesh: THREE.Mesh;
 	private skyMaterial: THREE.ShaderMaterial;
@@ -42,12 +42,14 @@ export class Sky extends THREE.Object3D implements IUpdatable
 
 		this.world = world;
 		
-		// Sky material
+		// Sky material: authored gradient dome (#8FBCE0 zenith -> #DCE8F0 horizon)
 		this.skyMaterial = new THREE.ShaderMaterial({
-			uniforms: THREE.UniformsUtils.clone(SkyShader.uniforms),
-			fragmentShader: SkyShader.fragmentShader,
-			vertexShader: SkyShader.vertexShader,
-			side: THREE.BackSide
+			uniforms: THREE.UniformsUtils.clone(GradientSkyShader.uniforms),
+			fragmentShader: GradientSkyShader.fragmentShader,
+			vertexShader: GradientSkyShader.vertexShader,
+			side: THREE.BackSide,
+			depthWrite: false,
+			fog: false
 		});
 
 		// Mesh
@@ -57,11 +59,11 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		);
 		this.attach(this.skyMesh);
 
-		// Ambient light
-		this.hemiLight = new THREE.HemisphereLight( 0xffffff, 0xffffff, 1.0 );
+		// Ambient light: cool sky bounce over warm grass bounce
+		this.hemiLight = new THREE.HemisphereLight( 0xa8c8e8, 0x8f9a78, 1.0 );
 		this.refreshHemiIntensity();
-		this.hemiLight.color.setHSL( 0.59, 0.4, 0.6 );
-		this.hemiLight.groundColor.setHSL( 0.095, 0.2, 0.75 );
+		this.hemiLight.color.setHex( 0xa8c8e8 );
+		this.hemiLight.groundColor.setHex( 0x8f9a78 );
 		this.hemiLight.position.set( 0, 50, 0 );
 		this.world.graphicsWorld.add( this.hemiLight );
 
@@ -93,7 +95,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		this.csm = new CSM({
 			fov: 80,
 			far: isMobile ? 180 : 250,	// maxFar
-			lightIntensity: 0.95,
+			lightIntensity: 0.85,
 			cascades: isMobile ? 2 : 3,
 			shadowMapSize: isMobile ? 1024 : 2048,
 			camera: world.camera,
@@ -103,12 +105,14 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		});
 		this.csm.fade = true;
 		
-		// Shadow quality: a small negative bias plus a normal bias removes the acne/stripes on
-		// flat grass and asphalt without peter-panning the houses, and keeps one map per cascade.
+		// Warm afternoon sun, soft PCF filtering, one shadow map per cascade. The bias pair is
+		// tuned against the low-poly walls: enough to kill acne, small enough to keep contact.
 		for (const light of this.csm.lights)
 		{
-			light.shadow.bias = -0.001;
-			light.shadow.normalBias = 0.12;
+			light.color.setHex(0xfff4e0);
+			light.shadow.bias = -0.0005;
+			light.shadow.normalBias = 0.02;
+			light.shadow.radius = 4;
 		}
 
 		this.refreshSunPosition();

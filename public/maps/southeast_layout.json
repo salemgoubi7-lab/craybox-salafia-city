@@ -71,7 +71,81 @@
     "groundY": 0,
     "roadLift": 0.02,
     "sidewalkTop": 0.18,
-    "chunkAligned": 250
+    "chunkAligned": 250,
+    "grass": "#7BA55C",
+    "grassLight": "#8FB86A",
+    "grassDark": "#6B9550",
+    "dirt": "#C4B08A",
+    "driveway": "#C8C6BE",
+    "asphalt": "#5A5C5E",
+    "sidewalk": "#D0CEC6",
+    "palms": {
+      "prefab": "palm_short",
+      "vergeX": 12.5,
+      "vergeStep": 26,
+      "plazaRadius": 33.6
+    },
+    "hills": [
+      {
+        "prefab": "terrain_hill_large",
+        "position": [
+          -360,
+          0,
+          -330
+        ]
+      },
+      {
+        "prefab": "terrain_hill_medium",
+        "position": [
+          350,
+          0,
+          -300
+        ]
+      },
+      {
+        "prefab": "terrain_hill_medium",
+        "position": [
+          -395,
+          0,
+          -40
+        ]
+      },
+      {
+        "prefab": "terrain_hill_small",
+        "position": [
+          390,
+          0,
+          60
+        ]
+      },
+      {
+        "prefab": "terrain_hill_medium",
+        "position": [
+          0,
+          0,
+          -420
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "skyTop": "#8FBCE0",
+    "skyHorizon": "#DCE8F0",
+    "sun": "#FFF4E0",
+    "sunIntensity": 0.85,
+    "sunElevationDeg": 45,
+    "hemiSky": "#A8C8E8",
+    "hemiGround": "#8F9A78",
+    "hemiIntensity": 0.55,
+    "fogColor": "#DCE8F0",
+    "fogNear": 150,
+    "fogFar": 600,
+    "exposure": 0.95,
+    "shadow": {
+      "radius": 4,
+      "bias": -0.0005,
+      "normalBias": 0.02
+    }
   },
   "preservedAnchors": {
     "player": [
@@ -92,13 +166,15 @@
   },
   "generatedBy": "scripts/build-layout.mjs",
   "stats": {
-    "instances": 287,
+    "instances": 381,
     "roads": 30,
     "houses": 15,
     "culdesacHouses": 6,
     "garages": 1,
-    "props": 241,
-    "instancedProps": 239,
+    "props": 330,
+    "instancedProps": 328,
+    "palms": 89,
+    "hills": 5,
     "bridgeSegments": 6
   },
   "instances": [
@@ -5091,6 +5167,1777 @@
       "tags": [
         "hydrant",
         "culdesac"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_001",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        84
+      ],
+      "rotationY": 53,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_002",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        58
+      ],
+      "rotationY": 106,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_003",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        32
+      ],
+      "rotationY": 159,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_004",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        6
+      ],
+      "rotationY": 212,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_005",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        -20
+      ],
+      "rotationY": 265,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_006",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        -46
+      ],
+      "rotationY": 318,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_007",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        -72
+      ],
+      "rotationY": 11,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_008",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        -124
+      ],
+      "rotationY": 64,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_009",
+      "prefab": "palm_short",
+      "position": [
+        -12.5,
+        0,
+        -150
+      ],
+      "rotationY": 117,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_010",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        84
+      ],
+      "rotationY": 170,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_011",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        58
+      ],
+      "rotationY": 223,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_012",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        32
+      ],
+      "rotationY": 276,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_013",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        6
+      ],
+      "rotationY": 329,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_014",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        -20
+      ],
+      "rotationY": 22,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_015",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        -46
+      ],
+      "rotationY": 75,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_016",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        -72
+      ],
+      "rotationY": 128,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_017",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        -124
+      ],
+      "rotationY": 181,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_verge_018",
+      "prefab": "palm_short",
+      "position": [
+        12.5,
+        0,
+        -150
+      ],
+      "rotationY": 234,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "verge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_019",
+      "prefab": "palm_short",
+      "position": [
+        32.455,
+        0,
+        -251.304
+      ],
+      "rotationY": 287,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_020",
+      "prefab": "palm_short",
+      "position": [
+        23.759,
+        0,
+        -236.241
+      ],
+      "rotationY": 340,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_021",
+      "prefab": "palm_short",
+      "position": [
+        -21.598,
+        0,
+        -234.261
+      ],
+      "rotationY": 33,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_022",
+      "prefab": "palm_short",
+      "position": [
+        -30.452,
+        0,
+        -245.8
+      ],
+      "rotationY": 86,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_023",
+      "prefab": "palm_short",
+      "position": [
+        -33.6,
+        0,
+        -260
+      ],
+      "rotationY": 139,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_024",
+      "prefab": "palm_short",
+      "position": [
+        -30.452,
+        0,
+        -274.2
+      ],
+      "rotationY": 192,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_025",
+      "prefab": "palm_short",
+      "position": [
+        -21.598,
+        0,
+        -285.739
+      ],
+      "rotationY": 245,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_026",
+      "prefab": "palm_short",
+      "position": [
+        -8.696,
+        0,
+        -292.455
+      ],
+      "rotationY": 298,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_027",
+      "prefab": "palm_short",
+      "position": [
+        5.835,
+        0,
+        -293.09
+      ],
+      "rotationY": 351,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_028",
+      "prefab": "palm_short",
+      "position": [
+        19.272,
+        0,
+        -287.524
+      ],
+      "rotationY": 44,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_plaza_029",
+      "prefab": "palm_short",
+      "position": [
+        32.455,
+        0,
+        -268.696
+      ],
+      "rotationY": 97,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "plaza"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_030",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -19.5
+      ],
+      "rotationY": 150,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_031",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -38.4
+      ],
+      "rotationY": 203,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_032",
+      "prefab": "palm_short",
+      "position": [
+        21,
+        0,
+        -17.2
+      ],
+      "rotationY": 256,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_033",
+      "prefab": "palm_short",
+      "position": [
+        27,
+        0,
+        -38.8
+      ],
+      "rotationY": 309,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_034",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -81.5
+      ],
+      "rotationY": 2,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_035",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -100.4
+      ],
+      "rotationY": 55,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_036",
+      "prefab": "palm_short",
+      "position": [
+        21,
+        0,
+        -79.2
+      ],
+      "rotationY": 108,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_037",
+      "prefab": "palm_short",
+      "position": [
+        27,
+        0,
+        -100.8
+      ],
+      "rotationY": 161,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_038",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -131.5
+      ],
+      "rotationY": 214,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_039",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -150.4
+      ],
+      "rotationY": 267,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_040",
+      "prefab": "palm_short",
+      "position": [
+        21,
+        0,
+        -129.2
+      ],
+      "rotationY": 320,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_041",
+      "prefab": "palm_short",
+      "position": [
+        27,
+        0,
+        -150.8
+      ],
+      "rotationY": 13,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_042",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -171.5
+      ],
+      "rotationY": 66,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_043",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        -190.4
+      ],
+      "rotationY": 119,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_044",
+      "prefab": "palm_short",
+      "position": [
+        21,
+        0,
+        -169.2
+      ],
+      "rotationY": 172,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_045",
+      "prefab": "palm_short",
+      "position": [
+        27,
+        0,
+        -190.8
+      ],
+      "rotationY": 225,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_046",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -20.5
+      ],
+      "rotationY": 278,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_047",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -1.6
+      ],
+      "rotationY": 331,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_048",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        -22.8
+      ],
+      "rotationY": 24,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_049",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        -1.2
+      ],
+      "rotationY": 77,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_050",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -73.5
+      ],
+      "rotationY": 130,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_051",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -54.6
+      ],
+      "rotationY": 183,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_052",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        -75.8
+      ],
+      "rotationY": 236,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_053",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        -54.2
+      ],
+      "rotationY": 289,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_054",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -98.5
+      ],
+      "rotationY": 342,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_055",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -79.6
+      ],
+      "rotationY": 35,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_056",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        -100.8
+      ],
+      "rotationY": 88,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_057",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        -79.2
+      ],
+      "rotationY": 141,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_058",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -148.5
+      ],
+      "rotationY": 194,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_059",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -129.6
+      ],
+      "rotationY": 247,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_060",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        -150.8
+      ],
+      "rotationY": 300,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_061",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        -129.2
+      ],
+      "rotationY": 353,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_062",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -188.5
+      ],
+      "rotationY": 46,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_063",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        -169.6
+      ],
+      "rotationY": 99,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_064",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        -190.8
+      ],
+      "rotationY": 152,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_065",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        -169.2
+      ],
+      "rotationY": 205,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_066",
+      "prefab": "palm_short",
+      "position": [
+        30.824,
+        0,
+        -232.389
+      ],
+      "rotationY": 258,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_067",
+      "prefab": "palm_short",
+      "position": [
+        40.274,
+        0,
+        -248.757
+      ],
+      "rotationY": 311,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_068",
+      "prefab": "palm_short",
+      "position": [
+        35.303,
+        0,
+        -227.147
+      ],
+      "rotationY": 4,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_069",
+      "prefab": "palm_short",
+      "position": [
+        51.299,
+        0,
+        -242.853
+      ],
+      "rotationY": 57,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_070",
+      "prefab": "palm_short",
+      "position": [
+        -39.324,
+        0,
+        -247.111
+      ],
+      "rotationY": 110,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_071",
+      "prefab": "palm_short",
+      "position": [
+        -29.874,
+        0,
+        -230.743
+      ],
+      "rotationY": 163,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_072",
+      "prefab": "palm_short",
+      "position": [
+        -46.103,
+        0,
+        -245.853
+      ],
+      "rotationY": 216,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_073",
+      "prefab": "palm_short",
+      "position": [
+        -40.499,
+        0,
+        -224.147
+      ],
+      "rotationY": 269,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_074",
+      "prefab": "palm_short",
+      "position": [
+        -35.891,
+        0,
+        -280.599
+      ],
+      "rotationY": 322,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_075",
+      "prefab": "palm_short",
+      "position": [
+        -41.732,
+        0,
+        -262.624
+      ],
+      "rotationY": 15,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_076",
+      "prefab": "palm_short",
+      "position": [
+        -41.362,
+        0,
+        -284.795
+      ],
+      "rotationY": 68,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_077",
+      "prefab": "palm_short",
+      "position": [
+        -53.744,
+        0,
+        -266.107
+      ],
+      "rotationY": 121,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_078",
+      "prefab": "palm_short",
+      "position": [
+        -8.708,
+        0,
+        -300.456
+      ],
+      "rotationY": 174,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_079",
+      "prefab": "palm_short",
+      "position": [
+        -25.974,
+        0,
+        -292.768
+      ],
+      "rotationY": 227,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_080",
+      "prefab": "palm_short",
+      "position": [
+        -9.25,
+        0,
+        -307.329
+      ],
+      "rotationY": 280,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_081",
+      "prefab": "palm_short",
+      "position": [
+        -31.424,
+        0,
+        -304.025
+      ],
+      "rotationY": 333,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_082",
+      "prefab": "palm_short",
+      "position": [
+        24.238,
+        0,
+        -293.541
+      ],
+      "rotationY": 26,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_083",
+      "prefab": "palm_short",
+      "position": [
+        6.972,
+        0,
+        -301.228
+      ],
+      "rotationY": 79,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_084",
+      "prefab": "palm_short",
+      "position": [
+        28.983,
+        0,
+        -298.544
+      ],
+      "rotationY": 132,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_085",
+      "prefab": "palm_short",
+      "position": [
+        11.691,
+        0,
+        -312.81
+      ],
+      "rotationY": 185,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_086",
+      "prefab": "palm_short",
+      "position": [
+        41.145,
+        0,
+        -264.431
+      ],
+      "rotationY": 238,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_087",
+      "prefab": "palm_short",
+      "position": [
+        35.304,
+        0,
+        -282.406
+      ],
+      "rotationY": 291,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_088",
+      "prefab": "palm_short",
+      "position": [
+        48.037,
+        0,
+        -264.253
+      ],
+      "rotationY": 344,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_089",
+      "prefab": "palm_short",
+      "position": [
+        47.069,
+        0,
+        -286.649
+      ],
+      "rotationY": 37,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "terrain_hill_01",
+      "prefab": "terrain_hill_large",
+      "position": [
+        -360,
+        0,
+        -330
+      ],
+      "rotationY": 18,
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "hill"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "terrain_hill_02",
+      "prefab": "terrain_hill_medium",
+      "position": [
+        350,
+        0,
+        -300
+      ],
+      "rotationY": 74,
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "hill"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "terrain_hill_03",
+      "prefab": "terrain_hill_medium",
+      "position": [
+        -395,
+        0,
+        -40
+      ],
+      "rotationY": 132,
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "hill"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "terrain_hill_04",
+      "prefab": "terrain_hill_small",
+      "position": [
+        390,
+        0,
+        60
+      ],
+      "rotationY": 205,
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "hill"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "terrain_hill_05",
+      "prefab": "terrain_hill_medium",
+      "position": [
+        0,
+        0,
+        -420
+      ],
+      "rotationY": 288,
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "hill"
       ],
       "shadow": false
     }

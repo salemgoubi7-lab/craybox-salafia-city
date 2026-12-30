@@ -296,7 +296,7 @@ export function buildBungalow({ wallColor, roofColor, withAttachedGarage = false
   colliders.push(...stairColliders({ x: doorX, z: porchZ, y0: porchFloorY, w: 1.7, steps: 2, rise: 0.19, run: 0.34, facing: -1 }));
 
   // walkway from the porch steps to the kerb
-  buf.boxMinMax(doorX - 0.8, 0, -14.5, doorX + 0.8, 0.05, porchZ - 0.68, C.sidewalk);
+  buf.boxMinMax(doorX - 0.8, 0, -14.5, doorX + 0.8, 0.02, porchZ - 0.68, C.sidewalk);
 
   let garageInfo = null;
   if (withAttachedGarage) {
@@ -343,11 +343,11 @@ export function buildBungalow({ wallColor, roofColor, withAttachedGarage = false
       trim: C.trim,
     });
     // driveway
-    buf.boxMinMax(gx0 + 0.4, 0, -14.5, gx1 - 0.4, 0.06, gz0 - 0.1, C.sidewalk);
+    buf.boxMinMax(gx0 + 0.4, 0, -14.5, gx1 - 0.4, 0.02, gz0 - 0.1, C.driveway);
     garageInfo = { x0: gx0, x1: gx1, z0: gz0, z1: gz1, height: gTop };
   } else {
     // side driveway for the car
-    buf.boxMinMax(1.6, 0, -14.5, 5.8, 0.06, frontZ - 0.2, C.sidewalk);
+    buf.boxMinMax(1.6, 0, -14.5, 5.8, 0.02, frontZ - 0.2, C.driveway);
   }
 
   return { nodes: [{ name: 'HouseBody', buf }], colliders, garageInfo };
@@ -576,9 +576,9 @@ export function buildBlueTwoStory() {
   // steps + walkway
   stairs(buf, { x: doorX, z: pz, y0: porchFloorY, w: 1.8, steps: 2, rise: 0.21, run: 0.34, color: C.sidewalk, facing: -1 });
   colliders.push(...stairColliders({ x: doorX, z: pz, y0: porchFloorY, w: 1.8, steps: 2, rise: 0.21, run: 0.34, facing: -1 }));
-  buf.boxMinMax(doorX - 0.85, 0, -14.5, doorX + 0.85, 0.05, pz - 0.7, C.sidewalk);
+  buf.boxMinMax(doorX - 0.85, 0, -14.5, doorX + 0.85, 0.02, pz - 0.7, C.sidewalk);
   // driveway on the east side
-  buf.boxMinMax(1.8, 0, -14.5, 5.9, 0.06, frontZ - 0.15, C.sidewalk);
+  buf.boxMinMax(1.8, 0, -14.5, 5.9, 0.02, frontZ - 0.15, C.driveway);
 
   return { nodes: [{ name: 'HouseBlue2Story', buf }], colliders };
 }

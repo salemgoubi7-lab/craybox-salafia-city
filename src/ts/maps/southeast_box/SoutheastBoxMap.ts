@@ -38,7 +38,7 @@ export class SoutheastBoxMap {
 		const grassTex = this.createGrassTexture(isMobile);
 		this.ownedTextures.push(grassTex);
 
-		const groundGeo = new THREE.PlaneBufferGeometry(SOUTHEAST_BOX_SIZE, SOUTHEAST_BOX_SIZE, 40, 40);
+		const groundGeo = new THREE.PlaneBufferGeometry(SOUTHEAST_BOX_SIZE, SOUTHEAST_BOX_SIZE, 56, 56);
 		groundGeo.rotateX(-Math.PI / 2);
 		this.paintGrassTint(groundGeo);
 		const groundMat = new THREE.MeshLambertMaterial({
@@ -125,11 +125,16 @@ export class SoutheastBoxMap {
 		//     screen stays up until every prefab instance is in place.
 		this.prefabManager = new PrefabManager(this.world);
 		this.world.prefabManager = this.prefabManager;
-		this.prefabManager.onInstancesReady = () => this.spawnGrassField();
+		this.prefabManager.onInstancesReady = () => {
+			this.spawnGrassField();
+			this.spawnYardDirt();
+		};
 
 		// 5. Add distant subtle low-poly border tone via scene fog matching sky horizon
+		// Horizon-matched fog (#DCE8F0): the terrain edge and the background hills dissolve
+		// into the sky instead of ending on a hard line.
 		if (!this.world.graphicsWorld.fog) {
-			this.world.graphicsWorld.fog = new THREE.Fog(0xd8cfc2, isMobile ? 220 : 280, 920);
+			this.world.graphicsWorld.fog = new THREE.Fog(0xdce8f0, 150, 600);
 		}
 
 		// 6. Add visual root group to scene
@@ -152,18 +157,18 @@ export class SoutheastBoxMap {
 
 		// Warm golden-hour sun angle inspired by Los Santos coast
 		if (this.world.sky) {
-			this.world.sky.phi = 34;
+			this.world.sky.phi = 45;
 			this.world.sky.theta = 132;
 			if (this.world.params) {
-				this.world.params.Sun_Elevation = 34;
+				this.world.params.Sun_Elevation = 45;
 				this.world.params.Sun_Rotation = 132;
 			}
 		}
 	}
 
 	/**
-	* Deterministic 256 px grass grain: soft mottling only, no lines or grid, so it can
-	* repeat across the map without visible tiling or moire.
+	* Deterministic 256 px neutral grain. The green itself lives in the vertex colours, so one
+	* texture can carry grass, dirt and edge zoning without a second map.
 	*/
 	private createGrassTexture(isMobile: boolean): THREE.CanvasTexture {
 		const size = 256;
@@ -172,7 +177,7 @@ export class SoutheastBoxMap {
 		canvas.height = size;
 		const ctx = canvas.getContext('2d');
 		if (ctx) {
-			ctx.fillStyle = '#7d9b52';
+			ctx.fillStyle = '#ffffff';
 			ctx.fillRect(0, 0, size, size);
 
 			// deterministic mottling (integer hash, no Math.random)
@@ -185,7 +190,7 @@ export class SoutheastBoxMap {
 				const x = next() * size;
 				const y = next() * size;
 				const r = 0.6 + next() * 2.4;
-				ctx.fillStyle = next() > 0.55 ? 'rgba(122,152,74,0.55)' : 'rgba(104,133,64,0.5)';
+				ctx.fillStyle = next() > 0.55 ? 'rgba(232,238,226,0.55)' : 'rgba(196,206,186,0.5)';
 				ctx.beginPath();
 				ctx.arc(x, y, r, 0, Math.PI * 2);
 				ctx.fill();
@@ -193,7 +198,7 @@ export class SoutheastBoxMap {
 			for (let i = 0; i < 260; i += 1) {
 				const x = next() * size;
 				const y = next() * size;
-				ctx.fillStyle = 'rgba(146,176,96,0.4)';
+				ctx.fillStyle = 'rgba(255,255,255,0.4)';
 				ctx.fillRect(x, y, 1.4, 1.4);
 			}
 		}
@@ -210,8 +215,9 @@ export class SoutheastBoxMap {
 	}
 
 	/**
-	* Bakes a subtle deterministic green variation into the terrain vertices. The coarser
-	* hash uses 250 m cells (the ChunkManager grid) so a chunk border never shows a seam.
+	* Bakes the deterministic grass zoning into the terrain vertices: #7BA55C base swinging
+	* between #6B9550 and #8FB86A, plus a dirt (#C4B08A) skirt along the map perimeter. The
+	* coarse hash uses 250 m cells (the ChunkManager grid) so a chunk border never seams.
 	*/
 	private paintGrassTint(geometry: THREE.BufferGeometry): void {
 		const position = geometry.getAttribute('position');
@@ -223,18 +229,116 @@ export class SoutheastBoxMap {
 		};
 		const chunkCell = 250;
 		const fineCell = 31.25;
+		// same partial gamma as the prefab palette so grass and asphalt read as authored
+		const gamma = (hex: number): number => Math.pow(hex / 255, 1.85);
+		const dark = [gamma(0x6b), gamma(0x95), gamma(0x50)];
+		const light = [gamma(0x8f), gamma(0xb8), gamma(0x6a)];
+		const dirt = [gamma(0xc4), gamma(0xb0), gamma(0x8a)];
+		const grainComp = 1 / 0.93; // the grain texture averages ~0.93 grey
+		const smooth = (a: number, b: number, v: number): number => {
+			const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+			return t * t * (3 - 2 * t);
+		};
 		for (let i = 0; i < position.count; i += 1) {
 			const x = position.getX(i);
 			const z = position.getZ(i);
 			const coarse = hash(Math.floor((x + 500) / chunkCell), Math.floor((z + 500) / chunkCell), 7);
 			const fine = hash(Math.floor((x + 500) / fineCell), Math.floor((z + 500) / fineCell), 23);
-			const t = 0.5 + (coarse - 0.5) * 0.55 + (fine - 0.5) * 0.35;
-			// blend between a deep and a sunlit grass green
-			colors[i * 3] = 0.36 + t * 0.14;
-			colors[i * 3 + 1] = 0.48 + t * 0.17;
-			colors[i * 3 + 2] = 0.22 + t * 0.10;
+			const t = Math.min(1, Math.max(0, 0.5 + (coarse - 0.5) * 0.55 + (fine - 0.5) * 0.35));
+			// dirt skirt: only the outer band of the 1000 m plate, wobbled by the fine hash
+			const edge = Math.max(Math.abs(x), Math.abs(z)) + (fine - 0.5) * 60;
+			const dirtT = smooth(415, 480, edge);
+			for (let c = 0; c < 3; c += 1) {
+				const grass = dark[c] + (light[c] - dark[c]) * t;
+				colors[i * 3 + c] = (grass + (dirt[c] - grass) * dirtT) * grainComp;
+			}
 		}
 		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+	}
+
+	/**
+	* Dirt beds under every house. One merged, vertex-coloured mesh (single draw call) built
+	* from the layout plus the manifest collider extents, so a pad always matches its house.
+	*/
+	private spawnYardDirt(): void {
+		const layout = this.prefabManager?.getLayout();
+		const manifest = this.prefabManager?.getManifest();
+		if (!layout || !manifest) return;
+
+		const footprints = new Map<string, { minX: number; maxX: number; minZ: number; maxZ: number }>();
+		for (const def of manifest.prefabs) {
+			let minX = Infinity;
+			let maxX = -Infinity;
+			let minZ = Infinity;
+			let maxZ = -Infinity;
+			for (const collider of def.colliders) {
+				minX = Math.min(minX, collider.offset[0] - collider.size[0] / 2);
+				maxX = Math.max(maxX, collider.offset[0] + collider.size[0] / 2);
+				minZ = Math.min(minZ, collider.offset[2] - collider.size[2] / 2);
+				maxZ = Math.max(maxZ, collider.offset[2] + collider.size[2] / 2);
+			}
+			if (Number.isFinite(minX)) footprints.set(def.id, { minX, maxX, minZ, maxZ });
+		}
+
+		const positions: number[] = [];
+		const colors: number[] = [];
+		const indices: number[] = [];
+		const margin = 2.2;
+		const y = 0.012;
+		const shade = (x: number, z: number, salt: number): number => {
+			let h = (Math.imul(Math.round(x * 10) | 0, 374761393) + Math.imul(Math.round(z * 10) | 0, 668265263) + Math.imul(salt, 2246822519)) | 0;
+			h = Math.imul(h ^ (h >>> 13), 1274126177);
+			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+		};
+
+		for (const instance of layout.instances) {
+			if (instance.category !== 'house') continue;
+			const foot = footprints.get(instance.prefab);
+			if (!foot) continue;
+			const scale = instance.scale ?? 1;
+			const rad = (instance.rotationY * Math.PI) / 180;
+			const cos = Math.cos(rad);
+			const sin = Math.sin(rad);
+			const x0 = foot.minX * scale - margin;
+			const x1 = foot.maxX * scale + margin;
+			const z0 = foot.minZ * scale - margin;
+			const z1 = foot.maxZ * scale + margin;
+			const base = positions.length / 3;
+			const corners: [number, number][] = [
+				[x0, z0],
+				[x1, z0],
+				[x1, z1],
+				[x0, z1],
+			];
+			for (const [lx, lz] of corners) {
+				const wx = instance.position[0] + lx * cos + lz * sin;
+				const wz = instance.position[2] - lx * sin + lz * cos;
+				positions.push(wx, y, wz);
+				const v = 0.86 + shade(wx, wz, 41) * 0.2;
+				colors.push(Math.pow(0xc4 / 255, 1.45) * v, Math.pow(0xb0 / 255, 1.45) * v, Math.pow(0x8a / 255, 1.45) * v);
+			}
+			indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
+		}
+		if (positions.length === 0) return;
+
+		const geometry = new THREE.BufferGeometry();
+		geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+		geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+		geometry.setIndex(indices);
+		const normals = new Float32Array(positions.length);
+		for (let i = 0; i < normals.length; i += 3) normals[i + 1] = 1;
+		geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+		geometry.computeBoundingSphere();
+
+		const material = new THREE.MeshLambertMaterial({ vertexColors: THREE.VertexColors, side: THREE.FrontSide });
+		if (this.world.sky?.csm) this.world.sky.csm.setupMaterial(material);
+		const mesh = new THREE.Mesh(geometry, material);
+		mesh.name = 'YardDirt';
+		mesh.receiveShadow = true;
+		mesh.castShadow = false;
+		this.ownedGeometries.push(geometry);
+		this.ownedMaterials.push(material);
+		this.rootGroup.add(mesh);
 	}
 
 	private spawnGrassField(): void {

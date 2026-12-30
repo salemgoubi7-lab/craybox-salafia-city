@@ -382,6 +382,107 @@ add({
   shadow: false,
 });
 
+/* ------------------------------------------------- short light palms (2026 pass) */
+// Deterministic placement in three bands: avenue verge (every 26 m), plaza rim, and each
+// lot's front/side yard in the house's local frame. Everything avoids the overpass
+// footprint, the paved approaches (driveway + walkway), the plaza asphalt and the lamps.
+const PALM_PREFAB = 'palm_short';
+const PALM_VERGE_X = 12.5;
+const PALM_VERGE_STEP = 26;
+const PALM_VERGE_FIRST_Z = 84;
+const PALM_PLAZA_R = 33.6;
+const PALM_PLAZA_ANGLES = [15, 45, 130, 155, 180, 205, 230, 255, 280, 305, 345];
+const PALM_YARD_OFFSETS = [
+  [-8.5, -9.5],
+  [10.4, -9.5],
+  [-10.8, -3.0],
+  [10.8, 3.0],
+];
+
+// local-x spans of the paved approaches per house prefab (driveway + front walkway)
+const APPROACH_SPANS = {
+  house_pink_open: [[5.08, 8.88], [-3.0, -1.4]],
+  house_beige_open: [[1.6, 5.8], [-2.8, -1.2]],
+  house_gray_open: [[1.6, 5.8], [-2.8, -1.2]],
+  house_blue_2story_open: [[1.8, 5.9], [-2.6, -0.9]],
+};
+
+const avenueApproachZ = [];
+for (const house of HOUSES) {
+  const east = house.rotationY === 90;
+  for (const [lo, hi] of APPROACH_SPANS[house.prefab] || []) {
+    avenueApproachZ.push(east ? [house.position[2] - hi, house.position[2] - lo] : [house.position[2] + lo, house.position[2] + hi]);
+  }
+}
+
+const palmScale = (index) => round(0.82 + ((index * 7 + 3) % 5) * 0.045); // 0.82 .. 1.0
+const palmYaw = (index) => (index * 53) % 360; // deterministic variety, no random
+let palmSeq = 0;
+const addPalm = (x, z, group) => {
+  palmSeq += 1;
+  add({
+    id: `palm_${group}_${String(palmSeq).padStart(3, '0')}`,
+    prefab: PALM_PREFAB,
+    position: [round(x), 0, round(z)],
+    rotationY: palmYaw(palmSeq),
+    scale: palmScale(palmSeq),
+    category: 'prop',
+    instanced: true,
+    tags: ['palm', 'prop', group],
+    shadow: false,
+  });
+};
+
+const palmsSkipped = [];
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 12; i += 1) {
+    const z = PALM_VERGE_FIRST_Z - i * PALM_VERGE_STEP;
+    if (Math.abs(z - BRIDGE_Z) < 10) {
+      palmsSkipped.push({ group: 'verge', z, reason: 'bridge' });
+      continue;
+    }
+    if (avenueApproachZ.some(([a, b]) => z > a - 2.6 && z < b + 2.6)) {
+      palmsSkipped.push({ group: 'verge', z, reason: 'approach' });
+      continue;
+    }
+    addPalm(side * PALM_VERGE_X, z, 'verge');
+  }
+}
+
+for (const phi of PALM_PLAZA_ANGLES) {
+  const [x, , z] = aroundCentre(phi, PALM_PLAZA_R);
+  addPalm(x, z, 'plaza');
+}
+
+for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
+  for (const [lx, lz] of PALM_YARD_OFFSETS) {
+    const [x, , z] = toWorld(house.position, house.rotationY, [lx, 0, lz]);
+    addPalm(x, z, 'yard');
+  }
+}
+
+/* --------------------------------------------------- background hills (terrain) */
+// Purely visual silhouettes on the map perimeter, inside the 600 m fog falloff.
+const HILLS = [
+  { prefab: 'terrain_hill_large', position: [-360, 0, -330], rotationY: 18 },
+  { prefab: 'terrain_hill_medium', position: [350, 0, -300], rotationY: 74 },
+  { prefab: 'terrain_hill_medium', position: [-395, 0, -40], rotationY: 132 },
+  { prefab: 'terrain_hill_small', position: [390, 0, 60], rotationY: 205 },
+  { prefab: 'terrain_hill_medium', position: [0, 0, -420], rotationY: 288 },
+];
+
+HILLS.forEach((hillDef, index) => {
+  add({
+    id: `terrain_hill_${String(index + 1).padStart(2, '0')}`,
+    prefab: hillDef.prefab,
+    position: hillDef.position,
+    rotationY: hillDef.rotationY,
+    category: 'terrain',
+    tags: ['terrain', 'hill'],
+    shadow: false,
+  });
+});
+
 /* ------------------------------------------------------------------- output */
 const layout = {
   version: 1,
@@ -428,6 +529,30 @@ const layout = {
     roadLift: 0.02,
     sidewalkTop: 0.18,
     chunkAligned: 250,
+    grass: '#7BA55C',
+    grassLight: '#8FB86A',
+    grassDark: '#6B9550',
+    dirt: '#C4B08A',
+    driveway: '#C8C6BE',
+    asphalt: '#5A5C5E',
+    sidewalk: '#D0CEC6',
+    palms: { prefab: PALM_PREFAB, vergeX: PALM_VERGE_X, vergeStep: PALM_VERGE_STEP, plazaRadius: PALM_PLAZA_R },
+    hills: HILLS.map((h) => ({ prefab: h.prefab, position: h.position })),
+  },
+  environment: {
+    skyTop: '#8FBCE0',
+    skyHorizon: '#DCE8F0',
+    sun: '#FFF4E0',
+    sunIntensity: 0.85,
+    sunElevationDeg: 45,
+    hemiSky: '#A8C8E8',
+    hemiGround: '#8F9A78',
+    hemiIntensity: 0.55,
+    fogColor: '#DCE8F0',
+    fogNear: 150,
+    fogFar: 600,
+    exposure: 0.95,
+    shadow: { radius: 4, bias: -0.0005, normalBias: 0.02 },
   },
   preservedAnchors: {
     player: [0, 1.2, 0],
@@ -443,6 +568,8 @@ const layout = {
     garages: instances.filter((i) => i.category === 'garage').length,
     props: instances.filter((i) => i.category === 'prop').length,
     instancedProps: instances.filter((i) => i.instanced).length,
+    palms: instances.filter((i) => i.prefab === PALM_PREFAB).length,
+    hills: instances.filter((i) => i.category === 'terrain').length,
     bridgeSegments: instances.filter((i) => i.prefab === 'overpass_bridge_30m').length,
   },
   instances,
@@ -452,3 +579,5 @@ fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, `${JSON.stringify(layout, null, 2)}\n`);
 console.log('layout written ->', outFile);
 console.log(layout.stats);
+console.log(`palms: ${layout.stats.palms} (verge ${instances.filter((i) => (i.tags || []).includes('verge')).length}, plaza ${instances.filter((i) => (i.tags || []).includes('plaza') && i.prefab === PALM_PREFAB).length}, yard ${instances.filter((i) => (i.tags || []).includes('yard')).length}), skipped ${palmsSkipped.length}`);
+for (const skip of palmsSkipped) console.log(`  skipped verge palm z=${skip.z} (${skip.reason})`);

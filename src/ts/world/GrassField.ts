@@ -48,6 +48,7 @@ export class GrassField implements IUpdatable {
                         side: THREE.FrontSide,
                 });
                 this.material.name = 'cb_grass_blades';
+                if (world.sky && world.sky.csm) world.sky.csm.setupMaterial(this.material);
 
                 const placed = this.placeBlades();
                 this.blades = placed.data;
@@ -138,15 +139,16 @@ export class GrassField implements IUpdatable {
                         tipLean - tip, tipY, 0,
                         tipLean + tip, tipY, 0,
                 ]);
+                // #6B9550 base -> #8FB86A tip, baked with the same gamma as the ground
                 const colors = new Float32Array([
-                        0.34, 0.46, 0.22,
-                        0.34, 0.46, 0.22,
-                        0.62, 0.78, 0.40,
-                        0.62, 0.78, 0.40,
-                        0.34, 0.46, 0.22,
-                        0.34, 0.46, 0.22,
-                        0.62, 0.78, 0.40,
-                        0.62, 0.78, 0.40,
+                        0.180, 0.320, 0.100,
+                        0.180, 0.320, 0.100,
+                        0.300, 0.480, 0.180,
+                        0.300, 0.480, 0.180,
+                        0.180, 0.320, 0.100,
+                        0.180, 0.320, 0.100,
+                        0.300, 0.480, 0.180,
+                        0.300, 0.480, 0.180,
                 ]);
                 const normals = new Float32Array(8 * 3);
                 for (let i = 0; i < 8; i += 1) normals[i * 3 + 1] = 1;

@@ -67,6 +67,12 @@ export class PrefabManager {
 		// USE_INSTANCING. Instanced batches therefore own a private clone.
 		this.instancedMaterial = this.material.clone() as THREE.MeshStandardMaterial;
 		this.instancedMaterial.name = 'cb_lowpoly_instanced';
+		// CSM only rewrites materials it owns; without this the cascade lights sum and the
+		// whole district renders ~2x too bright.
+		if (world.sky && world.sky.csm) {
+			world.sky.csm.setupMaterial(this.material);
+			world.sky.csm.setupMaterial(this.instancedMaterial);
+		}
 	}
 
 	public load(loadingManager: LoadingManager): void {

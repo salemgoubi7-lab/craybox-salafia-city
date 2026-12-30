@@ -3,11 +3,18 @@
 // public/assets/prefabs/style_palette.json and consumed by the runtime UI.
 
 export const PALETTE = {
-  asphalt: '#4A4C4F',
-  sidewalk: '#C9C7C0',
+  asphalt: '#5A5C5E',
+  sidewalk: '#D0CEC6',
+  driveway: '#C8C6BE',
   line_yellow: '#D6B24A',
   line_white: '#E8E8E4',
-  grass: '#7D9B52',
+  grass: '#7BA55C',
+  grass_light: '#8FB86A',
+  grass_dark: '#6B9550',
+  dirt: '#C4B08A',
+  hill_earth: '#A79475',
+  hill_olive: '#8C9668',
+  hill_light: '#9FA873',
   fence_wood: '#9C7A54',
   fence_chain: '#9AA0A6',
   house_blue: '#5F7D95',
@@ -16,11 +23,12 @@ export const PALETTE = {
   house_pink: '#C98E7C',
   house_beige: '#B8A88A',
   house_gray: '#D9D9D4',
-  palm_trunk: '#7A5C3E',
-  palm_leaf: '#4E7C3A',
+  palm_trunk: '#8B7355',
+  palm_leaf: '#5B8C4A',
+  palm_leaf_light: '#7BA55C',
   hydrant: '#C63B2F',
-  overpass: '#B5B2AA',
-  barrier: '#D0CEC6',
+  overpass: '#B8B5AE',
+  barrier: '#B8B5AE',
   // Derived tones inside the locked family (documented in style_palette.json).
   asphalt_edge: '#3F4144',
   curb_face: '#B0ADA6',
@@ -35,8 +43,26 @@ export const PALETTE = {
   leaf_shadow: '#3F6930',
 };
 
+// Palette hexes are authored display values. Prefab materials are registered with CSM (1x sun,
+// not the summed cascades), and the bake applies this gamma so the lit surface lands on the
+// authored colour instead of reading chalky. Tuned against rendered pixel samples.
+export const ALBEDO_GAMMA = 1.45;
+
+// Very light colours already sit high on the tone curve, so they need less compensation to
+// land on their authored hex (measured on the rendered sidewalk / driveway / paint).
+export const ALBEDO_GAMMA_OVERRIDES = {
+  sidewalk: 1.2,
+  driveway: 1.2,
+  curb_top: 1.25,
+  curb_face: 1.3,
+  trim: 1.2,
+  overpass: 1.25,
+  line_white: 1.1,
+  line_yellow: 1.15,
+};
+
 export const MATERIALS = {
-  cb_lowpoly: { roughnessFactor: 0.92, metallicFactor: 0.0 },
+  cb_lowpoly: { roughnessFactor: 0.85, metallicFactor: 0.0 },
 };
 
 export const STYLE_BIBLE = {
@@ -45,6 +71,7 @@ export const STYLE_BIBLE = {
   unit: 'meter',
   up: '+Y',
   look: 'clean low-poly Californian suburb, vertex colours, crisp edges, no baked lights',
+  sky: { top: '#8FBCE0', horizon: '#DCE8F0', sun: '#FFF4E0', fogNear: 150, fogFar: 600 },
   palette: PALETTE,
   materials: MATERIALS,
   rules: [

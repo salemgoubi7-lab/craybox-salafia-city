@@ -1,9 +1,14 @@
 // Reusable low-poly shape kit. Every function is pure + deterministic and writes
 // into a Buf from ./glb.mjs using the locked palette.
 import { Buf, hexToRgb, mix } from './glb.mjs';
-import { PALETTE } from './palette.mjs';
+import { ALBEDO_GAMMA, ALBEDO_GAMMA_OVERRIDES, PALETTE } from './palette.mjs';
 
-const C = Object.fromEntries(Object.entries(PALETTE).map(([k, v]) => [k, hexToRgb(v)]));
+const C = Object.fromEntries(
+  Object.entries(PALETTE).map(([k, v]) => {
+    const gamma = ALBEDO_GAMMA_OVERRIDES[k] ?? ALBEDO_GAMMA;
+    return [k, hexToRgb(v).map((c) => Math.pow(c, gamma))];
+  })
+);
 
 export { C, mix };
 
@@ -463,6 +468,148 @@ export function trashBin(buf, { x = 0, z = 0, rotY = 0, color = mix(C.fence_chai
   buf.slab(0, 0, 0, 0.62, 0.95, 0.62, color);
   buf.slab(0, 0.95, 0, 0.68, 0.1, 0.68, mix(color, BLACK, 0.2));
   buf.box(0, 1.03, 0, 0.3, 0.06, 0.08, C.metal);
+  buf.pop();
+}
+
+/* ------------------------------------------------- short light palm (2026 pass) */
+
+/**
+ * Short light palm: slim curved trunk (6 sides) leaning out of the ground plus 6 solid
+ * low-poly fronds. No alpha, no billboards, ~150 triangles, single vertex-coloured mesh.
+ * Height is measured to the crown hub; fronds reach a little higher and ~2.1 m outward.
+ */
+export function shortPalm(buf, { x = 0, z = 0, height = 5.0, rotY = 0, lean = 0.55, scale = 1 }) {
+  buf.push({ x, y: 0, z }, rotY);
+  const sides = 6;
+  const segs = 4;
+  const rBase = 0.19 * scale;
+  const rTop = 0.12 * scale;
+  const trunk = C.palm_trunk;
+  const trunkDark = mix(C.palm_trunk, BLACK, 0.22);
+  const ringAt = (t) => ({
+    y: height * t * scale,
+    dx: lean * scale * t * t,
+    r: (rBase + (rTop - rBase) * t),
+  });
+  const ringPoint = (ring, ang) => [ring.dx + Math.cos(ang) * ring.r, ring.y, Math.sin(ang) * ring.r];
+
+  for (let i = 0; i < segs; i += 1) {
+    const a = ringAt(i / segs);
+    const b = ringAt((i + 1) / segs);
+    for (let s = 0; s < sides; s += 1) {
+      const a0 = (s / sides) * Math.PI * 2;
+      const a1 = ((s + 1) / sides) * Math.PI * 2;
+      const mid = (a0 + a1) / 2;
+      buf.quad(
+        ringPoint(a, a0),
+        ringPoint(a, a1),
+        ringPoint(b, a1),
+        ringPoint(b, a0),
+        i === 0 ? trunkDark : trunk,
+        [Math.cos(mid), 0, Math.sin(mid)]
+      );
+    }
+  }
+  // base skirt + crown hub
+  const base = ringAt(0);
+  for (let s = 0; s < sides; s += 1) {
+    const a0 = (s / sides) * Math.PI * 2;
+    const a1 = ((s + 1) / sides) * Math.PI * 2;
+    buf.tri([base.dx, 0, 0], ringPoint(base, a0), ringPoint(base, a1), trunkDark, [0, -1, 0]);
+  }
+  const crown = ringAt(1);
+  cylinder(buf, { x: crown.dx, y: crown.y - 0.12 * scale, r0: 0.2 * scale, r1: 0.13 * scale, h: 0.3 * scale, seg: sides, color: mix(trunk, C.palm_leaf, 0.35), cap: false });
+  cylinder(buf, { x: crown.dx, y: crown.y + 0.16 * scale, r0: 0.13 * scale, r1: 0.02, h: 0.16 * scale, seg: sides, color: mix(trunk, C.palm_leaf, 0.5), cap: false });
+
+  // solid fronds: 4 stations, doubled winding so they read from below as well
+  const stations = [
+    { z: 0.16, y: 0.02, hw: 0.1 },
+    { z: 0.78, y: 0.3, hw: 0.31 },
+    { z: 1.45, y: 0.26, hw: 0.27 },
+    { z: 1.95, y: -0.05, hw: 0.12 },
+    { z: 2.15, y: -0.34, hw: 0.015 },
+  ];
+  const frondCount = 6;
+  for (let f = 0; f < frondCount; f += 1) {
+    const yaw = (f / frondCount) * Math.PI * 2 + 0.26;
+    const tilt = f % 2 === 0 ? 0.0 : 0.18;
+    buf.push({ x: crown.dx, y: crown.y + 0.1 * scale - tilt, z: 0 }, yaw);
+    const color = f % 2 === 0 ? C.palm_leaf : C.palm_leaf_light;
+    const underside = mix(color, BLACK, 0.18);
+    for (let s = 0; s < stations.length - 1; s += 1) {
+      const a = stations[s];
+      const b = stations[s + 1];
+      const p0 = [-a.hw * scale, a.y * scale, a.z * scale];
+      const p1 = [a.hw * scale, a.y * scale, a.z * scale];
+      const p2 = [b.hw * scale, b.y * scale, b.z * scale];
+      const p3 = [-b.hw * scale, b.y * scale, b.z * scale];
+      buf.quad(p0, p1, p2, p3, color, [0, 1, 0.15]);
+      buf.quad(p3, p2, p1, p0, underside, [0, -1, 0.15]);
+    }
+    buf.pop();
+  }
+  // short upright inner fronds fill the crown
+  for (let f = 0; f < 3; f += 1) {
+    const yaw = (f / 3) * Math.PI * 2 + 0.7;
+    buf.push({ x: crown.dx, y: crown.y + 0.16 * scale, z: 0 }, yaw);
+    buf.quad([-0.1, 0, 0.1], [0.1, 0, 0.1], [0.05, 0.62, 0.72], [-0.05, 0.62, 0.72], C.palm_leaf_light, [0, 1, 0.3]);
+    buf.quad([-0.05, 0.62, 0.72], [0.05, 0.62, 0.72], [0.1, 0, 0.1], [-0.1, 0, 0.1], mix(C.palm_leaf_light, BLACK, 0.2), [0, -1, 0.3]);
+    buf.pop();
+  }
+  buf.pop();
+}
+
+/* ------------------------------------------------------- background hills */
+
+/**
+ * Low-poly background hill: two overlapping faceted cones (earth base + olive slope +
+ * lighter crown) with a flat, walkable-looking top. Purely visual, no colliders.
+ */
+export function hill(buf, { x = 0, z = 0, radius = 90, height = 12, seg = 12, seed = 1, rotY = 0 }) {
+  buf.push({ x, y: 0, z }, rotY);
+  const wobble = (i, k) => 1 + ((((i * 37 + k * 53 + seed * 17) % 11) - 5) / 11) * 0.22;
+  const build = (ox, oz, r, h, shade, k) => {
+    const topR = r * 0.18;
+    for (let s = 0; s < seg; s += 1) {
+      const a0 = (s / seg) * Math.PI * 2;
+      const a1 = ((s + 1) / seg) * Math.PI * 2;
+      const r0 = r * wobble(s, k);
+      const r1 = r * wobble(s + 1, k);
+      const mid = (a0 + a1) / 2;
+      const n = [Math.cos(mid), 0.45, Math.sin(mid)];
+      // lower band (earth) then upper band (olive) so the silhouette reads as a hill
+      buf.quad(
+        [ox + Math.cos(a0) * r0, 0, oz + Math.sin(a0) * r0],
+        [ox + Math.cos(a1) * r1, 0, oz + Math.sin(a1) * r1],
+        [ox + Math.cos(a1) * (r1 * 0.62), h * 0.55, oz + Math.sin(a1) * (r1 * 0.62)],
+        [ox + Math.cos(a0) * (r0 * 0.62), h * 0.55, oz + Math.sin(a0) * (r0 * 0.62)],
+        k === 0 ? C.hill_earth : mix(C.hill_earth, C.hill_olive, 0.5),
+        n
+      );
+      buf.quad(
+        [ox + Math.cos(a0) * (r0 * 0.62), h * 0.55, oz + Math.sin(a0) * (r0 * 0.62)],
+        [ox + Math.cos(a1) * (r1 * 0.62), h * 0.55, oz + Math.sin(a1) * (r1 * 0.62)],
+        [ox + Math.cos(a1) * topR, h, oz + Math.sin(a1) * topR],
+        [ox + Math.cos(a0) * topR, h, oz + Math.sin(a0) * topR],
+        shade,
+        n
+      );
+    }
+    // flat crown
+    for (let s = 0; s < seg; s += 1) {
+      const a0 = (s / seg) * Math.PI * 2;
+      const a1 = ((s + 1) / seg) * Math.PI * 2;
+      buf.tri(
+        [ox, h, oz],
+        [ox + Math.cos(a0) * topR, h, oz + Math.sin(a0) * topR],
+        [ox + Math.cos(a1) * topR, h, oz + Math.sin(a1) * topR],
+        C.hill_light,
+        [0, 1, 0]
+      );
+    }
+  };
+  build(0, 0, radius, height, C.hill_olive, 0);
+  build(radius * 0.75, radius * 0.35, radius * 0.62, height * 0.72, C.hill_light, 1);
   buf.pop();
 }
 
