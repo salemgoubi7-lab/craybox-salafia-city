@@ -11,7 +11,8 @@
     "validate:prefabs": "node scripts/validate-layout.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "validate:layout": "node scripts/validate-layout.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

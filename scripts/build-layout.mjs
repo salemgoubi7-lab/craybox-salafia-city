@@ -8,11 +8,21 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outFile = path.resolve(__dirname, '../public/maps/southeast_layout.json');
 
-const AVENUE_FROM_Z = 100;
-const AVENUE_TO_Z = -236; // straight tiles stop where the cul-de-sac bulb starts
 const TILE = 16;
-const CULDESAC_Z = -236; // junction pivot; bulb centre sits 12 m further south
-const CULDESAC_CENTRE_Z = CULDESAC_Z - 12;
+const AVENUE_NORTH_Z = 104; // north edge of the avenue asphalt
+const AVENUE_SOUTH_Z = -248; // south edge, where the cul-de-sac neck starts
+const CULDESAC_Z = AVENUE_SOUTH_Z; // prefab origin (local z = 0 at its north edge)
+const CULDESAC_CENTRE_Z = CULDESAC_Z - 12; // bulb centre C = (0, -260)
+const CULDESAC_RADIUS = 14.5; // bulb asphalt radius (12 m disc + 2.5 m sidewalk ring)
+
+const BRIDGE_Z = -140;
+const BRIDGE_DECK_Y = 6.5; // deck underside: piers reach exactly to ground Y = 0
+const BRIDGE_MODULE = 30;
+const BRIDGE_SEGMENT_X = [-75, -45, -15, 15, 45, 75];
+const BRIDGE_ABUTMENT_X = [-93, 93]; // 6 m deep blocks, inner faces flush at X = ±90
+
+const round = (v) => Math.round(v * 1000) / 1000;
+const rad = (deg) => (deg * Math.PI) / 180;
 
 const instances = [];
 let seq = 0;
@@ -22,9 +32,20 @@ function add(entry) {
   instances.push({ id: entry.id || nextId(entry.prefab.split('/').pop()), ...entry });
 }
 
+/** Local prefab offset -> world position (matches the engine's rotationY convention). */
+const toWorld = (origin, rotationYdeg, local) => {
+  const t = rad(rotationYdeg);
+  const c = Math.cos(t);
+  const s = Math.sin(t);
+  return [round(origin[0] + local[0] * c + local[2] * s), 0, round(origin[2] - local[0] * s + local[2] * c)];
+};
+
+/** Polar placement around the cul-de-sac centre (0, CULDESAC_CENTRE_Z). */
+const aroundCentre = (phiDeg, r) => [round(r * Math.cos(rad(phiDeg))), 0, round(CULDESAC_CENTRE_Z + r * Math.sin(rad(phiDeg)))];
+
 /* ------------------------------------------------------------------- avenue */
 const tiles = [];
-for (let z = AVENUE_FROM_Z - TILE / 2; z > AVENUE_TO_Z; z -= TILE) {
+for (let z = AVENUE_NORTH_Z - TILE / 2; z >= AVENUE_SOUTH_Z + TILE / 2; z -= TILE) {
   tiles.push(z);
   add({
     id: `avenue_${String(tiles.length).padStart(2, '0')}`,
@@ -43,20 +64,53 @@ add({
   rotationY: 0,
   category: 'road',
   tags: ['road', 'culdesac'],
-  meta: { bulbCentreZ: CULDESAC_CENTRE_Z, southRimZ: CULDESAC_CENTRE_Z - 12 },
+  meta: {
+    centreX: 0,
+    centreZ: CULDESAC_CENTRE_Z,
+    radius: CULDESAC_RADIUS,
+    entranceAxis: '+Z',
+    southRimZ: round(CULDESAC_CENTRE_Z - CULDESAC_RADIUS),
+  },
 });
 
-add({
-  id: 'overpass_01',
-  prefab: 'overpass_bridge_30m',
-  position: [0, 6.5, -140],
-  rotationY: 90,
-  category: 'road',
-  tags: ['road', 'overpass', 'landmark'],
-  meta: { deckElevationY: 6.5, clearance: 6.5, spanAxis: 'x' },
+/* ------------------------------------------------------- overpass bridge */
+// Modular 30 m deck modules tiled end to end along world X at Z = -140. Each module
+// carries one mid-span pier bent, so pier cadence equals module cadence and no pier
+// (or pier collider) ever lands inside the avenue corridor |X| <= 8.
+BRIDGE_SEGMENT_X.forEach((x, index) => {
+  add({
+    id: `overpass_segment_${String(index + 1).padStart(2, '0')}`,
+    prefab: 'overpass_bridge_30m',
+    position: [x, BRIDGE_DECK_Y, BRIDGE_Z],
+    rotationY: 90,
+    category: 'road',
+    tags: ['road', 'overpass', 'landmark'],
+    meta: {
+      segmentIndex: index,
+      spanAxis: 'x',
+      moduleLength: BRIDGE_MODULE,
+      deckUndersideY: BRIDGE_DECK_Y,
+      deckSurfaceY: BRIDGE_DECK_Y + 1,
+      clearance: BRIDGE_DECK_Y,
+      pierX: x,
+      pierFootprint: 1.2,
+    },
+  });
 });
 
-/* ------------------------------------------------------------------- houses */
+BRIDGE_ABUTMENT_X.forEach((x, index) => {
+  add({
+    id: `overpass_abutment_${String(index + 1).padStart(2, '0')}`,
+    prefab: 'overpass_abutment',
+    position: [x, 0, BRIDGE_Z],
+    rotationY: index === 0 ? 180 : 0, // outer end wall faces away from the span
+    category: 'road',
+    tags: ['road', 'overpass', 'landmark', 'abutment'],
+    meta: { spanAxis: 'x', deckSurfaceY: 7.5, innerFaceX: index === 0 ? -90 : 90 },
+  });
+});
+
+/* --------------------------------------------------- avenue-facing houses */
 // rotationY: 90 => front facade faces west (east-side lots), 270 => faces east.
 const HOUSES = [
   { prefab: 'house_blue_2story_open', position: [24, 0, -28], rotationY: 90, id: 'house_blue' },
@@ -84,23 +138,52 @@ add({
   shadow: true,
 });
 
+/* ------------------------------------------- cul-de-sac houses (Z = -260) */
+// Six lots on the southern / eastern / western arc at R = 40 m, every 48° and mirrored
+// about the south axis (270°). The +Z entrance wedge (60°..120°) stays clear, the front
+// facade (local -Z) faces the cul-de-sac centre, so rotationY = 90 - phi.
+const CULDESAC_R = 40;
+const CULDESAC_HOUSES = [
+  { phi: 30, prefab: 'house_pink_open' },
+  { phi: 150, prefab: 'house_beige_open' },
+  { phi: 198, prefab: 'house_gray_open' },
+  { phi: 246, prefab: 'house_pink_open' },
+  { phi: 294, prefab: 'house_blue_2story_open' },
+  { phi: 342, prefab: 'house_beige_open' },
+].map((house, index) => {
+  const position = aroundCentre(house.phi, CULDESAC_R);
+  return {
+    ...house,
+    index,
+    position,
+    rotationY: round(((90 - house.phi) % 360 + 360) % 360),
+    id: `culdesac_house_${String(index + 1).padStart(2, '0')}`,
+  };
+});
+
+for (const house of CULDESAC_HOUSES) {
+  add({
+    id: house.id,
+    prefab: house.prefab,
+    position: house.position,
+    rotationY: house.rotationY,
+    category: 'house',
+    tags: ['house', 'landmark', 'culdesac'],
+    shadow: true,
+    meta: { phiDeg: house.phi, radius: CULDESAC_R, facesCentre: 1 },
+  });
+}
+
 /* --------------------------------------------------------------- street props */
-const toWorld = (origin, rotationYdeg, local) => {
-  const t = (rotationYdeg * Math.PI) / 180;
-  const c = Math.cos(t);
-  const s = Math.sin(t);
-  return [
-    Math.round((origin[0] + local[0] * c + local[2] * s) * 1000) / 1000,
-    0,
-    Math.round((origin[2] - local[0] * s + local[2] * c) * 1000) / 1000,
-  ];
-};
+const BRIDGE_CLEAR_HALF_Z = 13; // palms this close to the deck would pierce it
+const nearBridge = (z) => Math.abs(z - BRIDGE_Z) < BRIDGE_CLEAR_HALF_Z;
 
 // palms every 18 m along both sidewalk edges, staggered by 9 m
 for (const side of [-1, 1]) {
   const start = side > 0 ? 96 : 87;
   let index = 0;
   for (let z = start; z >= -226; z -= 18) {
+    if (nearBridge(z)) continue;
     add({
       prefab: 'palm_tree',
       position: [side * 12.2, 0, z],
@@ -116,7 +199,6 @@ for (const side of [-1, 1]) {
 
 // street lamps every 30 m, arm pointing at the roadway
 for (const side of [-1, 1]) {
-  let index = 0;
   for (let z = 90; z >= -230; z -= 30) {
     add({
       prefab: 'street_lamp',
@@ -127,7 +209,6 @@ for (const side of [-1, 1]) {
       tags: ['lamp'],
       shadow: false,
     });
-    index += 1;
   }
 }
 
@@ -221,6 +302,165 @@ for (const [lx, lz] of [
   });
 }
 
+/* ----------------------------------------- cul-de-sac perimeter props */
+// Yard furniture is expressed in each lot's local frame so it always lands inside the
+// 24 x 25 m grass yard, clear of the porch walkway (local x = 0 .. -5) and the driveway.
+for (const house of CULDESAC_HOUSES) {
+  const origin = house.position;
+  const rot = house.rotationY;
+  const chainFront = house.prefab === 'house_blue_2story_open';
+
+  // side yard fences (panel length runs along the lot's local Z)
+  for (const sx of [-1, 1]) {
+    for (const lz of [-6, -2, 2, 6]) {
+      add({
+        prefab: 'wood_fence_segment',
+        position: toWorld(origin, rot, [sx * 12.6, 0, lz]),
+        rotationY: (rot + 90) % 360,
+        category: 'prop',
+        instanced: true,
+        tags: ['fence', 'wood', 'culdesac'],
+        shadow: false,
+      });
+    }
+  }
+
+  // rear yard fence
+  for (const lx of [-8, -4, 0, 4, 8]) {
+    add({
+      prefab: 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, 13.5]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'culdesac'],
+      shadow: false,
+    });
+  }
+
+  // front stubs leave a 12 m walkway/driveway gap on the cul-de-sac side
+  for (const lx of [-8, 8]) {
+    add({
+      prefab: chainFront ? 'chain_fence_segment' : 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, -12.5]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', chainFront ? 'chain' : 'wood', 'culdesac'],
+      shadow: false,
+    });
+  }
+
+  // palms on the front yard corners, clear of the door path
+  for (const sx of [-1, 1]) {
+    add({
+      prefab: 'palm_tree',
+      position: toWorld(origin, rot, [sx * 11, 0, -11]),
+      rotationY: (house.index * 53 + (sx > 0 ? 17 : 31)) % 360,
+      category: 'prop',
+      instanced: true,
+      tags: ['palm', 'culdesac'],
+      shadow: false,
+    });
+  }
+
+  // porch bushes
+  for (const sx of [-1, 1]) {
+    add({
+      prefab: 'bush',
+      position: toWorld(origin, rot, [sx * 6.5, 0, -9.5]),
+      rotationY: 0,
+      scale: 0.9,
+      category: 'prop',
+      instanced: true,
+      tags: ['bush', 'culdesac'],
+      shadow: false,
+    });
+  }
+}
+
+// rim palms sit between lots so no door path or driveway is blocked
+for (const phi of [6, 174, 222, 270, 318]) {
+  add({
+    prefab: 'palm_tree',
+    position: aroundCentre(phi, 21),
+    rotationY: (phi * 7) % 360,
+    category: 'prop',
+    instanced: true,
+    tags: ['palm', 'culdesac'],
+    shadow: false,
+  });
+}
+
+// palms flanking the cul-de-sac entrance, just outside the avenue sidewalk
+for (const side of [-1, 1]) {
+  add({
+    prefab: 'palm_tree',
+    position: [side * 12.5, 0, -242],
+    rotationY: side > 0 ? 113 : 247,
+    category: 'prop',
+    instanced: true,
+    tags: ['palm', 'culdesac'],
+    shadow: false,
+  });
+}
+
+// cul-de-sac lamps on the sidewalk rim, arms pointing at the bulb
+for (const phi of [210, 270, 330]) {
+  add({
+    prefab: 'street_lamp',
+    position: aroundCentre(phi, 18.5),
+    rotationY: round(((90 - phi) % 360 + 360) % 360),
+    category: 'prop',
+    instanced: true,
+    tags: ['lamp', 'culdesac'],
+    shadow: false,
+  });
+}
+
+// entrance lamps continue the avenue cadence to the bulb
+for (const side of [-1, 1]) {
+  add({
+    prefab: 'street_lamp',
+    position: [side * 11.3, 0, -240],
+    rotationY: side > 0 ? 90 : 270,
+    category: 'prop',
+    instanced: true,
+    tags: ['lamp', 'culdesac'],
+    shadow: false,
+  });
+}
+
+// bins at the two-storey lot's driveway corner
+for (const [dx, dz] of [
+  [0, 0],
+  [0.75, 0.75],
+  [-0.7, 0.7],
+]) {
+  const blue = CULDESAC_HOUSES.find((h) => h.prefab === 'house_blue_2story_open');
+  add({
+    prefab: 'trash_bin',
+    position: toWorld(blue.position, blue.rotationY, [10.4 + dx, 0, -10.6 + dz]),
+    rotationY: 0,
+    category: 'prop',
+    instanced: true,
+    tags: ['bin', 'culdesac'],
+    shadow: false,
+  });
+}
+
+// hydrant on the cul-de-sac entrance verge
+add({
+  id: 'hydrant_culdesac',
+  prefab: 'fire_hydrant',
+  position: [11.5, 0, -243.5],
+  rotationY: 0,
+  category: 'prop',
+  tags: ['hydrant', 'culdesac'],
+  shadow: false,
+});
+
+/* ------------------------------------------------------------------- output */
 const layout = {
   version: 1,
   map: 'southeast_box',
@@ -231,7 +471,29 @@ const layout = {
   bounds: [-500, 500],
   rotationConvention:
     'rotationY in degrees, counter-clockwise around +Y. House/garage prefabs model their front facade on local -Z, so 90° faces west (-X) and 270° faces east (+X).',
-  roadAxis: { avenue: 'X=0', fromZ: AVENUE_FROM_Z, toZ: CULDESAC_CENTRE_Z - 12, tiles: tiles.length },
+  roadAxis: {
+    avenue: 'X=0',
+    fromZ: AVENUE_NORTH_Z,
+    toZ: AVENUE_SOUTH_Z,
+    tiles: tiles.length,
+    culdesacCentreZ: CULDESAC_CENTRE_Z,
+  },
+  bridge: {
+    axis: 'X',
+    z: BRIDGE_Z,
+    deckUndersideY: BRIDGE_DECK_Y,
+    deckSurfaceY: BRIDGE_DECK_Y + 1,
+    moduleLength: BRIDGE_MODULE,
+    segmentX: BRIDGE_SEGMENT_X,
+    abutmentX: BRIDGE_ABUTMENT_X,
+    avenueClearanceHalfWidth: 8,
+  },
+  culdesac: {
+    centre: [0, 0, CULDESAC_CENTRE_Z],
+    radius: CULDESAC_RADIUS,
+    houseRadius: CULDESAC_R,
+    houseAngles: CULDESAC_HOUSES.map((h) => h.phi),
+  },
   preservedAnchors: {
     player: [0, 1.2, 0],
     car: [-4.5, 0.5, 8.5],
@@ -242,9 +504,11 @@ const layout = {
     instances: instances.length,
     roads: instances.filter((i) => i.category === 'road').length,
     houses: instances.filter((i) => i.category === 'house').length,
+    culdesacHouses: instances.filter((i) => (i.tags || []).includes('culdesac') && i.category === 'house').length,
     garages: instances.filter((i) => i.category === 'garage').length,
     props: instances.filter((i) => i.category === 'prop').length,
     instancedProps: instances.filter((i) => i.instanced).length,
+    bridgeSegments: instances.filter((i) => i.prefab === 'overpass_bridge_30m').length,
   },
   instances,
 };

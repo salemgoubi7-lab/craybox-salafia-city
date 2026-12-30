@@ -9,10 +9,10 @@
     "metallicFactor": 0
   },
   "totals": {
-    "prefabs": 15,
-    "bytes": 710844,
-    "triangles": 11112,
-    "vertices": 22368
+    "prefabs": 16,
+    "bytes": 723136,
+    "triangles": 11292,
+    "vertices": 22728
   },
   "prefabs": [
     {
@@ -94,9 +94,9 @@
       "nodes": [
         "OverpassBridge"
       ],
-      "triangles": 438,
-      "vertices": 876,
-      "bytes": 28288,
+      "triangles": 450,
+      "vertices": 900,
+      "bytes": 29032,
       "colliders": [
         {
           "name": "deck",
@@ -117,12 +117,12 @@
           "shape": "box",
           "size": [
             0.4,
-            1.45,
+            1.2,
             30
           ],
           "offset": [
             -5.8,
-            0.72,
+            1.6,
             0
           ]
         },
@@ -131,41 +131,196 @@
           "shape": "box",
           "size": [
             0.4,
-            1.45,
+            1.2,
             30
           ],
           "offset": [
             5.8,
-            0.72,
+            1.6,
             0
           ]
         },
         {
-          "name": "pier_north",
+          "name": "girder_west",
           "shape": "box",
           "size": [
-            3.2,
-            6.5,
-            1.8
+            1.2,
+            0.65,
+            30
           ],
           "offset": [
-            0,
-            -3.25,
-            12
+            -4,
+            -0.325,
+            0
           ]
         },
         {
-          "name": "pier_south",
+          "name": "girder_east",
           "shape": "box",
           "size": [
-            3.2,
-            6.5,
-            1.8
+            1.2,
+            0.65,
+            30
+          ],
+          "offset": [
+            4,
+            -0.325,
+            0
+          ]
+        },
+        {
+          "name": "pier_cap",
+          "shape": "box",
+          "size": [
+            9.6,
+            0.7,
+            2.2
           ],
           "offset": [
             0,
-            -3.25,
-            -12
+            -1,
+            0
+          ]
+        },
+        {
+          "name": "pier_col_west",
+          "shape": "box",
+          "size": [
+            1.2,
+            5.15,
+            1.2
+          ],
+          "offset": [
+            -4,
+            -3.925,
+            0
+          ]
+        },
+        {
+          "name": "pier_col_east",
+          "shape": "box",
+          "size": [
+            1.2,
+            5.15,
+            1.2
+          ],
+          "offset": [
+            4,
+            -3.925,
+            0
+          ]
+        },
+        {
+          "name": "pier_foot_west",
+          "shape": "box",
+          "size": [
+            2,
+            0.4,
+            1.8
+          ],
+          "offset": [
+            -4,
+            -6.3,
+            0
+          ]
+        },
+        {
+          "name": "pier_foot_east",
+          "shape": "box",
+          "size": [
+            2,
+            0.4,
+            1.8
+          ],
+          "offset": [
+            4,
+            -6.3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overpass_abutment",
+      "file": "roads/overpass_abutment.glb",
+      "category": "road",
+      "pivot": "bottom_center",
+      "bbox": [
+        6.8,
+        8.95,
+        13.2
+      ],
+      "bboxMin": [
+        -3.4,
+        0,
+        -6.6
+      ],
+      "bboxMax": [
+        3.4,
+        8.95,
+        6.6
+      ],
+      "nodes": [
+        "OverpassAbutment"
+      ],
+      "triangles": 168,
+      "vertices": 336,
+      "bytes": 11548,
+      "colliders": [
+        {
+          "name": "abutment",
+          "shape": "box",
+          "size": [
+            6,
+            7.5,
+            12
+          ],
+          "offset": [
+            0,
+            3.75,
+            0
+          ]
+        },
+        {
+          "name": "parapet_north",
+          "shape": "box",
+          "size": [
+            6,
+            1.2,
+            0.4
+          ],
+          "offset": [
+            0,
+            8.1,
+            5.8
+          ]
+        },
+        {
+          "name": "parapet_south",
+          "shape": "box",
+          "size": [
+            6,
+            1.2,
+            0.4
+          ],
+          "offset": [
+            0,
+            8.1,
+            -5.8
+          ]
+        },
+        {
+          "name": "end_wall",
+          "shape": "box",
+          "size": [
+            0.4,
+            1.2,
+            11.2
+          ],
+          "offset": [
+            2.8,
+            8.1,
+            0
           ]
         }
       ]

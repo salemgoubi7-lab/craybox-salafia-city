@@ -18,7 +18,7 @@ low-poly Californian suburban neighbourhood generated from a deterministic GLB p
 | `npm run dev` | Vite dev server (sandbox runtime uses `npx vite --port 12000 --host 0.0.0.0`) |
 | `npm run build:engine` | esbuild bundles `src/ts/**` → `public/build/sketchbook.min.js` |
 | `npm run build:prefabs` | Regenerates prefab GLBs + `public/maps/southeast_layout.json` |
-| `npm run validate:prefabs` | Validates layout refs, collider overlaps, garage opening, GLB normals |
+| `npm run validate:prefabs` / `npm run validate:layout` | Validates layout refs, collider overlaps, garage opening, bridge tiling/clearance, cul-de-sac houses, GLB normals |
 | `npm run build` | `build:engine` + `build:prefabs` + Vite production build |
 | `npx tsc --noEmit` | Type check (must stay at 0 errors) |
 
@@ -31,8 +31,9 @@ GLB prefabs under `public/maps` and `public/assets` are fetched live and need no
 `scripts/prefabs/geomkit.mjs` (geometry kit: houses, hip roofs, garage shells, props) and
 `scripts/prefabs/glb.mjs` (GLB writer, normalises every vertex normal) feed
 `scripts/build-prefabs.mjs`, which writes the GLBs plus `prefabs_manifest.json`.
-`scripts/build-layout.mjs` then places 239 instances (9 houses, 1 garage, 206 props, 23 road
-segments) into `public/maps/southeast_layout.json`, consumed at runtime by
+`scripts/build-layout.mjs` then places 380 deterministic instances (15 houses including the 6-house
+cul-de-sac at z = -260, 1 garage, 333 props, 31 road segments including the 6 x 30 m overpass modules
+crossing the avenue at z = -140) into `public/maps/southeast_layout.json`, consumed at runtime by
 `src/ts/world/prefabs/PrefabManager.ts` and streamed through `ChunkManager`.
 
 ## Garage interaction

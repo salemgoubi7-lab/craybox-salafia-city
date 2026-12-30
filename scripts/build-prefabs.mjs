@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { writeGLB } from './prefabs/glb.mjs';
 import { PALETTE, STYLE_BIBLE, MATERIALS } from './prefabs/palette.mjs';
 import { C } from './prefabs/geomkit.mjs';
-import { buildAvenueCulDeSac, buildAvenueStraight, buildOverpassBridge } from './prefabs/roads.mjs';
+import { buildAvenueCulDeSac, buildAvenueStraight, buildOverpassAbutment, buildOverpassBridge } from './prefabs/roads.mjs';
 import { buildBungalow, buildBlueTwoStory, buildGarage } from './prefabs/houses.mjs';
 import {
   buildBush,
@@ -26,6 +26,7 @@ const PREFABS = [
   { id: 'avenue_straight_16m', file: 'roads/avenue_straight_16m.glb', category: 'road', build: buildAvenueStraight },
   { id: 'avenue_culdesac_16m', file: 'roads/avenue_culdesac_16m.glb', category: 'road', build: buildAvenueCulDeSac },
   { id: 'overpass_bridge_30m', file: 'roads/overpass_bridge_30m.glb', category: 'road', build: buildOverpassBridge },
+  { id: 'overpass_abutment', file: 'roads/overpass_abutment.glb', category: 'road', build: buildOverpassAbutment },
   {
     id: 'house_blue_2story_open',
     file: 'houses/house_blue_2story_open.glb',

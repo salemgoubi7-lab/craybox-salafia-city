@@ -26,8 +26,11 @@ export interface SpatialChunk {
 	key: string;
 	meshes: ChunkMeshEntry[];
 	physicsBodies: CANNON.Body[];
+	/** Bodies of meshes that stay visible in the LOD zone (houses, garages, overpass). */
+	landmarkBodies: CANNON.Body[];
 	zone: ChunkZone;
 	physicsAttached: boolean;
+	attachedBodyCount: number;
 }
 
 export const DEFAULT_CHUNK_SIZE = 250;
@@ -96,9 +99,13 @@ export class ChunkManager implements IUpdatable {
 		const { cx, cz } = getChunkCoord(x, z, this.chunkSize);
 		const chunk = this.getOrCreateChunk(cx, cz);
 
+		const landmarkFlag =
+			isTallOrLandmark !== undefined
+				? isTallOrLandmark
+				: mesh
+					? this.detectTallOrLandmark(mesh)
+					: false;
 		if (mesh) {
-			const landmarkFlag =
-				isTallOrLandmark !== undefined ? isTallOrLandmark : this.detectTallOrLandmark(mesh);
 			chunk.meshes.push({
 				object: mesh,
 				isTallOrLandmark: landmarkFlag,
@@ -106,10 +113,11 @@ export class ChunkManager implements IUpdatable {
 		}
 
 		for (const body of physicsBodies) {
-			if (body && chunk.physicsBodies.indexOf(body) === -1) {
-				chunk.physicsBodies.push(body);
-			}
+			if (!body) continue;
+			if (chunk.physicsBodies.indexOf(body) === -1) chunk.physicsBodies.push(body);
+			if (landmarkFlag && chunk.landmarkBodies.indexOf(body) === -1) chunk.landmarkBodies.push(body);
 		}
+		this.refreshAttachedCount(chunk);
 
 		return chunk;
 	}
@@ -118,16 +126,16 @@ export class ChunkManager implements IUpdatable {
 	 * Registers a standalone static physics body (such as a BoxCollider or TrimeshCollider)
 	 * into the chunk matching its world position.
 	 */
-	public registerPhysicsBody(body: CANNON.Body, worldX?: number, worldZ?: number): void {
+	public registerPhysicsBody(body: CANNON.Body, worldX?: number, worldZ?: number, landmark: boolean = false): void {
 		if (!body) return;
 		const px = worldX !== undefined ? worldX : body.position.x;
 		const pz = worldZ !== undefined ? worldZ : body.position.z;
 		const { cx, cz } = getChunkCoord(px, pz, this.chunkSize);
 		const chunk = this.getOrCreateChunk(cx, cz);
 
-		if (chunk.physicsBodies.indexOf(body) === -1) {
-			chunk.physicsBodies.push(body);
-		}
+		if (chunk.physicsBodies.indexOf(body) === -1) chunk.physicsBodies.push(body);
+		if (landmark && chunk.landmarkBodies.indexOf(body) === -1) chunk.landmarkBodies.push(body);
+		this.refreshAttachedCount(chunk);
 	}
 
 	/**
@@ -175,7 +183,7 @@ export class ChunkManager implements IUpdatable {
 			else unloadedChunks++;
 
 			totalBodies += chunk.physicsBodies.length;
-			if (chunk.physicsAttached) attachedBodies += chunk.physicsBodies.length;
+			attachedBodies += chunk.attachedBodyCount;
 		});
 
 		return {
@@ -210,6 +218,8 @@ export class ChunkManager implements IUpdatable {
 
 		chunk.meshes.length = 0;
 		chunk.physicsBodies.length = 0;
+		chunk.landmarkBodies.length = 0;
+		chunk.attachedBodyCount = 0;
 		this.chunks.delete(key);
 		return true;
 	}
@@ -238,6 +248,8 @@ export class ChunkManager implements IUpdatable {
 			this.setChunkPhysicsAttached(chunk, false);
 			chunk.meshes.length = 0;
 			chunk.physicsBodies.length = 0;
+			chunk.landmarkBodies.length = 0;
+			chunk.attachedBodyCount = 0;
 		});
 		this.chunks.clear();
 		this.lastPlayerKey = '';
@@ -289,8 +301,10 @@ export class ChunkManager implements IUpdatable {
 				key,
 				meshes: [],
 				physicsBodies: [],
+				landmarkBodies: [],
 				zone: ChunkZone.Active,
 				physicsAttached: true,
+				attachedBodyCount: 0,
 			};
 			this.chunks.set(key, chunk);
 		}
@@ -331,33 +345,41 @@ export class ChunkManager implements IUpdatable {
 			}
 			this.setChunkPhysicsAttached(chunk, true);
 		} else if (zone === ChunkZone.LOD) {
-			// Disable physics bodies temporarily; keep tall buildings/landmarks on horizon
+			// Landmarks stay visible, so only their own bodies stay attached: a visible
+			// house or overpass must never lose its collider (and hidden props must not
+			// keep one).
 			for (const entry of chunk.meshes) {
 				entry.object.visible = entry.isTallOrLandmark;
 			}
-			this.setChunkPhysicsAttached(chunk, false);
+			this.setBodiesAttached(chunk, chunk.physicsBodies, false);
+			this.setBodiesAttached(chunk, chunk.landmarkBodies, true);
+			chunk.physicsAttached = false;
 		} else {
-			// Unloaded zone: completely hide meshes and detach physics bodies
+			// Unloaded zone: hide everything and detach every body, landmarks included,
+			// so no collider ever survives a hidden mesh.
 			for (const entry of chunk.meshes) {
 				entry.object.visible = false;
 			}
-			this.setChunkPhysicsAttached(chunk, false);
+			this.setBodiesAttached(chunk, chunk.physicsBodies, false);
+			chunk.physicsAttached = false;
 		}
 	}
 
 	private setChunkPhysicsAttached(chunk: SpatialChunk, attached: boolean): void {
 		if (chunk.physicsAttached === attached) return;
 		chunk.physicsAttached = attached;
+		this.setBodiesAttached(chunk, chunk.physicsBodies, attached);
+	}
 
+	private setBodiesAttached(chunk: SpatialChunk, bodies: CANNON.Body[], attached: boolean): void {
 		const physicsWorld = this.world.physicsWorld;
 		if (!physicsWorld) return;
 
-		for (const body of chunk.physicsBodies) {
+		for (const body of bodies) {
+			const present = physicsWorld.bodies.indexOf(body) !== -1;
 			if (attached) {
-				if (physicsWorld.bodies.indexOf(body) === -1) {
-					physicsWorld.addBody(body);
-				}
-			} else {
+				if (!present) physicsWorld.addBody(body);
+			} else if (present) {
 				if (typeof physicsWorld.removeBody === 'function') {
 					physicsWorld.removeBody(body);
 				} else {
@@ -365,5 +387,21 @@ export class ChunkManager implements IUpdatable {
 				}
 			}
 		}
+
+		this.refreshAttachedCount(chunk);
+	}
+
+	private refreshAttachedCount(chunk: SpatialChunk): void {
+		const physicsWorld = this.world.physicsWorld;
+		if (!physicsWorld) {
+			chunk.attachedBodyCount = 0;
+			return;
+		}
+
+		let attachedCount = 0;
+		for (const body of chunk.physicsBodies) {
+			if (physicsWorld.bodies.indexOf(body) !== -1) attachedCount += 1;
+		}
+		chunk.attachedBodyCount = attachedCount;
 	}
 }

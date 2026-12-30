@@ -79,12 +79,15 @@ export function buildAvenueCulDeSac() {
 
 export function buildOverpassBridge() {
   const buf = new Buf();
-  const deckW = 12; // spans the avenue + sidewalks with clearance
-  const deckL = 30;
+  const deckW = 12; // local X = deck width (rotated 90° in layout, so it spans world Z)
+  const deckL = 30; // local Z = module length (rotated 90° in layout => world X)
   const structY = 0.9;
   const roadY = 1.0;
+  const girderHalf = 4.0; // girder / pier column line, under the deck
+  const girderW = 1.2;
+  const groundY = -6.5; // pivot is the deck underside, so local -6.5 is street level
 
-  // deck (pivot sits on the deck underside, so local y = 0 is 6.5 m above the street)
+  // deck slab + wearing course (ends are flush at local z = ±15 => zero-gap tiling)
   buf.boxMinMax(-deckW / 2, 0, -deckL / 2, deckW / 2, structY, deckL / 2, C.overpass);
   buf.boxMinMax(-deckW / 2, structY, -deckL / 2, deckW / 2, roadY, deckL / 2, C.asphalt);
 
@@ -99,14 +102,29 @@ export function buildOverpassBridge() {
     }
   }
 
-  // piers (extend from ground level up to the deck underside)
-  for (const sz of [-1, 1]) {
-    const pz = sz * 12;
-    buf.boxMinMax(-1.6, -6.5, pz - 0.9, 1.6, 0, pz + 0.9, C.overpass);
-    buf.boxMinMax(-2.2, -0.55, pz - 1.1, 2.2, 0, pz + 1.1, C.overpass);
-    // pier footing
-    buf.boxMinMax(-2.4, -6.5, pz - 1.25, 2.4, -6.1, pz + 1.25, mix(C.overpass, C.asphalt, 0.25));
+  // two longitudinal girders run the full module so the seam between segments reads as
+  // one continuous beam bridge
+  for (const sx of [-1, 1]) {
+    buf.boxMinMax(
+      sx * girderHalf - girderW / 2,
+      -0.65,
+      -deckL / 2,
+      sx * girderHalf + girderW / 2,
+      0,
+      deckL / 2,
+      C.overpass
+    );
   }
+
+  // single mid-span pier bent: columns at local x = ±4 keep every pier out of the
+  // avenue corridor (world |x| <= 8) once the module is rotated and tiled
+  for (const sx of [-1, 1]) {
+    const px = sx * girderHalf;
+    buf.boxMinMax(px - 0.6, groundY, -0.6, px + 0.6, -1.35, 0.6, C.overpass);
+    buf.boxMinMax(px - 1.0, groundY, -0.9, px + 1.0, groundY + 0.4, 0.9, mix(C.overpass, C.asphalt, 0.25));
+  }
+  // transverse cap beam tying the columns under the girders
+  buf.boxMinMax(-4.8, -1.35, -1.1, 4.8, -0.65, 1.1, C.overpass);
 
   // deck lane markings (bridge runs along local Z before the 90° layout rotation)
   paint(buf, -0.2, -deckL / 2, 0.2, deckL / 2, roadY + 0.006, C.line_white);
@@ -118,10 +136,59 @@ export function buildOverpassBridge() {
     pivot: 'deck_underside_center',
     colliders: [
       { name: 'deck', size: [deckW, 1.0, deckL], offset: [0, 0.5, 0] },
-      { name: 'parapet_west', size: [0.4, 1.45, deckL], offset: [-deckW / 2 + 0.2, 0.72, 0] },
-      { name: 'parapet_east', size: [0.4, 1.45, deckL], offset: [deckW / 2 - 0.2, 0.72, 0] },
-      { name: 'pier_north', size: [3.2, 6.5, 1.8], offset: [0, -3.25, 12] },
-      { name: 'pier_south', size: [3.2, 6.5, 1.8], offset: [0, -3.25, -12] },
+      { name: 'parapet_west', size: [0.4, 1.2, deckL], offset: [-deckW / 2 + 0.2, 1.6, 0] },
+      { name: 'parapet_east', size: [0.4, 1.2, deckL], offset: [deckW / 2 - 0.2, 1.6, 0] },
+      { name: 'girder_west', size: [girderW, 0.65, deckL], offset: [-girderHalf, -0.325, 0] },
+      { name: 'girder_east', size: [girderW, 0.65, deckL], offset: [girderHalf, -0.325, 0] },
+      { name: 'pier_cap', size: [9.6, 0.7, 2.2], offset: [0, -1.0, 0] },
+      { name: 'pier_col_west', size: [1.2, 5.15, 1.2], offset: [-girderHalf, -3.925, 0] },
+      { name: 'pier_col_east', size: [1.2, 5.15, 1.2], offset: [girderHalf, -3.925, 0] },
+      { name: 'pier_foot_west', size: [2.0, 0.4, 1.8], offset: [-girderHalf, -6.3, 0] },
+      { name: 'pier_foot_east', size: [2.0, 0.4, 1.8], offset: [girderHalf, -6.3, 0] },
+    ],
+  };
+}
+
+/**
+ * Grounded bridge abutment: a solid block whose top is flush with the deck driving
+ * surface (7.5 m) and whose parapets continue the deck parapets, so a tiled span can
+ * terminate on solid ground instead of floating or being cut off.
+ * Local +X points outward (away from the span).
+ */
+export function buildOverpassAbutment() {
+  const buf = new Buf();
+  const halfL = 3; // local X: -3 (inner, flush with the deck end) .. +3 (outer face)
+  const halfW = 6; // local Z: matches the 12 m deck width
+  const roadTop = 7.5;
+  const parapetTop = roadTop + 1.45;
+
+  // plinth + main mass
+  buf.boxMinMax(-halfL - 0.4, 0, -halfW - 0.6, halfL + 0.4, 1.2, halfW + 0.6, mix(C.overpass, C.asphalt, 0.2));
+  buf.boxMinMax(-halfL, 1.2, -halfW, halfL, roadTop - 0.1, halfW, C.overpass);
+  buf.boxMinMax(-halfL, roadTop - 0.1, -halfW, halfL, roadTop, halfW, C.asphalt);
+
+  // parapets continue the deck profile along both sides
+  for (const sz of [-1, 1]) {
+    const z0 = sz > 0 ? halfW - 0.4 : -halfW;
+    const z1 = sz > 0 ? halfW : -halfW + 0.4;
+    buf.boxMinMax(-halfL, roadTop, z0, halfL, roadTop + 0.85, z1, C.barrier);
+    buf.boxMinMax(-halfL, roadTop + 0.85, z0 + 0.05, halfL, roadTop + 1.05, z1 - 0.05, C.overpass);
+    for (let x = -halfL + 0.6; x <= halfL - 0.6; x += 2.4) {
+      buf.boxMinMax(x - 0.15, roadTop + 1.05, z0 + 0.02, x + 0.15, parapetTop, z1 - 0.02, C.barrier);
+    }
+  }
+
+  // outer end wall closes the landing so nobody can walk off the span
+  buf.boxMinMax(halfL - 0.4, roadTop, -halfW + 0.4, halfL, parapetTop, halfW - 0.4, C.barrier);
+
+  return {
+    nodes: [{ name: 'OverpassAbutment', buf }],
+    pivot: 'bottom_center',
+    colliders: [
+      { name: 'abutment', size: [halfL * 2, roadTop, halfW * 2], offset: [0, roadTop / 2, 0] },
+      { name: 'parapet_north', size: [halfL * 2, 1.2, 0.4], offset: [0, roadTop + 0.6, halfW - 0.2] },
+      { name: 'parapet_south', size: [halfL * 2, 1.2, 0.4], offset: [0, roadTop + 0.6, -halfW + 0.2] },
+      { name: 'end_wall', size: [0.4, 1.2, halfW * 2 - 0.8], offset: [halfL - 0.2, roadTop + 0.6, 0] },
     ],
   };
 }

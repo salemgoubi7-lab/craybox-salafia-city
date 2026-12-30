@@ -5,6 +5,7 @@ import { LoadingManager } from '../../core/LoadingManager';
 import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
 import { LayoutInstance, PrefabDef, PrefabManifest, SoutheastLayout } from './PrefabTypes';
 import { GarageController } from './GarageController';
+import { getChunkCoord, getChunkKey } from '../ChunkManager';
 
 export const PREFAB_MANIFEST_PATH = 'assets/prefabs/prefabs_manifest.json';
 export const SOUTHEAST_LAYOUT_PATH = 'maps/southeast_layout.json';
@@ -46,6 +47,7 @@ export class PrefabManager {
 	private triangles = 0;
 	private disposed = false;
 	private material: THREE.MeshStandardMaterial;
+	private instancedMaterial: THREE.MeshStandardMaterial;
 
 	constructor(world: World) {
 		this.world = world;
@@ -58,6 +60,11 @@ export class PrefabManager {
 			roughness: 0.92,
 			side: THREE.FrontSide,
 		});
+		// three r113 keeps one compiled program per material and returns early when the
+		// shaderID matches, so a material first compiled for a regular Mesh never gets
+		// USE_INSTANCING. Instanced batches therefore own a private clone.
+		this.instancedMaterial = this.material.clone() as THREE.MeshStandardMaterial;
+		this.instancedMaterial.name = 'cb_lowpoly_instanced';
 	}
 
 	public load(loadingManager: LoadingManager): void {
@@ -207,7 +214,10 @@ export class PrefabManager {
 		this.spawnGarage(instance, def, object);
 	}
 
-	/** Builds one InstancedMesh per prefab node so props cost a single draw call each. */
+	/**
+	 * Builds InstancedMesh batches per prefab node, bucketed by the 250x250 chunk that
+	 * owns each instance so prop visibility and prop colliders stream together.
+	 */
 	private spawnInstanced(prefabId: string, instances: LayoutInstance[]): void {
 		const template = this.templates.get(prefabId);
 		if (!template) return;
@@ -219,44 +229,68 @@ export class PrefabManager {
 		});
 		if (meshes.length === 0) return;
 
+		const chunkSize = this.world.chunkManager?.chunkSize ?? 250;
+		const buckets = new Map<string, { x: number; z: number; instances: LayoutInstance[] }>();
+		for (const instance of instances) {
+			const { cx, cz } = getChunkCoord(instance.position[0], instance.position[2], chunkSize);
+			const key = getChunkKey(cx, cz);
+			let bucket = buckets.get(key);
+			if (!bucket) {
+				bucket = { x: (cx + 0.5) * chunkSize, z: (cz + 0.5) * chunkSize, instances: [] };
+				buckets.set(key, bucket);
+			}
+			bucket.instances.push(instance);
+		}
+
 		const matrix = new THREE.Matrix4();
 		const quaternion = new THREE.Quaternion();
 		const position = new THREE.Vector3();
 		const scaleVec = new THREE.Vector3();
 		const up = new THREE.Vector3(0, 1, 0);
+		const chunkManager = this.world.chunkManager;
 
-		for (const mesh of meshes) {
-			const instancedMesh = new THREE.InstancedMesh(mesh.geometry, this.material, instances.length);
-			instancedMesh.name = `instanced_${prefabId}_${mesh.name}`;
-			instancedMesh.castShadow = false;
-			instancedMesh.receiveShadow = true;
-			instancedMesh.frustumCulled = false;
-
-			instances.forEach((instance, index) => {
-				position.set(instance.position[0], instance.position[1], instance.position[2]);
-				quaternion.setFromAxisAngle(up, (instance.rotationY * Math.PI) / 180);
-				const s = instance.scale ?? 1;
-				scaleVec.set(s, s, s);
-				matrix.compose(position, quaternion, scaleVec);
-				instancedMesh.setMatrixAt(index, matrix);
-			});
-			instancedMesh.instanceMatrix.needsUpdate = true;
-			this.root.add(instancedMesh);
-			this.instancedMeshes.push(instancedMesh);
-
-			const geometry = mesh.geometry as THREE.BufferGeometry;
-			const positionAttr = geometry.getAttribute ? geometry.getAttribute('position') : null;
-			const indexAttr = geometry.getIndex ? geometry.getIndex() : null;
-			if (positionAttr) {
-				this.triangles += ((indexAttr ? indexAttr.count : positionAttr.count) / 3) * instances.length;
+		for (const bucket of buckets.values()) {
+			const bodies: CANNON.Body[] = [];
+			if (def.colliders.length > 0) {
+				for (const instance of bucket.instances) {
+					const body = this.createBody(instance, def.colliders);
+					if (body) bodies.push(body);
+				}
 			}
-		}
-		// props keep individual, cheap box colliders
-		for (const instance of instances) {
-			if (def.colliders.length === 0) continue;
-			const body = this.createBody(instance, def.colliders);
-			if (!body) continue;
-			this.world.chunkManager?.registerPhysicsBody(body, instance.position[0], instance.position[2]);
+
+			const batchMeshes: THREE.InstancedMesh[] = [];
+			for (const mesh of meshes) {
+				const instancedMesh = new THREE.InstancedMesh(mesh.geometry, this.instancedMaterial, bucket.instances.length);
+				instancedMesh.name = `instanced_${prefabId}_${mesh.name}`;
+				instancedMesh.castShadow = false;
+				instancedMesh.receiveShadow = true;
+				instancedMesh.frustumCulled = false;
+
+				bucket.instances.forEach((instance, index) => {
+					position.set(instance.position[0], instance.position[1], instance.position[2]);
+					quaternion.setFromAxisAngle(up, (instance.rotationY * Math.PI) / 180);
+					const s = instance.scale ?? 1;
+					scaleVec.set(s, s, s);
+					matrix.compose(position, quaternion, scaleVec);
+					instancedMesh.setMatrixAt(index, matrix);
+				});
+				instancedMesh.instanceMatrix.needsUpdate = true;
+				this.root.add(instancedMesh);
+				this.instancedMeshes.push(instancedMesh);
+				batchMeshes.push(instancedMesh);
+
+				const geometry = mesh.geometry as THREE.BufferGeometry;
+				const positionAttr = geometry.getAttribute ? geometry.getAttribute('position') : null;
+				const indexAttr = geometry.getIndex ? geometry.getIndex() : null;
+				if (positionAttr) {
+					this.triangles += ((indexAttr ? indexAttr.count : positionAttr.count) / 3) * bucket.instances.length;
+				}
+			}
+
+			if (!chunkManager) continue;
+			for (const batchMesh of batchMeshes) {
+				chunkManager.registerChunk(bucket.x, bucket.z, batchMesh, bodies, false);
+			}
 		}
 	}
 
@@ -337,7 +371,8 @@ export class PrefabManager {
 		body.computeAABB();
 		this.world.physicsWorld.addBody(body);
 		this.bodies.push(body);
-		this.world.chunkManager?.registerPhysicsBody(body, doorWorld.x, doorWorld.z);
+		// Garage doors live inside a landmark house, so keep their body streamed with it.
+		this.world.chunkManager?.registerPhysicsBody(body, doorWorld.x, doorWorld.z, true);
 
 		const entrance = toWorld(doorDef.entranceOffset);
 		const forward = new THREE.Vector3(-sin, 0, -cos);
@@ -392,5 +427,6 @@ export class PrefabManager {
 		}
 		this.templates.clear();
 		this.material.dispose();
+		this.instancedMaterial.dispose();
 	}
 }

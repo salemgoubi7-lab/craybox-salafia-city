@@ -1,6 +1,6 @@
-// STEP 4 validation — run with `node scripts/validate-layout.mjs`.
-// Verifies bounds, prefab references, rotation range, collider overlaps and that
-// the garage opening stays free of colliders.
+// STEP 4 validation — run with `node scripts/validate-layout.mjs` (`npm run validate:layout`).
+// Verifies prefab references, GLB presence (public + dist), determinism, bounds, collider
+// overlaps, the garage opening, the modular overpass and the cul-de-sac neighbourhood.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,6 +14,7 @@ const byId = new Map(manifest.prefabs.map((p) => [p.id, p]));
 const errors = [];
 const warnings = [];
 
+const EPS = 1e-3;
 const rot = (v, deg) => {
   const t = (deg * Math.PI) / 180;
   const c = Math.cos(t);
@@ -21,6 +22,90 @@ const rot = (v, deg) => {
   return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c];
 };
 
+/* --------------------------------------------------------- geometry helpers */
+const rectPoly = (position, rotationY, halfX, zMin, zMax) => {
+  const pts = [];
+  for (const lx of [-halfX, halfX]) {
+    for (const lz of [zMin, zMax]) {
+      const d = rot([lx, 0, lz], rotationY);
+      pts.push([position[0] + d[0], position[2] + d[2]]);
+    }
+  }
+  return [pts[0], pts[1], pts[3], pts[2]];
+};
+
+const segDist = (a, b, c, d) => {
+  const pointSeg = (p, q, r) => {
+    const qx = q[0] - p[0];
+    const qz = q[1] - p[1];
+    const len = qx * qx + qz * qz;
+    const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((r[0] - p[0]) * qx + (r[1] - p[1]) * qz) / len));
+    return Math.hypot(r[0] - (p[0] + t * qx), r[1] - (p[1] + t * qz));
+  };
+  return Math.min(pointSeg(a, b, c), pointSeg(a, b, d), pointSeg(c, d, a), pointSeg(c, d, b));
+};
+
+const insidePoly = (pt, poly) => {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const cross = (b[0] - a[0]) * (pt[1] - a[1]) - (b[1] - a[1]) * (pt[0] - a[0]);
+    if (Math.abs(cross) < 1e-12) continue;
+    const s = cross > 0 ? 1 : -1;
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  return true;
+};
+
+const polyDistance = (p1, p2) => {
+  if (p1.some((p) => insidePoly(p, p2)) || p2.some((p) => insidePoly(p, p1))) return 0;
+  let best = Infinity;
+  for (let i = 0; i < p1.length; i += 1) {
+    for (let j = 0; j < p2.length; j += 1) {
+      best = Math.min(best, segDist(p1[i], p1[(i + 1) % p1.length], p2[j], p2[(j + 1) % p2.length]));
+    }
+  }
+  return best;
+};
+
+const colliderExtent = (prefab) => {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const c of prefab.colliders || []) {
+    minX = Math.min(minX, c.offset[0] - c.size[0] / 2);
+    maxX = Math.max(maxX, c.offset[0] + c.size[0] / 2);
+    minZ = Math.min(minZ, c.offset[2] - c.size[2] / 2);
+    maxZ = Math.max(maxZ, c.offset[2] + c.size[2] / 2);
+  }
+  return { minX, maxX, minZ, maxZ };
+};
+
+const houseFootprint = (inst) => {
+  const e = colliderExtent(byId.get(inst.prefab));
+  return rectPoly(inst.position, inst.rotationY, (e.maxX - e.minX) / 2, e.minZ, e.maxZ);
+};
+
+const yardFootprint = (inst) => {
+  const prefab = byId.get(inst.prefab);
+  return rectPoly(inst.position, inst.rotationY, prefab.bbox[0] / 2, prefab.bboxMin[2], prefab.bboxMax[2]);
+};
+
+const AVENUE_HALF = 8; // 16 m asphalt
+const CURB_HALF = 10.5; // asphalt + 2.5 m sidewalk
+const CULDESAC = layout.culdesac || { centre: [0, 0, -260], radius: 14.5 };
+const CULDESAC_Z = CULDESAC.centre[2];
+const AVENUE_POLY = [
+  [CURB_HALF, layout.roadAxis.toZ],
+  [CURB_HALF, layout.roadAxis.fromZ],
+  [-CURB_HALF, layout.roadAxis.fromZ],
+  [-CURB_HALF, layout.roadAxis.toZ],
+];
+
+/* --------------------------------------------------------------- instances */
 const worldBoxes = [];
 for (const inst of layout.instances) {
   const prefab = byId.get(inst.prefab);
@@ -47,16 +132,18 @@ for (const inst of layout.instances) {
       name: collider.name,
       center: [x + off[0], y + off[1], z + off[2]],
       size,
+      bottom: y + off[1] - size[1] / 2,
+      top: y + off[1] + size[1] / 2,
       solid: inst.category !== 'prop' || ['fence', 'palm', 'lamp', 'hydrant', 'bin'].some((t) => (inst.tags || []).includes(t)),
     });
   }
 }
 
 // --- collider overlap (solid objects only, props vs props tolerated) ----------
-const EPS = 0.12;
+const EPS_OVERLAP = 0.12;
 const overlaps = (a, b) => {
   for (let i = 0; i < 3; i += 1) {
-    if (Math.abs(a.center[i] - b.center[i]) > (a.size[i] + b.size[i]) / 2 - EPS) return false;
+    if (Math.abs(a.center[i] - b.center[i]) > (a.size[i] + b.size[i]) / 2 - EPS_OVERLAP) return false;
   }
   return true;
 };
@@ -94,7 +181,7 @@ for (const inst of layout.instances.filter((i) => i.category === 'garage')) {
   if (!(clearance.width > 4 && clearance.height > 2.2)) warnings.push(`garage ${inst.id} clearance is small`);
 }
 
-// --- prefab GLB normals must be unit length ---------------------------------
+/* --------------------------------------------------- GLB presence + normals */
 function readGlbNormals(file) {
   const buffer = fs.readFileSync(file);
   const jsonLength = buffer.readUInt32LE(12);
@@ -113,12 +200,19 @@ function readGlbNormals(file) {
   return out;
 }
 
+const distPrefabs = path.join(root, 'dist/assets/prefabs');
+const usedPrefabs = new Set(layout.instances.map((i) => i.prefab));
 let normalCount = 0;
 for (const prefab of manifest.prefabs) {
   const file = path.join(root, 'public/assets/prefabs', prefab.file);
   if (!fs.existsSync(file)) {
     errors.push(`missing prefab file: ${prefab.file}`);
     continue;
+  }
+  if (usedPrefabs.has(prefab.id) && fs.existsSync(distPrefabs)) {
+    if (!fs.existsSync(path.join(distPrefabs, prefab.file))) {
+      errors.push(`missing prefab in dist/assets/prefabs: ${prefab.file}`);
+    }
   }
   const normals = readGlbNormals(file);
   normalCount += normals.length / 3;
@@ -131,21 +225,289 @@ for (const prefab of manifest.prefabs) {
   }
 }
 
-// --- stats -----------------------------------------------------------------
+/* --------------------------------------------------------- determinism scan */
+const deterministicFiles = [
+  'scripts/build-layout.mjs',
+  ...fs
+    .readdirSync(path.join(root, 'scripts/prefabs'))
+    .filter((f) => f.endsWith('.mjs'))
+    .map((f) => `scripts/prefabs/${f}`),
+  ...fs
+    .readdirSync(path.join(root, 'src/ts/world/prefabs'))
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => `src/ts/world/prefabs/${f}`),
+];
+for (const rel of deterministicFiles) {
+  const file = path.join(root, rel);
+  if (!fs.existsSync(file)) continue;
+  if (/Math\.random\s*\(/.test(fs.readFileSync(file, 'utf8'))) {
+    errors.push(`Math.random found in layout/placement code: ${rel}`);
+  }
+}
+
+/* ------------------------------------------------------------- overpass bridge */
+const bridge = layout.bridge || {};
+const segments = layout.instances
+  .filter((i) => i.prefab === 'overpass_bridge_30m')
+  .sort((a, b) => a.position[0] - b.position[0]);
+const abutments = layout.instances
+  .filter((i) => i.prefab === 'overpass_abutment')
+  .sort((a, b) => a.position[0] - b.position[0]);
+const bridgePrefab = byId.get('overpass_bridge_30m');
+const abutmentPrefab = byId.get('overpass_abutment');
+
+if (!bridgePrefab) errors.push('manifest is missing overpass_bridge_30m');
+if (!abutmentPrefab) errors.push('manifest is missing overpass_abutment');
+if (segments.length !== 6) errors.push(`bridge must have 6 modules, found ${segments.length}`);
+if (abutments.length !== 2) errors.push(`bridge must have 2 grounded abutments, found ${abutments.length}`);
+
+const moduleLength = bridgePrefab ? bridgePrefab.bbox[2] : 30; // local Z is the module length
+const deckSurfaceY = bridge.deckSurfaceY;
+const bridgeZ = bridge.z;
+const expectedX = [-75, -45, -15, 15, 45, 75];
+const pierRows = [];
+
+segments.forEach((segment, index) => {
+  if (Math.abs(segment.position[0] - expectedX[index]) > EPS) {
+    errors.push(`bridge module ${segment.id} centre X=${segment.position[0]} (expected ${expectedX[index]})`);
+  }
+  if (Math.abs(segment.position[1] - bridge.deckUndersideY) > EPS) errors.push(`bridge module ${segment.id} Y is not aligned`);
+  if (Math.abs(segment.position[2] - bridgeZ) > EPS) errors.push(`bridge module ${segment.id} Z is not aligned`);
+  if (segment.rotationY !== 90) errors.push(`bridge module ${segment.id} rotationY must be 90`);
+  if (index > 0) {
+    const step = segment.position[0] - segments[index - 1].position[0];
+    if (Math.abs(step - moduleLength) > EPS) {
+      errors.push(`bridge modules ${segments[index - 1].id}->${segment.id} step ${step.toFixed(4)} (expected ${moduleLength})`);
+    }
+  }
+});
+
+if (bridgePrefab && segments.length) {
+  for (const segment of segments) {
+    const pierBaseY = segment.position[1] + bridgePrefab.bboxMin[1];
+    if (Math.abs(pierBaseY) > EPS) errors.push(`bridge module ${segment.id} pier base Y=${pierBaseY} (must sit on ground 0)`);
+  }
+  const deckUndersideY = segments[0].position[1];
+  if (!(deckUndersideY >= 6 && deckUndersideY <= 7)) {
+    errors.push(`deck underside clearance ${deckUndersideY} m is outside the required 6-7 m over the avenue`);
+  }
+
+  // piers and any low bridge collider must stay clear of the avenue lanes
+  const lowBoxes = worldBoxes.filter(
+    (b) => (b.inst.prefab === 'overpass_bridge_30m' || b.inst.prefab === 'overpass_abutment') && b.bottom < 4.5
+  );
+  for (const box of lowBoxes) {
+    const minX = box.center[0] - box.size[0] / 2;
+    const maxX = box.center[0] + box.size[0] / 2;
+    if (maxX > -AVENUE_HALF && minX < AVENUE_HALF) {
+      errors.push(
+        `bridge collider ${box.inst.id}/${box.name} intrudes into the avenue lanes (X ${minX.toFixed(2)}..${maxX.toFixed(2)})`
+      );
+    }
+  }
+  for (const segment of segments) {
+    const piers = lowBoxes.filter((b) => b.inst.id === segment.id && b.name.startsWith('pier_col'));
+    if (piers.length !== 2) errors.push(`bridge module ${segment.id} must expose 2 pier columns, found ${piers.length}`);
+    for (const column of piers) {
+      pierRows.push({
+        module: segment.id,
+        x: Number(column.center[0].toFixed(3)),
+        z: Number(column.center[2].toFixed(3)),
+        footprint: `${column.size[0]}x${column.size[2]}`,
+        baseY: Number(column.bottom.toFixed(3)),
+      });
+    }
+  }
+
+  // guardrails: both parapets present, above the deck surface, full module length
+  for (const segment of segments) {
+    for (const name of ['parapet_west', 'parapet_east']) {
+      const rail = worldBoxes.find((b) => b.inst.id === segment.id && b.name === name);
+      if (!rail) {
+        errors.push(`bridge module ${segment.id} is missing ${name}`);
+        continue;
+      }
+      const height = rail.top - deckSurfaceY;
+      if (height < 1.0) errors.push(`bridge ${segment.id}/${name} is only ${height.toFixed(2)} m above the deck`);
+      const span = Math.max(rail.size[0], rail.size[2]);
+      if (Math.abs(span - moduleLength) > EPS) errors.push(`bridge ${segment.id}/${name} span ${span} != ${moduleLength}`);
+    }
+  }
+
+  // abutments: grounded, flush with the deck ends, closing the span
+  const deckMinX = segments[0].position[0] - moduleLength / 2;
+  const deckMaxX = segments[segments.length - 1].position[0] + moduleLength / 2;
+  if (Math.abs(deckMinX - -90) > EPS || Math.abs(deckMaxX - 90) > EPS) {
+    errors.push(`bridge deck ends at X ${deckMinX}..${deckMaxX} (expected -90..90)`);
+  }
+  if (abutmentPrefab) {
+    for (const abutment of abutments) {
+      if (Math.abs(abutment.position[1]) > EPS) errors.push(`abutment ${abutment.id} must sit on ground Y=0`);
+      // local -X is the inner face; a 180 degree rotation mirrors it onto +X
+      const inner = abutment.position[0] - (abutment.rotationY === 180 ? -1 : 1) * (abutmentPrefab.bbox[0] / 2 - 0.4);
+      const deckEnd = abutment.position[0] < 0 ? deckMinX : deckMaxX;
+      if (Math.abs(inner - deckEnd) > 1.0) {
+        errors.push(`abutment ${abutment.id} inner face ${inner} is not flush with deck end ${deckEnd}`);
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------- cul-de-sac block */
+const culdesacInst = layout.instances.find((i) => i.prefab === 'avenue_culdesac_16m');
+if (!culdesacInst) errors.push('layout is missing avenue_culdesac_16m');
+else {
+  if (Math.abs((culdesacInst.meta?.centreZ ?? NaN) - CULDESAC_Z) > EPS) {
+    errors.push(`cul-de-sac centre Z ${culdesacInst.meta?.centreZ} != ${CULDESAC_Z}`);
+  }
+  if (Math.abs((culdesacInst.meta?.radius ?? 0) - CULDESAC.radius) > EPS) {
+    errors.push(`cul-de-sac radius ${culdesacInst.meta?.radius} != ${CULDESAC.radius}`);
+  }
+}
+
+// avenue tiles must reach the cul-de-sac neck without gaps
+const avenueTiles = layout.instances
+  .filter((i) => i.prefab === 'avenue_straight_16m')
+  .sort((a, b) => b.position[2] - a.position[2]);
+const tileLength = byId.get('avenue_straight_16m')?.bbox[2] ?? 16;
+if (avenueTiles.length < 2) errors.push('avenue has too few tiles');
+for (let i = 1; i < avenueTiles.length; i += 1) {
+  const step = avenueTiles[i - 1].position[2] - avenueTiles[i].position[2];
+  if (Math.abs(step - tileLength) > EPS) errors.push(`avenue tiles ${avenueTiles[i - 1].id}->${avenueTiles[i].id} gap ${step}`);
+}
+if (avenueTiles.length) {
+  const southEdge = avenueTiles[avenueTiles.length - 1].position[2] - tileLength / 2;
+  if (Math.abs(southEdge - layout.roadAxis.toZ) > EPS) errors.push(`avenue south edge ${southEdge} != ${layout.roadAxis.toZ}`);
+  if (culdesacInst && Math.abs(southEdge - culdesacInst.position[2]) > EPS) errors.push('avenue does not meet the cul-de-sac neck');
+}
+
+const culdesacHouses = layout.instances.filter((i) => i.category === 'house' && (i.tags || []).includes('culdesac'));
+if (culdesacHouses.length !== 6) errors.push(`cul-de-sac must have 6 houses, found ${culdesacHouses.length}`);
+
+const culdesacRows = [];
+const footprints = culdesacHouses.map((house) => ({
+  house,
+  collider: houseFootprint(house),
+  yard: yardFootprint(house),
+}));
+for (const entry of footprints) {
+  const { house } = entry;
+  const t = (house.rotationY * Math.PI) / 180;
+  const front = [-Math.sin(t), -Math.cos(t)];
+  const toCentre = [CULDESAC.centre[0] - house.position[0], CULDESAC_Z - house.position[2]];
+  const length = Math.hypot(toCentre[0], toCentre[1]);
+  const facing = (front[0] * toCentre[0] + front[1] * toCentre[1]) / (length || 1);
+  if (facing < 0.999) errors.push(`cul-de-sac house ${house.id} does not face the centre (dot ${facing.toFixed(4)})`);
+  const roadDistance = polyDistance(entry.collider, AVENUE_POLY);
+  const ringDistance =
+    Math.min(...entry.yard.map(([x, z]) => Math.hypot(x - CULDESAC.centre[0], z - CULDESAC_Z))) - (CULDESAC.radius + 2.5);
+  if (roadDistance < 3) errors.push(`cul-de-sac house ${house.id} collider is only ${roadDistance.toFixed(2)} m from the road/curb`);
+  if (ringDistance < 0) errors.push(`cul-de-sac house ${house.id} yard overlaps the cul-de-sac ring`);
+  const radius = Math.hypot(house.position[0] - CULDESAC.centre[0], house.position[2] - CULDESAC_Z);
+  culdesacRows.push({
+    id: house.id,
+    prefab: house.prefab,
+    x: Number(house.position[0].toFixed(3)),
+    z: Number(house.position[2].toFixed(3)),
+    rotationY: house.rotationY,
+    radius: Number(radius.toFixed(3)),
+    facing: Number(facing.toFixed(4)),
+    roadClearance: Number(roadDistance.toFixed(2)),
+    ringClearance: Number(ringDistance.toFixed(2)),
+  });
+}
+
+let minHouseClearance = Infinity;
+let minYardClearance = Infinity;
+for (let i = 0; i < footprints.length; i += 1) {
+  for (let j = i + 1; j < footprints.length; j += 1) {
+    const colliderDistance = polyDistance(footprints[i].collider, footprints[j].collider);
+    const yardDistance = polyDistance(footprints[i].yard, footprints[j].yard);
+    minHouseClearance = Math.min(minHouseClearance, colliderDistance);
+    minYardClearance = Math.min(minYardClearance, yardDistance);
+    if (colliderDistance < 3) {
+      errors.push(
+        `cul-de-sac houses ${footprints[i].house.id} <-> ${footprints[j].house.id} clearance ${colliderDistance.toFixed(2)} m < 3 m`
+      );
+    }
+    if (yardDistance < 0) errors.push(`cul-de-sac yards overlap: ${footprints[i].house.id} <-> ${footprints[j].house.id}`);
+  }
+}
+if (!Number.isFinite(minHouseClearance)) minHouseClearance = 0;
+if (!Number.isFinite(minYardClearance)) minYardClearance = 0;
+
+// street furniture around the bulb must not sit on the asphalt
+for (const inst of layout.instances) {
+  if (!(inst.tags || []).includes('culdesac') || inst.category !== 'prop') continue;
+  const prefab = byId.get(inst.prefab);
+  for (const c of prefab.colliders || []) {
+    const d = Math.hypot(inst.position[0] + c.offset[0] - CULDESAC.centre[0], inst.position[2] + c.offset[2] - CULDESAC_Z);
+    const half = Math.max(c.size[0], c.size[2]) / 2;
+    if (d - half < CULDESAC.radius) errors.push(`cul-de-sac prop ${inst.id} stands on the roadway (r=${d.toFixed(2)})`);
+  }
+}
+
+/* -------------------------------------------------------------- instanced props */
+const instancedProps = layout.instances.filter((i) => i.instanced);
+if (instancedProps.length !== layout.stats.instancedProps) {
+  errors.push(`stats.instancedProps ${layout.stats.instancedProps} != actual ${instancedProps.length}`);
+}
+if (instancedProps.length === 0) errors.push('layout has no instanced props');
+for (const inst of instancedProps) {
+  const prefab = byId.get(inst.prefab);
+  if (!prefab) continue;
+  if (Math.abs(inst.position[0]) < 1e-6 && Math.abs(inst.position[2]) < 1e-6) {
+    errors.push(`instanced prop ${inst.id} sits at the world origin`);
+  }
+  const onAvenue =
+    Math.abs(inst.position[0]) + prefab.bbox[0] / 2 <= AVENUE_HALF &&
+    inst.position[2] < layout.roadAxis.fromZ &&
+    inst.position[2] > layout.roadAxis.toZ;
+  const onBulb =
+    Math.hypot(inst.position[0] - CULDESAC.centre[0], inst.position[2] - CULDESAC_Z) - prefab.bbox[0] / 2 < CULDESAC.radius;
+  if (onAvenue || onBulb) errors.push(`instanced prop ${inst.id} (${inst.prefab}) stands on the roadway`);
+}
+
+// palms must not pierce the overpass deck
+for (const inst of instancedProps.filter((i) => i.prefab === 'palm_tree')) {
+  const prefab = byId.get(inst.prefab);
+  const nearDeck = Math.abs(inst.position[2] - bridgeZ) < prefab.bbox[2] / 2 + 6;
+  if (nearDeck && Math.abs(inst.position[0]) < 90 + prefab.bbox[0] / 2 && prefab.bbox[1] > bridge.deckUndersideY) {
+    errors.push(`palm ${inst.id} intersects the overpass deck at Z=${inst.position[2]}`);
+  }
+}
+
+/* ------------------------------------------------------------------- stats */
 const triangles = layout.instances.reduce((sum, inst) => {
   const p = byId.get(inst.prefab);
   if (!p) return sum;
   return sum + p.triangles;
 }, 0);
-const instanced = new Set(layout.instances.filter((i) => i.instanced).map((i) => i.prefab));
+const instanced = new Set(instancedProps.map((i) => i.prefab));
 
 console.log(`prefabs in manifest : ${manifest.prefabs.length} (${(manifest.totals.bytes / 1024).toFixed(1)} KB)`);
 console.log(`layout instances    : ${layout.instances.length}`);
+console.log(`  houses            : ${layout.instances.filter((i) => i.category === 'house').length} (cul-de-sac ${culdesacHouses.length})`);
+console.log(`  road pieces       : ${layout.instances.filter((i) => i.category === 'road').length}`);
+console.log(`  props             : ${layout.instances.filter((i) => i.category === 'prop').length} (instanced ${instancedProps.length})`);
 console.log(`unique instanced    : ${[...instanced].join(', ')}`);
 console.log(`naive triangles     : ${triangles} (before instancing/batching)`);
 console.log(`world colliders     : ${worldBoxes.length}`);
 console.log(`prefab normals      : ${normalCount} (all unit length)`);
+console.log(
+  `bridge modules      : ${segments.length} x ${moduleLength} m, deck underside ${bridge.deckUndersideY} m, surface ${deckSurfaceY} m`
+);
+console.log(`pier columns        : ${pierRows.length}`);
+for (const pier of pierRows) console.log(`  ${pier.module}: X=${pier.x} Z=${pier.z} footprint ${pier.footprint} baseY=${pier.baseY}`);
+console.log(
+  `cul-de-sac houses   : ${culdesacHouses.length} (min collider clearance ${minHouseClearance.toFixed(2)} m, min yard gap ${minYardClearance.toFixed(2)} m)`
+);
+for (const row of culdesacRows) {
+  console.log(
+    `  ${row.id} ${row.prefab} @ (${row.x}, ${row.z}) rotY=${row.rotationY} R=${row.radius} facing=${row.facing} roadClearance=${row.roadClearance} m`
+  );
+}
 console.log(`errors              : ${errors.length}`);
-for (const e of errors.slice(0, 25)) console.log('  ✖', e);
+for (const e of errors.slice(0, 40)) console.log('  ✖', e);
 for (const w of warnings.slice(0, 10)) console.log('  ! ', w);
 process.exit(errors.length === 0 ? 0 : 1);
