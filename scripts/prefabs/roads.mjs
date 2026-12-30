@@ -47,34 +47,90 @@ export function buildAvenueStraight() {
   buf.boxMinMax(-ROAD_HALF, -0.24, -half, ROAD_HALF, ASPHALT_TOP, half, C.asphalt);
   sidewalks(buf, -half, half);
   avenueMarkings(buf, -half, half);
-  // Visual only: the 1000x1000 map ground slab already provides the drivable surface.
-  return { nodes: [{ name: 'AvenueStraight', buf }], colliders: [] };
+  // The asphalt sits 2 cm above the grass terrain, so only the raised sidewalk needs a
+  // collider: it is what the character step-up climbs and stands on.
+  return {
+    nodes: [{ name: 'AvenueStraight', buf }],
+    colliders: [
+      { name: 'sidewalk_west', size: [SIDEWALK, SIDEWALK_TOP, half * 2], offset: [-(ROAD_HALF + SIDEWALK / 2), SIDEWALK_TOP / 2, 0] },
+      { name: 'sidewalk_east', size: [SIDEWALK, SIDEWALK_TOP, half * 2], offset: [ROAD_HALF + SIDEWALK / 2, SIDEWALK_TOP / 2, 0] },
+    ],
+  };
 }
 
-export function buildAvenueCulDeSac() {
+/**
+ * 60 m drift / event plaza. Pivot sits on the avenue mouth plane (local z = 0); the bulb
+ * centre is 28 m south of it, so a layout instance at (0, 0, -232) puts the centre at
+ * (0, -260) and the 56 m asphalt disc stays tangent to the avenue throat.
+ */
+export function buildAvenueCulDeSac60() {
   const buf = new Buf();
-  const r = 12;
-  const cz = -12;
-  const neckEnd = -3.1;
-
-  disc(buf, { y: ASPHALT_TOP, z: cz, r, seg: 28, color: C.asphalt });
-  buf.boxMinMax(-ROAD_HALF, -0.24, neckEnd, ROAD_HALF, ASPHALT_TOP, 0, C.asphalt);
-
-  // raised sidewalk ring wraps the bulb, leaving the avenue mouth open
-  const mouthHalf = Math.asin(ROAD_HALF / r);
+  const r = 28; // asphalt bulb radius (56 m diameter)
+  const cz = -28; // bulb centre in prefab space
+  const seg = 56; // 3.2 m facets: smooth enough for a 28 m circle, cheap on mobile
+  const mouthHalf = Math.asin(ROAD_HALF / r); // half angle of the 16 m avenue mouth
   const start = Math.PI / 2 + mouthHalf;
   const end = Math.PI / 2 - mouthHalf + Math.PI * 2;
-  annulus(buf, { y: SIDEWALK_TOP, z: cz, r0: r, r1: r + SIDEWALK, seg: 28, startAngle: start, endAngle: end, color: C.sidewalk });
-  curbBand(buf, { z: cz, y0: ASPHALT_TOP, y1: SIDEWALK_TOP, r, seg: 28, startAngle: start, endAngle: end, color: C.curb_face });
-  curbBand(buf, { z: cz, y0: 0, y1: SIDEWALK_TOP, r: r + SIDEWALK, seg: 28, startAngle: start, endAngle: end, color: mix(C.sidewalk, C.asphalt, 0.35) });
 
-  // sidewalk mouths that meet the avenue tiles
-  sidewalks(buf, neckEnd, 0);
+  // bulb + throat. Both use C.asphalt at the same Y, so the coplanar overlap is invisible
+  // and there is no pinch where the 16 m avenue widens into the disc.
+  disc(buf, { y: ASPHALT_TOP, z: cz, r, seg, color: C.asphalt });
+  buf.boxMinMax(-ROAD_HALF, -0.24, -3, ROAD_HALF, ASPHALT_TOP, 0.4, C.asphalt);
+
+  // raised sidewalk ring wraps the bulb, leaving the avenue mouth open
+  annulus(buf, { y: SIDEWALK_TOP, z: cz, r0: r, r1: r + SIDEWALK, seg, startAngle: start, endAngle: end, color: C.sidewalk });
+  curbBand(buf, { z: cz, y0: ASPHALT_TOP, y1: SIDEWALK_TOP, r, seg, startAngle: start, endAngle: end, color: C.curb_face });
+  curbBand(buf, { z: cz, y0: 0, y1: SIDEWALK_TOP, r: r + SIDEWALK, seg, startAngle: start, endAngle: end, color: mix(C.sidewalk, C.asphalt, 0.35) });
+
+  // sidewalk corners that meet the avenue tiles
+  sidewalks(buf, -1.2, 0);
   // centre line runs into the bulb
-  paint(buf, -0.29, neckEnd, -0.11, 0, PAINT_Y, C.line_yellow);
-  paint(buf, 0.11, neckEnd, 0.29, 0, PAINT_Y, C.line_yellow);
+  paint(buf, -0.29, -3, -0.11, 0, PAINT_Y, C.line_yellow);
+  paint(buf, 0.11, -3, 0.29, 0, PAINT_Y, C.line_yellow);
 
-  return { nodes: [{ name: 'AvenueCulDeSac', buf }], colliders: [] };
+  // subtle dashed drift rings (deterministic, no per-frame work)
+  for (const ringR of [12, 20]) {
+    const dashes = 24;
+    const half = (Math.PI * 2) / dashes / 3;
+    for (let i = 0; i < dashes; i += 1) {
+      const a = (i / dashes) * Math.PI * 2;
+      const r0 = ringR - 0.3;
+      const r1 = ringR + 0.3;
+      const p0 = [Math.cos(a - half) * r0, PAINT_Y, cz + Math.sin(a - half) * r0];
+      const p1 = [Math.cos(a - half) * r1, PAINT_Y, cz + Math.sin(a - half) * r1];
+      const p2 = [Math.cos(a + half) * r1, PAINT_Y, cz + Math.sin(a + half) * r1];
+      const p3 = [Math.cos(a + half) * r0, PAINT_Y, cz + Math.sin(a + half) * r0];
+      buf.quad(p0, p1, p2, p3, C.line_white, [0, 1, 0]);
+    }
+  }
+
+  // Sidewalk colliders: 18 tangential boxes follow the ring so the step-up can climb it.
+  const colliders = [];
+  const steps = 18;
+  const arc = end - start;
+  const ringMid = r + SIDEWALK / 2;
+  const chord = 2 * ringMid * Math.sin(arc / steps / 2) * 1.12;
+  for (let i = 0; i < steps; i += 1) {
+    const a = start + ((i + 0.5) / steps) * arc;
+    colliders.push({
+      name: `ring_${String(i).padStart(2, '0')}`,
+      size: [SIDEWALK, SIDEWALK_TOP, chord],
+      offset: [Math.cos(a) * ringMid, SIDEWALK_TOP / 2, cz + Math.sin(a) * ringMid],
+      rotationY: (-a * 180) / Math.PI,
+    });
+  }
+  for (const side of [-1, 1]) {
+    colliders.push({
+      name: side > 0 ? 'mouth_east' : 'mouth_west',
+      size: [SIDEWALK, SIDEWALK_TOP, 1.2],
+      offset: [side * (ROAD_HALF + SIDEWALK / 2), SIDEWALK_TOP / 2, -0.6],
+    });
+  }
+
+  return {
+    nodes: [{ name: 'AvenueCulDeSac60', buf }],
+    colliders,
+  };
 }
 
 export function buildOverpassBridge() {

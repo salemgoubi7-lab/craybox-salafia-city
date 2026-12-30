@@ -299,6 +299,17 @@ export function stairs(buf, { x, z, y0, w, steps = 3, rise = 0.18, run = 0.32, c
   }
 }
 
+/** Box colliders for a staircase built with `stairs()` so the character step-up can climb it. */
+export function stairColliders({ x, z, y0, w, steps = 3, rise = 0.18, run = 0.32, facing = 1 }) {
+  const out = [];
+  for (let i = 0; i < steps; i += 1) {
+    const bottom = y0 - (i + 1) * rise;
+    const zc = z + facing * (i * run + run / 2);
+    out.push({ name: `stair_${i}`, size: [w, rise, run], offset: [x, bottom + rise / 2, zc] });
+  }
+  return out;
+}
+
 export function bush(buf, { x = 0, y = 0, z = 0, r = 0.9, color = C.palm_leaf, dark = mix(C.palm_leaf, BLACK, 0.28) }) {
   starBlob(buf, x, y + r * 0.55, z, r, r * 0.72, r, color, dark);
 }

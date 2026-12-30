@@ -236,6 +236,10 @@ const deterministicFiles = [
     .readdirSync(path.join(root, 'src/ts/world/prefabs'))
     .filter((f) => f.endsWith('.ts'))
     .map((f) => `src/ts/world/prefabs/${f}`),
+  'src/ts/world/GrassField.ts',
+  'src/ts/maps/southeast_box/SoutheastBoxMap.ts',
+  'src/ts/characters/ContactShadow.ts',
+  'src/ts/characters/Character.ts',
 ];
 for (const rel of deterministicFiles) {
   const file = path.join(root, rel);
@@ -354,8 +358,14 @@ if (bridgePrefab && segments.length) {
 }
 
 /* -------------------------------------------------------- cul-de-sac block */
-const culdesacInst = layout.instances.find((i) => i.prefab === 'avenue_culdesac_16m');
-if (!culdesacInst) errors.push('layout is missing avenue_culdesac_16m');
+const CULDESAC_PREFAB_ID = 'avenue_culdesac_60m';
+const CULDESAC_ASPHALT_R = 28; // 56 m drift disc
+const CULDESAC_RING_W = 2.5;
+const CULDESAC_OUTER_R = CULDESAC_ASPHALT_R + CULDESAC_RING_W;
+const CULDESAC_HOUSE_R = 50;
+const culdesacInst = layout.instances.find((i) => i.prefab === CULDESAC_PREFAB_ID);
+const culdesacPrefab = byId.get(CULDESAC_PREFAB_ID);
+if (!culdesacInst) errors.push(`layout is missing ${CULDESAC_PREFAB_ID}`);
 else {
   if (Math.abs((culdesacInst.meta?.centreZ ?? NaN) - CULDESAC_Z) > EPS) {
     errors.push(`cul-de-sac centre Z ${culdesacInst.meta?.centreZ} != ${CULDESAC_Z}`);
@@ -363,6 +373,34 @@ else {
   if (Math.abs((culdesacInst.meta?.radius ?? 0) - CULDESAC.radius) > EPS) {
     errors.push(`cul-de-sac radius ${culdesacInst.meta?.radius} != ${CULDESAC.radius}`);
   }
+  if (Math.abs(CULDESAC.radius - CULDESAC_ASPHALT_R) > EPS) {
+    errors.push(`cul-de-sac asphalt radius ${CULDESAC.radius} != ${CULDESAC_ASPHALT_R}`);
+  }
+  if (Math.abs((CULDESAC.outerRadius ?? 0) - CULDESAC_OUTER_R) > EPS) {
+    errors.push(`cul-de-sac outer radius ${CULDESAC.outerRadius} != ${CULDESAC_OUTER_R}`);
+  }
+  // the prefab pivot sits on the avenue mouth plane, the bulb centre 28 m south of it
+  if (Math.abs(culdesacInst.position[2] - (CULDESAC_Z + CULDESAC_ASPHALT_R)) > EPS) {
+    errors.push(`cul-de-sac pivot Z ${culdesacInst.position[2]} is not tangent to the bulb`);
+  }
+  if (!culdesacPrefab) errors.push(`manifest is missing ${CULDESAC_PREFAB_ID}`);
+  else {
+    const ring = culdesacPrefab.colliders.filter((c) => c.rotationY !== undefined);
+    if (ring.length < 16) errors.push(`plaza sidewalk ring has only ${ring.length} collider segments`);
+    for (const seg of ring) {
+      const r = Math.hypot(seg.offset[0], seg.offset[2] + CULDESAC_ASPHALT_R);
+      if (Math.abs(r - (CULDESAC_ASPHALT_R + CULDESAC_RING_W / 2)) > 0.25) {
+        errors.push(`plaza ring collider ${seg.name} radius ${r.toFixed(2)} != ${CULDESAC_ASPHALT_R + CULDESAC_RING_W / 2}`);
+      }
+      if (Math.abs(seg.size[1] - 0.18) > EPS) errors.push(`plaza ring collider ${seg.name} height ${seg.size[1]} != 0.18`);
+    }
+  }
+}
+
+// no palm_tree / bush instances remain anywhere in the district
+for (const banned of ['palm_tree', 'bush']) {
+  const found = layout.instances.filter((i) => i.prefab === banned);
+  if (found.length) errors.push(`${found.length} ${banned} instances must be removed from the layout`);
 }
 
 // avenue tiles must reach the cul-de-sac neck without gaps
@@ -383,6 +421,36 @@ if (avenueTiles.length) {
 
 const culdesacHouses = layout.instances.filter((i) => i.category === 'house' && (i.tags || []).includes('culdesac'));
 if (culdesacHouses.length !== 6) errors.push(`cul-de-sac must have 6 houses, found ${culdesacHouses.length}`);
+for (const house of culdesacHouses) {
+  const radius = Math.hypot(house.position[0] - CULDESAC.centre[0], house.position[2] - CULDESAC_Z);
+  if (Math.abs(radius - CULDESAC_HOUSE_R) > 2) {
+    errors.push(`cul-de-sac house ${house.id} radius ${radius.toFixed(2)} is outside ${CULDESAC_HOUSE_R} ± 2 m`);
+  }
+}
+
+// nothing may intrude into the overpass footprint (except the avenue corridor itself)
+const bridgeFootprint = bridge.footprint || { x: [-90, 90], z: [-216, -204] };
+for (const inst of layout.instances) {
+  if (inst.category === 'road') continue;
+  const prefab = byId.get(inst.prefab);
+  if (!prefab) continue;
+  const halfX = prefab.bbox[0] / 2;
+  const halfZ = prefab.bbox[2] / 2;
+  const insideX = Math.abs(inst.position[0]) - halfX < bridgeFootprint.x[1];
+  const insideZ = Math.abs(inst.position[2] - bridgeZ) - halfZ < bridgeFootprint.z[1] - bridgeZ;
+  if (insideX && insideZ) {
+    errors.push(`${inst.category} ${inst.id} intersects the overpass footprint (${inst.position.join(', ')})`);
+  }
+}
+
+// no prop may stand on the plaza asphalt
+for (const inst of layout.instances.filter((i) => i.category === 'prop')) {
+  const prefab = byId.get(inst.prefab);
+  const d = Math.hypot(inst.position[0] - CULDESAC.centre[0], inst.position[2] - CULDESAC_Z);
+  if (d - (prefab ? prefab.bbox[0] / 2 : 0) < CULDESAC_ASPHALT_R) {
+    errors.push(`prop ${inst.id} (${inst.prefab}) stands on the plaza asphalt (r=${d.toFixed(1)})`);
+  }
+}
 
 const culdesacRows = [];
 const footprints = culdesacHouses.map((house) => ({
@@ -468,12 +536,39 @@ for (const inst of instancedProps) {
   if (onAvenue || onBulb) errors.push(`instanced prop ${inst.id} (${inst.prefab}) stands on the roadway`);
 }
 
-// palms must not pierce the overpass deck
-for (const inst of instancedProps.filter((i) => i.prefab === 'palm_tree')) {
-  const prefab = byId.get(inst.prefab);
-  const nearDeck = Math.abs(inst.position[2] - bridgeZ) < prefab.bbox[2] / 2 + 6;
-  if (nearDeck && Math.abs(inst.position[0]) < 90 + prefab.bbox[0] / 2 && prefab.bbox[1] > bridge.deckUndersideY) {
-    errors.push(`palm ${inst.id} intersects the overpass deck at Z=${inst.position[2]}`);
+// no instanced prop may collapse onto the world origin (the old InstancedMesh material bug)
+for (const inst of instancedProps) {
+  if (Math.abs(inst.position[0]) < 0.5 && Math.abs(inst.position[2]) < 0.5) {
+    errors.push(`instanced prop ${inst.id} (${inst.prefab}) sits at the world origin`);
+  }
+}
+
+/* ------------------------------------------------- runtime feature contract */
+// The terrain / lighting / grounding work is source-level, so assert the code that
+// implements it is present and that the debug-only helpers stay off by default.
+const sourceChecks = [
+  {
+    file: 'src/ts/maps/southeast_box/SoutheastBoxMap.ts',
+    must: ['createGrassTexture', 'paintGrassTint', 'GrassField', 'MeshLambertMaterial'],
+    mustNot: ['createGridTexture'],
+  },
+  { file: 'src/ts/world/GrassField.ts', must: ['InstancedMesh', 'hash01', 'CULL_RADIUS'], mustNot: [] },
+  { file: 'src/ts/characters/ContactShadow.ts', must: ['class ContactShadow', 'polygonOffset'], mustNot: [] },
+  { file: 'src/ts/characters/Character.ts', must: ['stepProbe', 'stepHeight', 'stepOffsetY', 'contactShadow'], mustNot: [] },
+  { file: 'src/ts/world/World.ts', must: ['Debug_Physics: false'], mustNot: [] },
+];
+for (const check of sourceChecks) {
+  const file = path.join(root, check.file);
+  if (!fs.existsSync(file)) {
+    errors.push(`missing runtime source: ${check.file}`);
+    continue;
+  }
+  const text = fs.readFileSync(file, 'utf8');
+  for (const needle of check.must) {
+    if (!text.includes(needle)) errors.push(`${check.file} is missing "${needle}"`);
+  }
+  for (const needle of check.mustNot) {
+    if (text.includes(needle)) errors.push(`${check.file} still contains "${needle}"`);
   }
 }
 

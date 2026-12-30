@@ -27,6 +27,7 @@ import { GroundImpactData } from './GroundImpactData';
 import { ClosestObjectFinder } from '../core/ClosestObjectFinder';
 import { Object3D } from 'three';
 import { EntityType } from '../enums/EntityType';
+import { ContactShadow } from './ContactShadow';
 
 const _charUp = new THREE.Vector3(0, 1, 0);
 const _charNewPos = new THREE.Vector3();
@@ -46,6 +47,8 @@ const _charRayOptions = {
 	collisionFilterMask: CollisionGroups.Default,
 	skipBackfaces: true
 };
+const _stepRayStart = new CANNON.Vec3();
+const _stepRayEnd = new CANNON.Vec3();
 
 export class Character extends THREE.Object3D implements IWorldEntity
 {
@@ -89,6 +92,14 @@ export class Character extends THREE.Object3D implements IWorldEntity
 	public initJumpSpeed: number = -1;
 	public groundImpactData: GroundImpactData = new GroundImpactData();
 	public raycastBox: THREE.Mesh;
+
+	// Sidewalk / porch step-up (rays ahead of the feet, climbs anything <= stepHeight)
+	public stepHeight: number = 0.26;
+	public stepProbeDistance: number = 0.42;
+	public stepOffsetY: number = 0;
+	private stepRayResult: CANNON.RaycastResult = new CANNON.RaycastResult();
+	private stepTargetY: number = -Infinity;
+	public contactShadow: ContactShadow;
 	
 	public world: World;
 	public charState: ICharacterState;
@@ -171,7 +182,10 @@ export class Character extends THREE.Object3D implements IWorldEntity
 			color: 0xff0000
 		});
 		this.raycastBox = new THREE.Mesh(boxGeo, boxMat);
-		this.raycastBox.visible = false;
+		this.raycastBox.visible = false; // debug only: World.params.Debug_Physics
+
+		// Soft blob that rides the surface under the feet (asphalt, grass, floors)
+		this.contactShadow = new ContactShadow();
 
 		// Physics pre/post step callback bindings
 		this.characterCapsule.body.preStep = (body: CANNON.Body) => { this.physicsPreStep(body, this); };
@@ -457,6 +471,13 @@ export class Character extends THREE.Object3D implements IWorldEntity
 		}
 
 		this.updateMatrixWorld();
+
+		if (this.contactShadow) {
+			const feetY = this.physicsEnabled
+				? this.characterCapsule.body.interpolatedPosition.y - this.rayCastLength
+				: this.position.y;
+			this.contactShadow.update(this.world, this.position.x, feetY, this.position.z);
+		}
 	}
 
 	public inputReceiverInit(): void
@@ -813,6 +834,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 	public physicsPreStep(body: CANNON.Body, character: Character): void
 	{
 		character.feetRaycast();
+		character.stepProbe();
 
 		// Raycast debug
 		if (character.rayHasHit)
@@ -839,6 +861,48 @@ export class Character extends THREE.Object3D implements IWorldEntity
 		_charRayEnd.set(body.position.x, body.position.y - this.rayCastLength - this.raySafeOffset, body.position.z);
 		// Cast the ray
 		this.rayHasHit = this.world.physicsWorld.raycastClosest(_charRayStart, _charRayEnd, _charRayOptions, this.rayResult);
+	}
+
+	/**
+	* Short forward/downward probe from the feet: finds a ledge up to stepHeight above the
+	* current ground (sidewalk curb 0.18 m, porch steps 0.19-0.21 m). Walls taller than
+	* stepHeight are ignored, so the capsule still blocks them.
+	*/
+	public stepProbe(): void
+	{
+		this.stepTargetY = -Infinity;
+		if (!this.rayHasHit) return;
+
+		const body = this.characterCapsule.body;
+
+		// Probe along the *intended* walking direction: pressing into a curb collapses the
+		// body velocity, so the input vector is what keeps the step alive while blocked.
+		const orient = this.orientation;
+		let dirX = orient.x * this.velocity.z + orient.z * this.velocity.x;
+		let dirZ = orient.z * this.velocity.z - orient.x * this.velocity.x;
+		let speed = Math.sqrt(dirX * dirX + dirZ * dirZ) * this.moveSpeed;
+		if (speed < 0.2) {
+			dirX = body.velocity.x;
+			dirZ = body.velocity.z;
+			speed = Math.sqrt(dirX * dirX + dirZ * dirZ);
+		}
+		if (speed < 0.2) return; // standing still: nothing to climb
+
+		const feetY = body.position.y - this.rayCastLength;
+		const ahead = this.stepProbeDistance;
+		_stepRayStart.set(
+			body.position.x + (dirX / speed) * ahead,
+			feetY + this.stepHeight + 0.12,
+			body.position.z + (dirZ / speed) * ahead
+		);
+		_stepRayEnd.set(_stepRayStart.x, feetY - 0.18, _stepRayStart.z);
+
+		if (!this.world.physicsWorld.raycastClosest(_stepRayStart, _stepRayEnd, _charRayOptions, this.stepRayResult)) return;
+
+		const rise = this.stepRayResult.hitPointWorld.y - this.rayResult.hitPointWorld.y;
+		if (rise > 0.02 && rise <= this.stepHeight) {
+			this.stepTargetY = this.stepRayResult.hitPointWorld.y;
+		}
 	}
 
 	public physicsPostStep(body: CANNON.Body, character: Character): void
@@ -911,8 +975,19 @@ export class Character extends THREE.Object3D implements IWorldEntity
 			body.velocity.x = _charNewVel.x;
 			body.velocity.y = _charNewVel.y;
 			body.velocity.z = _charNewVel.z;
-			// Ground character
-			body.position.y = character.rayResult.hitPointWorld.y + character.rayCastLength + (_charNewVel.y / character.world.physicsFrameRate);
+
+			// Ground character. When a step <= stepHeight is detected just ahead of the
+			// feet, ride up onto it over ~0.1 s instead of snapping; once the feet ray
+			// itself lands on the higher surface the offset decays back to zero, so the
+			// visual Y never separates from the body Y.
+			const groundY = character.rayResult.hitPointWorld.y;
+			const stepRise = character.stepTargetY > groundY
+				? Math.min(character.stepTargetY - groundY, character.stepHeight)
+				: 0;
+			const climb = stepRise > character.stepOffsetY ? 0.45 : 0.9;
+			character.stepOffsetY += (stepRise - character.stepOffsetY) * climb;
+			if (character.stepOffsetY < 0.001) character.stepOffsetY = 0;
+			body.position.y = groundY + character.rayCastLength + character.stepOffsetY + (_charNewVel.y / character.world.physicsFrameRate);
 		}
 		else
 		{
@@ -977,6 +1052,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 			// Add to graphicsWorld
 			world.graphicsWorld.add(this);
 			world.graphicsWorld.add(this.raycastBox);
+			world.graphicsWorld.add(this.contactShadow.mesh);
 
 			// Shadow cascades (guard against duplicate setup on cached materials)
 			this.materials.forEach((mat) =>
@@ -1013,6 +1089,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 			// Remove visuals & dispose per-character debug box
 			world.graphicsWorld.remove(this);
 			world.graphicsWorld.remove(this.raycastBox);
+			world.graphicsWorld.remove(this.contactShadow.mesh);
 			if (this.raycastBox.geometry) this.raycastBox.geometry.dispose();
 			if (this.raycastBox.material && !Array.isArray(this.raycastBox.material)) this.raycastBox.material.dispose();
 		}

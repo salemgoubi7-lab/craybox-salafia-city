@@ -5,6 +5,8 @@ export interface PrefabColliderDef {
 	shape: 'box';
 	size: [number, number, number];
 	offset: [number, number, number];
+	/** Optional yaw (degrees) of the box inside the prefab, used by the circular plaza ring. */
+	rotationY?: number;
 }
 
 export interface PrefabDoorDef {

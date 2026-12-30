@@ -10,9 +10,9 @@
   },
   "totals": {
     "prefabs": 16,
-    "bytes": 723136,
-    "triangles": 11292,
-    "vertices": 22728
+    "bytes": 739100,
+    "triangles": 11536,
+    "vertices": 23244
   },
   "prefabs": [
     {
@@ -41,35 +41,363 @@
       "triangles": 76,
       "vertices": 152,
       "bytes": 5840,
-      "colliders": []
+      "colliders": [
+        {
+          "name": "sidewalk_west",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            16
+          ],
+          "offset": [
+            -9.25,
+            0.09,
+            0
+          ]
+        },
+        {
+          "name": "sidewalk_east",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            16
+          ],
+          "offset": [
+            9.25,
+            0.09,
+            0
+          ]
+        }
+      ]
     },
     {
-      "id": "avenue_culdesac_16m",
-      "file": "roads/avenue_culdesac_16m.glb",
+      "id": "avenue_culdesac_60m",
+      "file": "roads/avenue_culdesac_60m.glb",
       "category": "road",
       "pivot": "bottom_center",
       "bbox": [
-        28.994,
+        60.944,
         0.428,
-        26.5
+        59.729
       ],
       "bboxMin": [
-        -14.497,
+        -30.472,
         -0.24,
-        -26.5
+        -58.5
       ],
       "bboxMax": [
-        14.497,
+        30.472,
         0.188,
-        0
+        1.229
       ],
       "nodes": [
-        "AvenueCulDeSac"
+        "AvenueCulDeSac60"
       ],
-      "triangles": 260,
-      "vertices": 548,
-      "bytes": 18068,
-      "colliders": []
+      "triangles": 552,
+      "vertices": 1160,
+      "bytes": 36984,
+      "colliders": [
+        {
+          "name": "ring_00",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -12.675,
+            0.09,
+            -1.639
+          ],
+          "rotationY": -115.679
+        },
+        {
+          "name": "ring_01",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -20.258,
+            0.09,
+            -6.901
+          ],
+          "rotationY": -133.835
+        },
+        {
+          "name": "ring_02",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -25.824,
+            0.09,
+            -14.263
+          ],
+          "rotationY": -151.99
+        },
+        {
+          "name": "ring_03",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -28.818,
+            0.09,
+            -22.994
+          ],
+          "rotationY": -170.145
+        },
+        {
+          "name": "ring_04",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -28.944,
+            0.09,
+            -32.223
+          ],
+          "rotationY": -188.301
+        },
+        {
+          "name": "ring_05",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -26.187,
+            0.09,
+            -41.031
+          ],
+          "rotationY": -206.456
+        },
+        {
+          "name": "ring_06",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -20.823,
+            0.09,
+            -48.542
+          ],
+          "rotationY": -224.612
+        },
+        {
+          "name": "ring_07",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -13.385,
+            0.09,
+            -54.008
+          ],
+          "rotationY": -242.767
+        },
+        {
+          "name": "ring_08",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            -4.615,
+            0.09,
+            -56.884
+          ],
+          "rotationY": -260.922
+        },
+        {
+          "name": "ring_09",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            4.615,
+            0.09,
+            -56.884
+          ],
+          "rotationY": -279.078
+        },
+        {
+          "name": "ring_10",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            13.385,
+            0.09,
+            -54.008
+          ],
+          "rotationY": -297.233
+        },
+        {
+          "name": "ring_11",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            20.823,
+            0.09,
+            -48.542
+          ],
+          "rotationY": -315.388
+        },
+        {
+          "name": "ring_12",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            26.187,
+            0.09,
+            -41.031
+          ],
+          "rotationY": -333.544
+        },
+        {
+          "name": "ring_13",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            28.944,
+            0.09,
+            -32.223
+          ],
+          "rotationY": -351.699
+        },
+        {
+          "name": "ring_14",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            28.818,
+            0.09,
+            -22.994
+          ],
+          "rotationY": -369.855
+        },
+        {
+          "name": "ring_15",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            25.824,
+            0.09,
+            -14.263
+          ],
+          "rotationY": -388.01
+        },
+        {
+          "name": "ring_16",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            20.258,
+            0.09,
+            -6.901
+          ],
+          "rotationY": -406.165
+        },
+        {
+          "name": "ring_17",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            10.337
+          ],
+          "offset": [
+            12.675,
+            0.09,
+            -1.639
+          ],
+          "rotationY": -424.321
+        },
+        {
+          "name": "mouth_west",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            1.2
+          ],
+          "offset": [
+            -9.25,
+            0.09,
+            -0.6
+          ]
+        },
+        {
+          "name": "mouth_east",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            1.2
+          ],
+          "offset": [
+            9.25,
+            0.09,
+            -0.6
+          ]
+        }
+      ]
     },
     {
       "id": "overpass_bridge_30m",
@@ -331,26 +659,26 @@
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        24,
+        13.55,
         9.89,
-        27.5
+        19.6
       ],
       "bboxMin": [
-        -12,
+        -7.65,
         0,
         -14.5
       ],
       "bboxMax": [
-        12,
+        5.9,
         9.89,
-        13
+        5.1
       ],
       "nodes": [
         "HouseBlue2Story"
       ],
-      "triangles": 3394,
-      "vertices": 6790,
-      "bytes": 211628,
+      "triangles": 3382,
+      "vertices": 6766,
+      "bytes": 210888,
       "colliders": [
         {
           "name": "wall_0",
@@ -1051,6 +1379,34 @@
             0.21,
             -3.8
           ]
+        },
+        {
+          "name": "stair_0",
+          "shape": "box",
+          "size": [
+            1.8,
+            0.21,
+            0.34
+          ],
+          "offset": [
+            -1.75,
+            0.315,
+            -7.27
+          ]
+        },
+        {
+          "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.8,
+            0.21,
+            0.34
+          ],
+          "offset": [
+            -1.75,
+            0.105,
+            -7.61
+          ]
         }
       ]
     },
@@ -1060,26 +1416,26 @@
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        24,
+        14.975,
         5.56,
-        27.5
+        19.3
       ],
       "bboxMin": [
-        -12,
+        -5.3,
         0,
         -14.5
       ],
       "bboxMax": [
-        12,
+        9.675,
         5.56,
-        13
+        4.8
       ],
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 2108,
-      "vertices": 4218,
-      "bytes": 131884,
+      "triangles": 2096,
+      "vertices": 4194,
+      "bytes": 131156,
       "colliders": [
         {
           "name": "wall_0",
@@ -1390,7 +1746,35 @@
           ]
         },
         {
-          "name": "wall_22",
+          "name": "stair_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2.2,
+            0.285,
+            -6.97
+          ]
+        },
+        {
+          "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2.2,
+            0.095,
+            -7.31
+          ]
+        },
+        {
+          "name": "wall_24",
           "shape": "box",
           "size": [
             1.2,
@@ -1404,7 +1788,7 @@
           ]
         },
         {
-          "name": "wall_23",
+          "name": "wall_25",
           "shape": "box",
           "size": [
             2.2,
@@ -1418,7 +1802,7 @@
           ]
         },
         {
-          "name": "wall_24",
+          "name": "wall_26",
           "shape": "box",
           "size": [
             1.2,
@@ -1432,7 +1816,7 @@
           ]
         },
         {
-          "name": "wall_25",
+          "name": "wall_27",
           "shape": "box",
           "size": [
             4.6,
@@ -1446,7 +1830,7 @@
           ]
         },
         {
-          "name": "wall_26",
+          "name": "wall_28",
           "shape": "box",
           "size": [
             0.24,
@@ -1467,26 +1851,26 @@
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        24,
+        11.1,
         5.56,
-        27.5
+        19.3
       ],
       "bboxMin": [
-        -12,
+        -5.3,
         0,
         -14.5
       ],
       "bboxMax": [
-        12,
+        5.8,
         5.56,
-        13
+        4.8
       ],
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 1784,
-      "vertices": 3570,
-      "bytes": 111792,
+      "triangles": 1772,
+      "vertices": 3546,
+      "bytes": 111052,
       "colliders": [
         {
           "name": "wall_0",
@@ -1795,6 +2179,34 @@
             0.19,
             -5.55
           ]
+        },
+        {
+          "name": "stair_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.285,
+            -6.97
+          ]
+        },
+        {
+          "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2,
+            0.095,
+            -7.31
+          ]
         }
       ]
     },
@@ -1804,26 +2216,26 @@
       "category": "house",
       "pivot": "bottom_center",
       "bbox": [
-        24,
+        11.1,
         5.56,
-        27.5
+        19.3
       ],
       "bboxMin": [
-        -12,
+        -5.3,
         0,
         -14.5
       ],
       "bboxMax": [
-        12,
+        5.8,
         5.56,
-        13
+        4.8
       ],
       "nodes": [
         "HouseBody"
       ],
-      "triangles": 1808,
-      "vertices": 3618,
-      "bytes": 113284,
+      "triangles": 1796,
+      "vertices": 3594,
+      "bytes": 112540,
       "colliders": [
         {
           "name": "wall_0",
@@ -2131,6 +2543,34 @@
             -2.35,
             0.19,
             -5.55
+          ]
+        },
+        {
+          "name": "stair_0",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2.2,
+            0.285,
+            -6.97
+          ]
+        },
+        {
+          "name": "stair_1",
+          "shape": "box",
+          "size": [
+            1.7,
+            0.19,
+            0.34
+          ],
+          "offset": [
+            -2.2,
+            0.095,
+            -7.31
           ]
         }
       ]

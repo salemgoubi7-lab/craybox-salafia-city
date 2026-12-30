@@ -7,6 +7,7 @@ import { VehicleSpawnPoint } from '../../world/VehicleSpawnPoint';
 import { CollisionGroups } from '../../enums/CollisionGroups';
 import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
 import { PrefabManager } from '../../world/prefabs/PrefabManager';
+import { GrassField } from '../../world/GrassField';
 
 export const SOUTHEAST_BOX_SIZE = 1000;
 export const SOUTHEAST_BOX_HALF = SOUTHEAST_BOX_SIZE / 2;
@@ -20,6 +21,7 @@ export class SoutheastBoxMap {
 	private ownedMaterials: THREE.Material[] = [];
 	private ownedTextures: THREE.Texture[] = [];
 	private prefabManager: PrefabManager | null = null;
+	private grassField: GrassField | null = null;
 
 	constructor(world: World) {
 		this.world = world;
@@ -29,17 +31,19 @@ export class SoutheastBoxMap {
 	public build(): void {
 		const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-		// 1. Clean flat 1000x1000 low-poly ground surface with crisp procedural grid texture
-		const gridTex = this.createGridTexture(isMobile);
-		this.ownedTextures.push(gridTex);
+		// 1. One unified grass terrain covering the whole 1000x1000 district. The vertex
+		//    grid is aligned to the 250 m ChunkManager cells so the deterministic tint
+		//    reads the same on both sides of every chunk border; a 256 px noise texture
+		//    (mipmapped + anisotropic) supplies the fine grain without moire.
+		const grassTex = this.createGrassTexture(isMobile);
+		this.ownedTextures.push(grassTex);
 
-		const groundGeo = new THREE.PlaneBufferGeometry(SOUTHEAST_BOX_SIZE, SOUTHEAST_BOX_SIZE, 1, 1);
+		const groundGeo = new THREE.PlaneBufferGeometry(SOUTHEAST_BOX_SIZE, SOUTHEAST_BOX_SIZE, 40, 40);
 		groundGeo.rotateX(-Math.PI / 2);
-		const groundMat = new THREE.MeshPhongMaterial({
-			map: gridTex,
-			color: 0xc2bdb2,
-			specular: 0x0a0a0a,
-			shininess: 4,
+		this.paintGrassTint(groundGeo);
+		const groundMat = new THREE.MeshLambertMaterial({
+			map: grassTex,
+			vertexColors: THREE.VertexColors,
 			side: THREE.FrontSide,
 		});
 		const groundMesh = new THREE.Mesh(groundGeo, groundMat);
@@ -72,8 +76,7 @@ export class SoutheastBoxMap {
 		}
 
 		const chunkEdgeGeo = new THREE.BoxBufferGeometry(250, 0.04, 0.6);
-		const chunkMarkerGeo = new THREE.BoxBufferGeometry(4, 0.08, 4);
-		this.ownedGeometries.push(chunkEdgeGeo, chunkMarkerGeo);
+		this.ownedGeometries.push(chunkEdgeGeo);
 
 		const chunkSize = this.world.chunkManager?.chunkSize ?? 250;
 		for (let cx = -2; cx <= 1; cx++) {
@@ -82,12 +85,6 @@ export class SoutheastBoxMap {
 				const centerZ = (cz + 0.5) * chunkSize;
 				const tileGroup = new THREE.Group();
 				tileGroup.name = `SBChunk_${cx}_${cz}`;
-
-				// Subtle corner bollard/marker showing spatial chunk coordinates
-				const marker = new THREE.Mesh(chunkMarkerGeo, curbMat);
-				marker.position.set(centerX, 0.04, centerZ);
-				marker.receiveShadow = true;
-				tileGroup.add(marker);
 
 				// Perimeter curb along map outer boundary edges
 				if (cz === -2) {
@@ -128,6 +125,7 @@ export class SoutheastBoxMap {
 		//     screen stays up until every prefab instance is in place.
 		this.prefabManager = new PrefabManager(this.world);
 		this.world.prefabManager = this.prefabManager;
+		this.prefabManager.onInstancesReady = () => this.spawnGrassField();
 
 		// 5. Add distant subtle low-poly border tone via scene fog matching sky horizon
 		if (!this.world.graphicsWorld.fog) {
@@ -163,41 +161,85 @@ export class SoutheastBoxMap {
 		}
 	}
 
-	private createGridTexture(isMobile: boolean): THREE.CanvasTexture {
+	/**
+	* Deterministic 256 px grass grain: soft mottling only, no lines or grid, so it can
+	* repeat across the map without visible tiling or moire.
+	*/
+	private createGrassTexture(isMobile: boolean): THREE.CanvasTexture {
 		const size = 256;
 		const canvas = document.createElement('canvas');
 		canvas.width = size;
 		canvas.height = size;
 		const ctx = canvas.getContext('2d');
 		if (ctx) {
-			// Warm muted architectural concrete base (inspired by Los Santos sunlit sandbox grid)
-			ctx.fillStyle = '#8b867b';
+			ctx.fillStyle = '#7d9b52';
 			ctx.fillRect(0, 0, size, size);
 
-			// Subtle inner concrete quadrant lines (2.5m sub-grid)
-			ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-			ctx.lineWidth = 2;
-			ctx.beginPath();
-			ctx.moveTo(size / 2, 0);
-			ctx.lineTo(size / 2, size);
-			ctx.moveTo(0, size / 2);
-			ctx.lineTo(size, size / 2);
-			ctx.stroke();
-
-			// Crisp major border lines (5m tile edge)
-			ctx.strokeStyle = 'rgba(30, 33, 39, 0.55)';
-			ctx.lineWidth = 4;
-			ctx.strokeRect(0, 0, size, size);
+			// deterministic mottling (integer hash, no Math.random)
+			let seed = 0x9e3779b9;
+			const next = (): number => {
+				seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+				return (seed >>> 8) / 16777216;
+			};
+			for (let i = 0; i < 2600; i += 1) {
+				const x = next() * size;
+				const y = next() * size;
+				const r = 0.6 + next() * 2.4;
+				ctx.fillStyle = next() > 0.55 ? 'rgba(122,152,74,0.55)' : 'rgba(104,133,64,0.5)';
+				ctx.beginPath();
+				ctx.arc(x, y, r, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			for (let i = 0; i < 260; i += 1) {
+				const x = next() * size;
+				const y = next() * size;
+				ctx.fillStyle = 'rgba(146,176,96,0.4)';
+				ctx.fillRect(x, y, 1.4, 1.4);
+			}
 		}
 
 		const texture = new THREE.CanvasTexture(canvas);
 		texture.wrapS = THREE.RepeatWrapping;
 		texture.wrapT = THREE.RepeatWrapping;
-		// 1000 / 5 = 200 crisp 5-unit squares in each direction
-		texture.repeat.set(200, 200);
-		texture.anisotropy = isMobile ? 1 : 4;
+		texture.repeat.set(SOUTHEAST_BOX_SIZE / 16, SOUTHEAST_BOX_SIZE / 16);
+		texture.anisotropy = isMobile ? 2 : 4;
+		texture.minFilter = THREE.LinearMipMapLinearFilter;
+		texture.generateMipmaps = true;
 		texture.needsUpdate = true;
 		return texture;
+	}
+
+	/**
+	* Bakes a subtle deterministic green variation into the terrain vertices. The coarser
+	* hash uses 250 m cells (the ChunkManager grid) so a chunk border never shows a seam.
+	*/
+	private paintGrassTint(geometry: THREE.BufferGeometry): void {
+		const position = geometry.getAttribute('position');
+		const colors = new Float32Array(position.count * 3);
+		const hash = (x: number, z: number, salt: number): number => {
+			let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(salt, 2246822519)) | 0;
+			h = Math.imul(h ^ (h >>> 13), 1274126177);
+			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+		};
+		const chunkCell = 250;
+		const fineCell = 31.25;
+		for (let i = 0; i < position.count; i += 1) {
+			const x = position.getX(i);
+			const z = position.getZ(i);
+			const coarse = hash(Math.floor((x + 500) / chunkCell), Math.floor((z + 500) / chunkCell), 7);
+			const fine = hash(Math.floor((x + 500) / fineCell), Math.floor((z + 500) / fineCell), 23);
+			const t = 0.5 + (coarse - 0.5) * 0.55 + (fine - 0.5) * 0.35;
+			// blend between a deep and a sunlit grass green
+			colors[i * 3] = 0.36 + t * 0.14;
+			colors[i * 3 + 1] = 0.48 + t * 0.17;
+			colors[i * 3 + 2] = 0.22 + t * 0.10;
+		}
+		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+	}
+
+	private spawnGrassField(): void {
+		if (this.grassField) return;
+		this.grassField = new GrassField(this.world);
 	}
 
 	private addHelipad(x: number, z: number): void {
@@ -293,6 +335,11 @@ export class SoutheastBoxMap {
 	}
 
 	public dispose(): void {
+		if (this.grassField) {
+			this.grassField.dispose();
+			this.grassField = null;
+		}
+
 		if (this.prefabManager) {
 			this.prefabManager.dispose();
 			this.prefabManager = null;

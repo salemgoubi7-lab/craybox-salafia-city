@@ -31,10 +31,23 @@ GLB prefabs under `public/maps` and `public/assets` are fetched live and need no
 `scripts/prefabs/geomkit.mjs` (geometry kit: houses, hip roofs, garage shells, props) and
 `scripts/prefabs/glb.mjs` (GLB writer, normalises every vertex normal) feed
 `scripts/build-prefabs.mjs`, which writes the GLBs plus `prefabs_manifest.json`.
-`scripts/build-layout.mjs` then places 380 deterministic instances (15 houses including the 6-house
-cul-de-sac at z = -260, 1 garage, 333 props, 31 road segments including the 6 x 30 m overpass modules
-crossing the avenue at z = -140) into `public/maps/southeast_layout.json`, consumed at runtime by
+`scripts/build-layout.mjs` then places 287 deterministic instances (15 houses including the 6-house
+cul-de-sac at z = -260, 1 garage, 241 props, 30 road segments including the 6 x 30 m overpass modules
+crossing the avenue at z = -210) into `public/maps/southeast_layout.json`, consumed at runtime by
 `src/ts/world/prefabs/PrefabManager.ts` and streamed through `ChunkManager`.
+
+## District terrain, lighting and grounding
+
+* One unified grass terrain (`SoutheastBoxMap.createGrassTexture` + `paintGrassTint`) replaces the old
+  grey grid slab; the vertex tint is hashed on the 250 m ChunkManager cells so chunk borders never show
+  a seam. Roads sit 2 cm above it, sidewalks 18 cm.
+* `src/ts/world/GrassField.ts` adds deterministic grass blades in a single `InstancedMesh` (one draw
+  call, distance-culled to 62 m around the player, no `Math.random`).
+* `src/ts/characters/ContactShadow.ts` parks a soft blob on whatever surface is under the feet.
+* `Character.stepProbe()` + `stepOffsetY` climb sidewalk curbs (0.18 m) and porch steps (0.19-0.21 m)
+  without the old "legs sinking into the pavement" desync.
+* Lighting: directional 0.95, hemisphere 0.16-0.34, ACES exposure 0.95, CSM shadow bias -0.001 /
+  normal bias 0.12.
 
 ## Garage interaction
 

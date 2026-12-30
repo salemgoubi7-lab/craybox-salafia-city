@@ -48,6 +48,8 @@ export class PrefabManager {
 	private disposed = false;
 	private material: THREE.MeshStandardMaterial;
 	private instancedMaterial: THREE.MeshStandardMaterial;
+	/** Fired once every layout instance and collider is in the world. */
+	public onInstancesReady?: () => void;
 
 	constructor(world: World) {
 		this.world = world;
@@ -170,6 +172,8 @@ export class PrefabManager {
 		if (this.root.children.length > 0) {
 			this.world.graphicsWorld.add(this.root);
 		}
+
+		if (this.onInstancesReady) this.onInstancesReady();
 
 		// Attach the freshly created static bodies to the chunks the player is in.
 		this.world.chunkManager?.refreshZones(true);
@@ -318,7 +322,14 @@ export class PrefabManager {
 				collider.offset[1] * scale,
 				collider.offset[2] * scale
 			);
-			body.addShape(new CANNON.Box(half), offset);
+			if (collider.rotationY) {
+				// tangential boxes of the circular plaza ring
+				const shapeQuat = new CANNON.Quaternion();
+				shapeQuat.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), (collider.rotationY * Math.PI) / 180);
+				body.addShape(new CANNON.Box(half), offset, shapeQuat);
+			} else {
+				body.addShape(new CANNON.Box(half), offset);
+			}
 		}
 		body.computeAABB();
 		this.world.physicsWorld.addBody(body);

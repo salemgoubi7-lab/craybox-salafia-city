@@ -8,6 +8,7 @@ import {
   railingX,
   railingZ,
   shedRoof,
+  stairColliders,
   stairs,
   wallX,
   wallZ,
@@ -150,8 +151,7 @@ export function buildBungalow({ wallColor, roofColor, withAttachedGarage = false
   const rightX = W / 2;
   const floorY = BASE;
 
-  // yard + slabs
-  buf.boxMinMax(-12, 0, -12, 12, 0.02, 13, C.grass);
+  // foundation + slabs (the district grass terrain replaces the old per-lot lawn slab)
   buf.boxMinMax(leftX - 0.25, 0, frontZ - 0.25, rightX + 0.25, BASE, backZ + 0.25, C.concrete_base);
   buf.boxMinMax(leftX, BASE - 0.02, frontZ, rightX, BASE, backZ, mix(C.trim, C.wood_dark, 0.55));
 
@@ -293,6 +293,7 @@ export function buildBungalow({ wallColor, roofColor, withAttachedGarage = false
   });
   // entry steps
   stairs(buf, { x: doorX, z: porchZ, y0: porchFloorY, w: 1.7, steps: 2, rise: 0.19, run: 0.34, color: C.sidewalk, facing: -1 });
+  colliders.push(...stairColliders({ x: doorX, z: porchZ, y0: porchFloorY, w: 1.7, steps: 2, rise: 0.19, run: 0.34, facing: -1 }));
 
   // walkway from the porch steps to the kerb
   buf.boxMinMax(doorX - 0.8, 0, -14.5, doorX + 0.8, 0.05, porchZ - 0.68, C.sidewalk);
@@ -372,8 +373,7 @@ export function buildBlueTwoStory() {
   const roofColor = C.roof_grey;
   const groove = mix(wallColor, BLACK, 0.14);
 
-  // lot + foundation + interior floor
-  buf.boxMinMax(-12, 0, -12, 12, 0.02, 13, C.grass);
+  // foundation + interior floor (the district grass terrain replaces the old lot slab)
   buf.boxMinMax(leftX - 0.3, 0, frontZ - 0.3, rightX + 0.3, BASE, backZ + 0.3, C.concrete_base);
   buf.boxMinMax(leftX, BASE - 0.02, frontZ, rightX, BASE, backZ, mix(C.trim, C.wood_dark, 0.5));
 
@@ -575,6 +575,7 @@ export function buildBlueTwoStory() {
 
   // steps + walkway
   stairs(buf, { x: doorX, z: pz, y0: porchFloorY, w: 1.8, steps: 2, rise: 0.21, run: 0.34, color: C.sidewalk, facing: -1 });
+  colliders.push(...stairColliders({ x: doorX, z: pz, y0: porchFloorY, w: 1.8, steps: 2, rise: 0.21, run: 0.34, facing: -1 }));
   buf.boxMinMax(doorX - 0.85, 0, -14.5, doorX + 0.85, 0.05, pz - 0.7, C.sidewalk);
   // driveway on the east side
   buf.boxMinMax(1.8, 0, -14.5, 5.9, 0.06, frontZ - 0.15, C.sidewalk);

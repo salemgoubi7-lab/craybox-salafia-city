@@ -28,8 +28,8 @@ export class Sky extends THREE.Object3D implements IUpdatable
 	private _theta: number = 145;
 
 	private hemiLight: THREE.HemisphereLight;
-	private maxHemiIntensity: number = 0.9;
-	private minHemiIntensity: number = 0.3;
+	private maxHemiIntensity: number = 0.34;
+	private minHemiIntensity: number = 0.16;
 
 	private skyMesh: THREE.Mesh;
 	private skyMaterial: THREE.ShaderMaterial;
@@ -93,7 +93,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		this.csm = new CSM({
 			fov: 80,
 			far: isMobile ? 180 : 250,	// maxFar
-			lightIntensity: 2.5,
+			lightIntensity: 0.95,
 			cascades: isMobile ? 2 : 3,
 			shadowMapSize: isMobile ? 1024 : 2048,
 			camera: world.camera,
@@ -102,6 +102,14 @@ export class Sky extends THREE.Object3D implements IUpdatable
 			customSplitsCallback: splitsCallback
 		});
 		this.csm.fade = true;
+		
+		// Shadow quality: a small negative bias plus a normal bias removes the acne/stripes on
+		// flat grass and asphalt without peter-panning the houses, and keeps one map per cascade.
+		for (const light of this.csm.lights)
+		{
+			light.shadow.bias = -0.001;
+			light.shadow.normalBias = 0.12;
+		}
 
 		this.refreshSunPosition();
 		

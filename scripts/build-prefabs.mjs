@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { writeGLB } from './prefabs/glb.mjs';
 import { PALETTE, STYLE_BIBLE, MATERIALS } from './prefabs/palette.mjs';
 import { C } from './prefabs/geomkit.mjs';
-import { buildAvenueCulDeSac, buildAvenueStraight, buildOverpassAbutment, buildOverpassBridge } from './prefabs/roads.mjs';
+import { buildAvenueCulDeSac60, buildAvenueStraight, buildOverpassAbutment, buildOverpassBridge } from './prefabs/roads.mjs';
 import { buildBungalow, buildBlueTwoStory, buildGarage } from './prefabs/houses.mjs';
 import {
   buildBush,
@@ -24,7 +24,7 @@ const outDir = path.resolve(__dirname, '../public/assets/prefabs');
 
 const PREFABS = [
   { id: 'avenue_straight_16m', file: 'roads/avenue_straight_16m.glb', category: 'road', build: buildAvenueStraight },
-  { id: 'avenue_culdesac_16m', file: 'roads/avenue_culdesac_16m.glb', category: 'road', build: buildAvenueCulDeSac },
+  { id: 'avenue_culdesac_60m', file: 'roads/avenue_culdesac_60m.glb', category: 'road', build: buildAvenueCulDeSac60 },
   { id: 'overpass_bridge_30m', file: 'roads/overpass_bridge_30m.glb', category: 'road', build: buildOverpassBridge },
   { id: 'overpass_abutment', file: 'roads/overpass_abutment.glb', category: 'road', build: buildOverpassAbutment },
   {
@@ -107,6 +107,7 @@ function compile(def) {
       shape: 'box',
       size: (c.size || [c.w, c.h, c.d]).map(round),
       offset: (c.offset || [c.x, c.y, c.z]).map(round),
+      ...(c.rotationY !== undefined ? { rotationY: round(c.rotationY) } : {}),
     })),
     ...(built.doorCollider
       ? {

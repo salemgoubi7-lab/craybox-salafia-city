@@ -10,16 +10,19 @@ const outFile = path.resolve(__dirname, '../public/maps/southeast_layout.json');
 
 const TILE = 16;
 const AVENUE_NORTH_Z = 104; // north edge of the avenue asphalt
-const AVENUE_SOUTH_Z = -248; // south edge, where the cul-de-sac neck starts
-const CULDESAC_Z = AVENUE_SOUTH_Z; // prefab origin (local z = 0 at its north edge)
-const CULDESAC_CENTRE_Z = CULDESAC_Z - 12; // bulb centre C = (0, -260)
-const CULDESAC_RADIUS = 14.5; // bulb asphalt radius (12 m disc + 2.5 m sidewalk ring)
+const CULDESAC_MOUTH_Z = -232; // south edge of the avenue = cul-de-sac prefab pivot
+const CULDESAC_CENTRE_Z = -260; // bulb centre C = (0, -260), 28 m south of the mouth
+const CULDESAC_ASPHALT_R = 28; // 56 m drift disc
+const CULDESAC_RING = 2.5; // sidewalk ring width
+const CULDESAC_OUTER_R = CULDESAC_ASPHALT_R + CULDESAC_RING; // 30.5 m outer curb
 
-const BRIDGE_Z = -140;
+const BRIDGE_Z = -210;
 const BRIDGE_DECK_Y = 6.5; // deck underside: piers reach exactly to ground Y = 0
 const BRIDGE_MODULE = 30;
 const BRIDGE_SEGMENT_X = [-75, -45, -15, 15, 45, 75];
 const BRIDGE_ABUTMENT_X = [-93, 93]; // 6 m deep blocks, inner faces flush at X = ±90
+const BRIDGE_HALF_LENGTH = 90; // deck spans X ∈ [-90, +90]
+const BRIDGE_HALF_WIDTH = 6; // 12 m deck => footprint Z ∈ [-216, -204]
 
 const round = (v) => Math.round(v * 1000) / 1000;
 const rad = (deg) => (deg * Math.PI) / 180;
@@ -43,9 +46,13 @@ const toWorld = (origin, rotationYdeg, local) => {
 /** Polar placement around the cul-de-sac centre (0, CULDESAC_CENTRE_Z). */
 const aroundCentre = (phiDeg, r) => [round(r * Math.cos(rad(phiDeg))), 0, round(CULDESAC_CENTRE_Z + r * Math.sin(rad(phiDeg)))];
 
+/** True when a footprint of half size (hx, hz) at (x, z) touches the overpass box. */
+const inBridgeFootprint = (x, z, hx = 0, hz = 0) =>
+  Math.abs(x) <= BRIDGE_HALF_LENGTH + hx && Math.abs(z - BRIDGE_Z) <= BRIDGE_HALF_WIDTH + hz;
+
 /* ------------------------------------------------------------------- avenue */
 const tiles = [];
-for (let z = AVENUE_NORTH_Z - TILE / 2; z >= AVENUE_SOUTH_Z + TILE / 2; z -= TILE) {
+for (let z = AVENUE_NORTH_Z - TILE / 2; z >= CULDESAC_MOUTH_Z + TILE / 2; z -= TILE) {
   tiles.push(z);
   add({
     id: `avenue_${String(tiles.length).padStart(2, '0')}`,
@@ -59,22 +66,23 @@ for (let z = AVENUE_NORTH_Z - TILE / 2; z >= AVENUE_SOUTH_Z + TILE / 2; z -= TIL
 
 add({
   id: 'culdesac_01',
-  prefab: 'avenue_culdesac_16m',
-  position: [0, 0, CULDESAC_Z],
+  prefab: 'avenue_culdesac_60m',
+  position: [0, 0, CULDESAC_MOUTH_Z],
   rotationY: 0,
   category: 'road',
-  tags: ['road', 'culdesac'],
+  tags: ['road', 'culdesac', 'plaza'],
   meta: {
     centreX: 0,
     centreZ: CULDESAC_CENTRE_Z,
-    radius: CULDESAC_RADIUS,
+    radius: CULDESAC_ASPHALT_R,
+    outerRadius: CULDESAC_OUTER_R,
     entranceAxis: '+Z',
-    southRimZ: round(CULDESAC_CENTRE_Z - CULDESAC_RADIUS),
+    southRimZ: round(CULDESAC_CENTRE_Z - CULDESAC_OUTER_R),
   },
 });
 
 /* ------------------------------------------------------- overpass bridge */
-// Modular 30 m deck modules tiled end to end along world X at Z = -140. Each module
+// Modular 30 m deck modules tiled end to end along world X at Z = -210. Each module
 // carries one mid-span pier bent, so pier cadence equals module cadence and no pier
 // (or pier collider) ever lands inside the avenue corridor |X| <= 8.
 BRIDGE_SEGMENT_X.forEach((x, index) => {
@@ -112,19 +120,23 @@ BRIDGE_ABUTMENT_X.forEach((x, index) => {
 
 /* --------------------------------------------------- avenue-facing houses */
 // rotationY: 90 => front facade faces west (east-side lots), 270 => faces east.
+// Lots keep clear of the overpass footprint (Z ∈ [-216, -204]) and of the plaza ring.
 const HOUSES = [
   { prefab: 'house_blue_2story_open', position: [24, 0, -28], rotationY: 90, id: 'house_blue' },
   { prefab: 'house_gray_open', position: [24, 0, -90], rotationY: 90, id: 'house_gray_east' },
-  { prefab: 'house_beige_open', position: [24, 0, -180], rotationY: 90, id: 'house_beige_east' },
-  { prefab: 'house_pink_open', position: [24, 0, -210], rotationY: 90, id: 'house_pink_east' },
+  { prefab: 'house_beige_open', position: [24, 0, -140], rotationY: 90, id: 'house_beige_east' },
+  { prefab: 'house_pink_open', position: [24, 0, -180], rotationY: 90, id: 'house_pink_east' },
   { prefab: 'house_pink_open', position: [-24, 0, -12], rotationY: 270, id: 'house_pink' },
   { prefab: 'house_beige_open', position: [-24, 0, -65], rotationY: 270, id: 'house_beige' },
   { prefab: 'house_gray_open', position: [-24, 0, -90], rotationY: 270, id: 'house_gray' },
-  { prefab: 'house_gray_open', position: [-24, 0, -180], rotationY: 270, id: 'house_gray_west' },
-  { prefab: 'house_beige_open', position: [-24, 0, -210], rotationY: 270, id: 'house_beige_west' },
+  { prefab: 'house_gray_open', position: [-24, 0, -140], rotationY: 270, id: 'house_gray_west' },
+  { prefab: 'house_beige_open', position: [-24, 0, -180], rotationY: 270, id: 'house_beige_west' },
 ];
 
 for (const house of HOUSES) {
+  if (inBridgeFootprint(house.position[0], house.position[2], 8, 10)) {
+    throw new Error(`avenue house ${house.id} intersects the overpass footprint`);
+  }
   add({ ...house, category: 'house', tags: ['house', 'landmark'], shadow: true });
 }
 
@@ -139,10 +151,11 @@ add({
 });
 
 /* ------------------------------------------- cul-de-sac houses (Z = -260) */
-// Six lots on the southern / eastern / western arc at R = 40 m, every 48° and mirrored
-// about the south axis (270°). The +Z entrance wedge (60°..120°) stays clear, the front
-// facade (local -Z) faces the cul-de-sac centre, so rotationY = 90 - phi.
-const CULDESAC_R = 40;
+// Six lots at R = 50 m, mirrored about the south axis (270°) with 48° between neighbours.
+// The +Z entrance wedge stays completely clear (houses start 30° off the throat axis),
+// the front facade (local -Z) faces the plaza centre, so rotationY = 90 - phi. Every lot
+// also stays south of the overpass footprint (Z ∈ [-216, -204]) at this radius.
+const CULDESAC_HOUSE_R = 50;
 const CULDESAC_HOUSES = [
   { phi: 30, prefab: 'house_pink_open' },
   { phi: 150, prefab: 'house_beige_open' },
@@ -151,7 +164,7 @@ const CULDESAC_HOUSES = [
   { phi: 294, prefab: 'house_blue_2story_open' },
   { phi: 342, prefab: 'house_beige_open' },
 ].map((house, index) => {
-  const position = aroundCentre(house.phi, CULDESAC_R);
+  const position = aroundCentre(house.phi, CULDESAC_HOUSE_R);
   return {
     ...house,
     index,
@@ -170,36 +183,19 @@ for (const house of CULDESAC_HOUSES) {
     category: 'house',
     tags: ['house', 'landmark', 'culdesac'],
     shadow: true,
-    meta: { phiDeg: house.phi, radius: CULDESAC_R, facesCentre: 1 },
+    meta: { phiDeg: house.phi, radius: CULDESAC_HOUSE_R, facesCentre: 1 },
   });
 }
 
 /* --------------------------------------------------------------- street props */
-const BRIDGE_CLEAR_HALF_Z = 13; // palms this close to the deck would pierce it
-const nearBridge = (z) => Math.abs(z - BRIDGE_Z) < BRIDGE_CLEAR_HALF_Z;
-
-// palms every 18 m along both sidewalk edges, staggered by 9 m
-for (const side of [-1, 1]) {
-  const start = side > 0 ? 96 : 87;
-  let index = 0;
-  for (let z = start; z >= -226; z -= 18) {
-    if (nearBridge(z)) continue;
-    add({
-      prefab: 'palm_tree',
-      position: [side * 12.2, 0, z],
-      rotationY: (index * 47) % 360,
-      category: 'prop',
-      instanced: true,
-      tags: ['palm'],
-      shadow: false,
-    });
-    index += 1;
-  }
-}
+// Palms and bushes were removed from the district on request; only fences, lamps,
+// hydrants and bins remain. Nothing is placed inside the overpass footprint or on the
+// plaza asphalt, and every lot keeps its walkway and driveway clear.
 
 // street lamps every 30 m, arm pointing at the roadway
 for (const side of [-1, 1]) {
-  for (let z = 90; z >= -230; z -= 30) {
+  for (let z = 90; z >= -180; z -= 30) {
+    if (inBridgeFootprint(side * 11.3, z, 0.5, 0.5)) continue;
     add({
       prefab: 'street_lamp',
       position: [side * 11.3, 0, z],
@@ -264,27 +260,6 @@ for (const house of HOUSES) {
   }
 }
 
-// bushes hugging the porches
-for (const house of HOUSES) {
-  const spots = [
-    [-5.6, -7.4, 1.0],
-    [1.9, -6.6, 0.85],
-    [-8.2, -2.6, 0.9],
-  ];
-  for (const [lx, lz, scale] of spots) {
-    add({
-      prefab: 'bush',
-      position: toWorld(house.position, house.rotationY, [lx, 0, lz]),
-      rotationY: 0,
-      scale,
-      category: 'prop',
-      instanced: true,
-      tags: ['bush'],
-      shadow: false,
-    });
-  }
-}
-
 // bins beside the blue house, exactly like the reference street view
 for (const [lx, lz] of [
   [6.6, -5.6],
@@ -304,7 +279,7 @@ for (const [lx, lz] of [
 
 /* ----------------------------------------- cul-de-sac perimeter props */
 // Yard furniture is expressed in each lot's local frame so it always lands inside the
-// 24 x 25 m grass yard, clear of the porch walkway (local x = 0 .. -5) and the driveway.
+// yard, clear of the porch walkway (local x = 0 .. -5) and the driveway.
 for (const house of CULDESAC_HOUSES) {
   const origin = house.position;
   const rot = house.rotationY;
@@ -350,66 +325,13 @@ for (const house of CULDESAC_HOUSES) {
       shadow: false,
     });
   }
-
-  // palms on the front yard corners, clear of the door path
-  for (const sx of [-1, 1]) {
-    add({
-      prefab: 'palm_tree',
-      position: toWorld(origin, rot, [sx * 11, 0, -11]),
-      rotationY: (house.index * 53 + (sx > 0 ? 17 : 31)) % 360,
-      category: 'prop',
-      instanced: true,
-      tags: ['palm', 'culdesac'],
-      shadow: false,
-    });
-  }
-
-  // porch bushes
-  for (const sx of [-1, 1]) {
-    add({
-      prefab: 'bush',
-      position: toWorld(origin, rot, [sx * 6.5, 0, -9.5]),
-      rotationY: 0,
-      scale: 0.9,
-      category: 'prop',
-      instanced: true,
-      tags: ['bush', 'culdesac'],
-      shadow: false,
-    });
-  }
 }
 
-// rim palms sit between lots so no door path or driveway is blocked
-for (const phi of [6, 174, 222, 270, 318]) {
-  add({
-    prefab: 'palm_tree',
-    position: aroundCentre(phi, 21),
-    rotationY: (phi * 7) % 360,
-    category: 'prop',
-    instanced: true,
-    tags: ['palm', 'culdesac'],
-    shadow: false,
-  });
-}
-
-// palms flanking the cul-de-sac entrance, just outside the avenue sidewalk
-for (const side of [-1, 1]) {
-  add({
-    prefab: 'palm_tree',
-    position: [side * 12.5, 0, -242],
-    rotationY: side > 0 ? 113 : 247,
-    category: 'prop',
-    instanced: true,
-    tags: ['palm', 'culdesac'],
-    shadow: false,
-  });
-}
-
-// cul-de-sac lamps on the sidewalk rim, arms pointing at the bulb
-for (const phi of [210, 270, 330]) {
+// plaza lamps on the grass verge just outside the sidewalk ring, arms pointing inwards
+for (const phi of [210, 250, 290, 330]) {
   add({
     prefab: 'street_lamp',
-    position: aroundCentre(phi, 18.5),
+    position: aroundCentre(phi, CULDESAC_OUTER_R + 1.6),
     rotationY: round(((90 - phi) % 360 + 360) % 360),
     category: 'prop',
     instanced: true,
@@ -418,11 +340,11 @@ for (const phi of [210, 270, 330]) {
   });
 }
 
-// entrance lamps continue the avenue cadence to the bulb
+// entrance lamps continue the avenue cadence to the plaza mouth
 for (const side of [-1, 1]) {
   add({
     prefab: 'street_lamp',
-    position: [side * 11.3, 0, -240],
+    position: [side * 11.3, 0, -226],
     rotationY: side > 0 ? 90 : 270,
     category: 'prop',
     instanced: true,
@@ -449,11 +371,11 @@ for (const [dx, dz] of [
   });
 }
 
-// hydrant on the cul-de-sac entrance verge
+// hydrant on the plaza entrance verge, outside the sidewalk ring
 add({
   id: 'hydrant_culdesac',
   prefab: 'fire_hydrant',
-  position: [11.5, 0, -243.5],
+  position: [11.5, 0, -228.5],
   rotationY: 0,
   category: 'prop',
   tags: ['hydrant', 'culdesac'],
@@ -474,7 +396,7 @@ const layout = {
   roadAxis: {
     avenue: 'X=0',
     fromZ: AVENUE_NORTH_Z,
-    toZ: AVENUE_SOUTH_Z,
+    toZ: CULDESAC_MOUTH_Z,
     tiles: tiles.length,
     culdesacCentreZ: CULDESAC_CENTRE_Z,
   },
@@ -487,12 +409,25 @@ const layout = {
     segmentX: BRIDGE_SEGMENT_X,
     abutmentX: BRIDGE_ABUTMENT_X,
     avenueClearanceHalfWidth: 8,
+    footprint: {
+      x: [-BRIDGE_HALF_LENGTH, BRIDGE_HALF_LENGTH],
+      z: [BRIDGE_Z - BRIDGE_HALF_WIDTH, BRIDGE_Z + BRIDGE_HALF_WIDTH],
+    },
   },
   culdesac: {
     centre: [0, 0, CULDESAC_CENTRE_Z],
-    radius: CULDESAC_RADIUS,
-    houseRadius: CULDESAC_R,
+    mouthZ: CULDESAC_MOUTH_Z,
+    radius: CULDESAC_ASPHALT_R,
+    outerRadius: CULDESAC_OUTER_R,
+    houseRadius: CULDESAC_HOUSE_R,
     houseAngles: CULDESAC_HOUSES.map((h) => h.phi),
+  },
+  terrain: {
+    type: 'grass',
+    groundY: 0,
+    roadLift: 0.02,
+    sidewalkTop: 0.18,
+    chunkAligned: 250,
   },
   preservedAnchors: {
     player: [0, 1.2, 0],
