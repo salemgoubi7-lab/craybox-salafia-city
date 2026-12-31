@@ -249,6 +249,16 @@ for (const rel of deterministicFiles) {
   }
 }
 
+/* ------------------------------------------------- restart duplication guard */
+// restartScenario() re-runs spawnEntities(), so load() must refuse a second pass.
+const prefabManagerSource = fs.readFileSync(path.join(root, 'src/ts/world/prefabs/PrefabManager.ts'), 'utf8');
+if (!/private\s+instantiated\s*=\s*false/.test(prefabManagerSource)) {
+  errors.push('PrefabManager lost its `instantiated` flag: a restart would build the district twice');
+}
+if (!/if\s*\(this\.disposed\s*\|\|\s*this\.loading\s*\|\|\s*this\.instantiated\)/.test(prefabManagerSource)) {
+  errors.push('PrefabManager.load() lost its re-entry guard: restarting would duplicate houses, bodies, doors and garages');
+}
+
 /* ------------------------------------------------------------- overpass bridge */
 const bridge = layout.bridge || {};
 const segments = layout.instances
@@ -397,10 +407,17 @@ else {
   }
 }
 
-// no palm_tree / bush instances remain anywhere in the district
-for (const banned of ['palm_tree', 'bush']) {
+// background hills stay gone; bushes are back as gap dressing and must stay deterministic
+for (const banned of ['palm_tree', 'hill_large', 'hill_medium', 'hill_small']) {
   const found = layout.instances.filter((i) => i.prefab === banned);
   if (found.length) errors.push(`${found.length} ${banned} instances must be removed from the layout`);
+}
+const bushes = layout.instances.filter((i) => i.prefab === 'bush');
+if (bushes.length < 20) errors.push(`only ${bushes.length} bushes fill the gaps, expected at least 20`);
+for (const b of bushes) {
+  if (!b.instanced) errors.push(`bush ${b.id} must be instanced`);
+  if (b.scale === undefined) errors.push(`bush ${b.id} has no deterministic scale`);
+  if (Math.abs(b.position[0]) < 8.6 && b.position[2] > -230) errors.push(`bush ${b.id} sits on the avenue roadway`);
 }
 
 // avenue tiles must reach the cul-de-sac neck without gaps
@@ -903,7 +920,7 @@ for (const inst of layout.instances) {
   inventory.set(inst.prefab, row);
 }
 // flat paving and background terrain are ground cover: they need no body of their own
-const NO_COLLIDER_OK = new Set(['driveway_pad', 'parking_pad', 'dump_patch', 'dirt_path', 'walkway_pad']);
+const NO_COLLIDER_OK = new Set(['driveway_pad', 'parking_pad', 'dump_patch', 'dirt_path', 'walkway_pad', 'bush']);
 for (const row of inventory.values()) {
   if (row.nodes < 1 || row.triangles < 1) errors.push(`prefab ${row.id} has no renderable node`);
   const prefab = byId.get(row.id);

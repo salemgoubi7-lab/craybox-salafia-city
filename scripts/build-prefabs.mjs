@@ -25,6 +25,7 @@ import {
 } from './prefabs/houses.mjs';
 import {
   buildBench,
+  buildBush,
   buildChainFence,
   buildFireHydrant,
   buildPalmShort,
@@ -101,6 +102,7 @@ const PREFABS = [
   { id: 'fire_hydrant', file: 'props/fire_hydrant.glb', category: 'prop', build: buildFireHydrant },
   { id: 'trash_bin', file: 'props/trash_bin.glb', category: 'prop', build: buildTrashBin },
   { id: 'bench', file: 'props/bench.glb', category: 'prop', build: buildBench },
+  { id: 'bush', file: 'props/bush.glb', category: 'prop', build: buildBush },
   { decal: true, id: 'parking_pad', file: 'lots/parking_pad.glb', category: 'prop', build: buildParkingPad },
   { decal: true, id: 'walkway_pad', file: 'lots/walkway_pad.glb', category: 'prop', build: buildWalkwayPad },
   { decal: true, id: 'dirt_path', file: 'lots/dirt_path.glb', category: 'prop', build: buildDirtPath },

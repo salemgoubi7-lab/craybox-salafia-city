@@ -9,10 +9,10 @@
     "metallicFactor": 0
   },
   "totals": {
-    "prefabs": 32,
-    "bytes": 1653664,
-    "triangles": 25624,
-    "vertices": 51442
+    "prefabs": 33,
+    "bytes": 1662120,
+    "triangles": 25720,
+    "vertices": 51682
   },
   "prefabs": [
     {
@@ -7202,6 +7202,34 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bush",
+      "file": "props/bush.glb",
+      "category": "prop",
+      "pivot": "bottom_center",
+      "bbox": [
+        1.745,
+        1.477,
+        1.7
+      ],
+      "bboxMin": [
+        -0.88,
+        -0.173,
+        -0.84
+      ],
+      "bboxMax": [
+        0.865,
+        1.304,
+        0.86
+      ],
+      "nodes": [
+        "Bush"
+      ],
+      "triangles": 96,
+      "vertices": 240,
+      "bytes": 8456,
+      "colliders": []
     },
     {
       "id": "parking_pad",

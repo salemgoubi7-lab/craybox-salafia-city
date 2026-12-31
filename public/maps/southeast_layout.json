@@ -126,15 +126,15 @@
   },
   "generatedBy": "scripts/build-layout.mjs",
   "stats": {
-    "instances": 474,
+    "instances": 499,
     "roads": 30,
     "houses": 15,
     "culdesacHouses": 6,
     "garages": 1,
     "buildings": 1,
     "doors": 16,
-    "props": 427,
-    "instancedProps": 411,
+    "props": 452,
+    "instancedProps": 436,
     "palms": 89,
     "bridgeSegments": 6,
     "driveways": 15,
@@ -6088,6 +6088,42 @@
       "shadow": false
     },
     {
+      "id": "bush_001",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -172.35
+      ],
+      "rotationY": 47,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_002",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -147.65
+      ],
+      "rotationY": 94,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
       "id": "gap_walkway_w_2",
       "prefab": "walkway_pad",
       "position": [
@@ -6230,6 +6266,42 @@
       "shadow": false
     },
     {
+      "id": "bush_003",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -132.35
+      ],
+      "rotationY": 141,
+      "scale": 1.03,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_004",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -97.65
+      ],
+      "rotationY": 188,
+      "scale": 1.09,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
       "id": "gap_walkway_w_3",
       "prefab": "walkway_pad",
       "position": [
@@ -6260,6 +6332,42 @@
       "tags": [
         "gap",
         "bin"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_005",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -82.35
+      ],
+      "rotationY": 235,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_006",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -72.65
+      ],
+      "rotationY": 282,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
       ],
       "shadow": false
     },
@@ -6424,6 +6532,42 @@
       "shadow": false
     },
     {
+      "id": "bush_007",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -57.35
+      ],
+      "rotationY": 329,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_008",
+      "prefab": "bush",
+      "position": [
+        -16.5,
+        0,
+        -19.65
+      ],
+      "rotationY": 16,
+      "scale": 1.03,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
       "id": "gap_walkway_e_1",
       "prefab": "walkway_pad",
       "position": [
@@ -6508,6 +6652,42 @@
       "tags": [
         "gap",
         "hydrant"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_009",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -172.35
+      ],
+      "rotationY": 63,
+      "scale": 1.09,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_010",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -147.65
+      ],
+      "rotationY": 110,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
       ],
       "shadow": false
     },
@@ -6650,6 +6830,42 @@
       "tags": [
         "gap",
         "bin"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_011",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -132.35
+      ],
+      "rotationY": 157,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_012",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -97.65
+      ],
+      "rotationY": 204,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
       ],
       "shadow": false
     },
@@ -6846,6 +7062,240 @@
       "tags": [
         "gap",
         "hydrant"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_013",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -82.35
+      ],
+      "rotationY": 251,
+      "scale": 1.03,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_014",
+      "prefab": "bush",
+      "position": [
+        16.5,
+        0,
+        -35.65
+      ],
+      "rotationY": 298,
+      "scale": 1.09,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_015",
+      "prefab": "bush",
+      "position": [
+        24.687,
+        0,
+        -226.021
+      ],
+      "rotationY": 345,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_016",
+      "prefab": "bush",
+      "position": [
+        -41.77,
+        0,
+        -255.61
+      ],
+      "rotationY": 32,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_017",
+      "prefab": "bush",
+      "position": [
+        -31.212,
+        0,
+        -288.103
+      ],
+      "rotationY": 79,
+      "scale": 1.09,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_018",
+      "prefab": "bush",
+      "position": [
+        0,
+        0,
+        -302
+      ],
+      "rotationY": 126,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_019",
+      "prefab": "bush",
+      "position": [
+        31.212,
+        0,
+        -288.103
+      ],
+      "rotationY": 173,
+      "scale": 1.03,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_020",
+      "prefab": "bush",
+      "position": [
+        41.77,
+        0,
+        -255.61
+      ],
+      "rotationY": 220,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_021",
+      "prefab": "bush",
+      "position": [
+        19.2,
+        0,
+        31.4
+      ],
+      "rotationY": 267,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_022",
+      "prefab": "bush",
+      "position": [
+        19.4,
+        0,
+        39.6
+      ],
+      "rotationY": 314,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_023",
+      "prefab": "bush",
+      "position": [
+        38.6,
+        0,
+        -96.2
+      ],
+      "rotationY": 1,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_024",
+      "prefab": "bush",
+      "position": [
+        52.4,
+        0,
+        -99.4
+      ],
+      "rotationY": 48,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_025",
+      "prefab": "bush",
+      "position": [
+        52.6,
+        0,
+        -106.2
+      ],
+      "rotationY": 95,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
       ],
       "shadow": false
     },

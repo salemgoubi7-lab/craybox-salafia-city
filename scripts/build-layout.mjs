@@ -208,9 +208,9 @@ for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
 }
 
 /* --------------------------------------------------------------- street props */
-// Palms and bushes were removed from the district on request; only fences, lamps,
-// hydrants and bins remain. Nothing is placed inside the overpass footprint or on the
-// plaza asphalt, and every lot keeps its walkway and driveway clear.
+// Fences, lamps, hydrants and bins line the avenue; bushes are added further below.
+// Nothing is placed inside the overpass footprint or on the plaza asphalt, and every
+// lot keeps its walkway and driveway clear.
 
 // street lamps every 30 m, arm pointing at the roadway
 for (const side of [-1, 1]) {
@@ -566,6 +566,26 @@ DUMP_FENCE.forEach(([x, z, rotationY], index) => {
   });
 });
 
+/* ------------------------------------------------------------------ bushes */
+// Soft vegetation that breaks up the bare lawn. Position, yaw and scale all come from a
+// running counter, so the district is identical on every build (no Math.random anywhere).
+let bushSeq = 0;
+function addBush(x, z, scaleHint = 0) {
+  bushSeq += 1;
+  const scale = round(0.85 + (((bushSeq * 11 + scaleHint) % 5) * 0.06));
+  add({
+    id: `bush_${String(bushSeq).padStart(3, '0')}`,
+    prefab: 'bush',
+    position: [round(x), 0, round(z)],
+    rotationY: (bushSeq * 47) % 360,
+    scale,
+    category: 'prop',
+    instanced: true,
+    tags: ['bush', 'vegetation'],
+    shadow: false,
+  });
+}
+
 /* ------------------------------------------- inter-house gap dressing (Task 5) */
 // Every pair of neighbouring houses gets: a side walkway pad at the street end of the
 // gap, a completed street-side fence with a 2.9 m gate on the walkway, and one bin or
@@ -619,8 +639,25 @@ for (const side of [-1, 1]) {
       tags: ['gap', furniture === 'trash_bin' ? 'bin' : 'hydrant'],
       shadow: false,
     });
+    // two bushes on the side-yard strip between the street fence and the house corner
+    for (const z of [za + 1.6, zb - 1.6]) {
+      addBush(side * 16.5, z);
+    }
   });
 }
+
+// one bush midway between neighbouring cul-de-sac lots, on the lawn outside the driveways
+for (const house of CULDESAC_HOUSES) {
+  const [x, , z] = aroundCentre(house.phi + 24, 42);
+  addBush(x, z, house.index);
+}
+
+// store forecourt edges and the dump lot perimeter
+addBush(19.2, 31.4);
+addBush(19.4, 39.6);
+addBush(38.6, -96.2, 2);
+addBush(52.4, -99.4, 3);
+addBush(52.6, -106.2, 1);
 
 /* ------------------------------------------------- short light palms (2026 pass) */
 // Deterministic placement in three bands: avenue verge (every 26 m), plaza rim, and each

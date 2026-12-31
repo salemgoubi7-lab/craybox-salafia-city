@@ -1,6 +1,6 @@
 // STEP 2.7 — street props (palms, fences, lamps, hydrant, bin).
 import { Buf, mix } from './glb.mjs';
-import { C, chainFence, fireHydrant, shortPalm, streetLamp, trashBin, woodFence } from './geomkit.mjs';
+import { C, bush, chainFence, fireHydrant, shortPalm, streetLamp, trashBin, woodFence } from './geomkit.mjs';
 
 const BLACK = [0, 0, 0];
 const hex = (h) => [
@@ -114,4 +114,21 @@ export function buildWalkwayPad() {
     buf.boxMinMax(-0.7, 0.031, i * 1.0 - 0.03, 0.7, 0.045, i * 1.0 + 0.03, mix(C.sidewalk, BLACK, 0.12));
   }
   return { nodes: [{ name: 'WalkwayPad', buf }], colliders: [], notes: 'flat paving, walkable' };
+}
+
+/**
+ * Low garden bush: three faceted blobs, 1.9 m wide and 1.25 m tall at scale 1. Soft
+ * vegetation, so no collider — the player walks through it and no body is wasted.
+ */
+export function buildBush() {
+  const buf = new Buf();
+  // four blobs stacked and offset so the silhouette reads as foliage, not a green rock
+  bush(buf, { x: 0, y: 0, z: 0, r: 0.84 });
+  bush(buf, { x: -0.36, y: 0.44, z: 0.26, r: 0.6, color: mix(C.palm_leaf, BLACK, 0.12) });
+  bush(buf, { x: 0.38, y: 0.4, z: -0.24, r: 0.56, color: mix(C.palm_leaf, BLACK, 0.2) });
+  bush(buf, { x: 0.04, y: 0.72, z: 0.02, r: 0.46, color: mix(C.palm_leaf, BLACK, 0.06) });
+  return {
+    nodes: [{ name: 'Bush', buf }],
+    colliders: [],
+  };
 }
