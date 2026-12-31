@@ -97,6 +97,10 @@ export class Character extends THREE.Object3D implements IWorldEntity
 	public stepHeight: number = 0.26;
 	public stepProbeDistance: number = 0.42;
 	public stepOffsetY: number = 0;
+	/** True while the step probe is riding a stair tread (bodies flagged by PrefabManager). */
+	public stepIsStair: boolean = false;
+	/** True while the feet stand on a stair body; exposed for QA and the HUD. */
+	public onStairs: boolean = false;
 	private stepRayResult: CANNON.RaycastResult = new CANNON.RaycastResult();
 	private stepTargetY: number = -Infinity;
 	public contactShadow: ContactShadow;
@@ -871,6 +875,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 	public stepProbe(): void
 	{
 		this.stepTargetY = -Infinity;
+		this.stepIsStair = false;
 		if (!this.rayHasHit) return;
 
 		const body = this.characterCapsule.body;
@@ -902,6 +907,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 		const rise = this.stepRayResult.hitPointWorld.y - this.rayResult.hitPointWorld.y;
 		if (rise > 0.02 && rise <= this.stepHeight) {
 			this.stepTargetY = this.stepRayResult.hitPointWorld.y;
+			this.stepIsStair = (this.stepRayResult.body as any)?.isStair === true;
 		}
 	}
 
@@ -984,7 +990,12 @@ export class Character extends THREE.Object3D implements IWorldEntity
 			const stepRise = character.stepTargetY > groundY
 				? Math.min(character.stepTargetY - groundY, character.stepHeight)
 				: 0;
-			const climb = stepRise > character.stepOffsetY ? 0.45 : 0.9;
+			character.onStairs = (character.rayResult.body as any)?.isStair === true || character.stepIsStair;
+			// Stairs rise a touch faster (the capsule must never sink into the next tread) and
+			// descend softer, so a whole flight reads as one smooth slope instead of steps.
+			const climb = stepRise > character.stepOffsetY
+				? character.stepIsStair ? 0.5 : 0.45
+				: character.stepIsStair ? 0.65 : 0.9;
 			character.stepOffsetY += (stepRise - character.stepOffsetY) * climb;
 			if (character.stepOffsetY < 0.001) character.stepOffsetY = 0;
 			body.position.y = groundY + character.rayCastLength + character.stepOffsetY + (_charNewVel.y / character.world.physicsFrameRate);

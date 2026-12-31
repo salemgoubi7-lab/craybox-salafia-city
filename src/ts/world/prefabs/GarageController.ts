@@ -4,6 +4,7 @@ import { IUpdatable } from '../../interfaces/IUpdatable';
 import { World } from '../../world/World';
 import { PrefabDoorDef } from './PrefabTypes';
 import { GarageAudio } from './GarageAudio';
+import { Interactable } from './Interactable';
 
 export type GarageState = 'closed' | 'opening' | 'open' | 'closing';
 
@@ -16,7 +17,7 @@ const INTERACT_RADIUS = 4.5;
  * "GarageDoor" node (bottom-edge pivot: rises and tilts up into a canopy) and
  * toggles a dedicated Cannon.js Box collider so a car can drive in only when open.
  */
-export class GarageController implements IUpdatable {
+export class GarageController implements IUpdatable, Interactable {
 	public updateOrder: number = 4;
 	public readonly instanceId: string;
 
@@ -71,8 +72,34 @@ export class GarageController implements IUpdatable {
 		return this.state === 'closed' || this.state === 'closing';
 	}
 
+	public get id(): string {
+
+		return `${this.instanceId}:garage`;
+
+	}
+
+
+	public readonly promptKind = 'garage' as const;
+
+
 	public get actionLabel(): string {
+
 		return this.isOpen ? 'إغلاق الجراج' : 'فتح الجراج';
+
+	}
+
+
+	public isAvailable(): boolean {
+
+		return true;
+
+	}
+
+
+	public activate(): void {
+
+		this.toggle();
+
 	}
 
 	public getState(): GarageState {

@@ -1,6 +1,13 @@
-// STEP 2.7 — street props (palms, fences, lamps, hydrant, bin) + background terrain.
-import { Buf } from './glb.mjs';
-import { chainFence, fireHydrant, hill, shortPalm, streetLamp, trashBin, woodFence } from './geomkit.mjs';
+// STEP 2.7 — street props (palms, fences, lamps, hydrant, bin).
+import { Buf, mix } from './glb.mjs';
+import { C, chainFence, fireHydrant, shortPalm, streetLamp, trashBin, woodFence } from './geomkit.mjs';
+
+const BLACK = [0, 0, 0];
+const hex = (h) => [
+  parseInt(h.slice(1, 3), 16) / 255,
+  parseInt(h.slice(3, 5), 16) / 255,
+  parseInt(h.slice(5, 7), 16) / 255,
+];
 
 /**
  * Short light palm: 4.5 m trunk, 5.28 m overall at scale 1; layout scales 0.82-1.0
@@ -16,25 +23,6 @@ export function buildPalmShort() {
       { name: 'trunk_high', size: [0.42, 2.5, 0.42], offset: [0.42, 3.75, 0] },
     ],
   };
-}
-
-/** Background hills — visual only, no colliders, placed around the map perimeter. */
-export function buildHillLarge() {
-  const buf = new Buf();
-  hill(buf, { radius: 110, height: 15, seg: 11, seed: 3 });
-  return { nodes: [{ name: 'HillLarge', buf }], colliders: [], notes: 'background terrain, no colliders' };
-}
-
-export function buildHillMedium() {
-  const buf = new Buf();
-  hill(buf, { radius: 80, height: 10, seg: 9, seed: 5 });
-  return { nodes: [{ name: 'HillMedium', buf }], colliders: [], notes: 'background terrain, no colliders' };
-}
-
-export function buildHillSmall() {
-  const buf = new Buf();
-  hill(buf, { radius: 58, height: 7, seg: 8, seed: 9 });
-  return { nodes: [{ name: 'HillSmall', buf }], colliders: [], notes: 'background terrain, no colliders' };
 }
 
 export function buildWoodFence() {
@@ -84,4 +72,46 @@ export function buildTrashBin() {
     nodes: [{ name: 'TrashBin', buf }],
     colliders: [{ name: 'body', size: [0.7, 1.05, 0.7], offset: [0, 0.52, 0] }],
   };
+}
+
+/** Park bench for the store forecourt. */
+export function buildBench() {
+  const buf = new Buf();
+  const wood = hex('#8B6A45');
+  const leg = hex('#4A4E52');
+  for (let i = 0; i < 3; i += 1) {
+    buf.boxMinMax(-0.9, 0.42 + i * 0.02, -0.22 + i * 0.17, 0.9, 0.48 + i * 0.02, -0.1 + i * 0.17, wood);
+  }
+  for (let i = 0; i < 3; i += 1) {
+    buf.boxMinMax(-0.9, 0.62 + i * 0.16, 0.2, 0.9, 0.72 + i * 0.16, 0.26, wood);
+  }
+  for (const sx of [-0.78, 0.78]) {
+    buf.boxMinMax(sx - 0.05, 0, -0.24, sx + 0.05, 0.46, 0.24, leg);
+    buf.boxMinMax(sx - 0.05, 0.46, 0.16, sx + 0.05, 1.1, 0.26, leg);
+  }
+  return {
+    nodes: [{ name: 'Bench', buf }],
+    colliders: [{ name: 'bench', size: [1.9, 0.5, 0.55], offset: [0, 0.25, 0] }],
+  };
+}
+
+/** Painted parking bay (8 x 6 m) with two stall lines. */
+export function buildParkingPad() {
+  const buf = new Buf();
+  buf.boxMinMax(-4, 0, -3, 4, 0.04, 3, hex('#6E6E6A'));
+  for (const x of [-2.6, 0, 2.6]) {
+    buf.boxMinMax(x - 0.06, 0.041, -2.6, x + 0.06, 0.055, 2.6, hex('#E8E4D8'));
+  }
+  buf.boxMinMax(-3.9, 0.041, -2.9, 3.9, 0.055, -2.76, hex('#E8E4D8'));
+  return { nodes: [{ name: 'ParkingPad', buf }], colliders: [], notes: 'painted bays, walkable' };
+}
+
+/** Concrete side walkway strip (1.4 x 8 m) used between neighbouring houses. */
+export function buildWalkwayPad() {
+  const buf = new Buf();
+  buf.boxMinMax(-0.7, 0, -4, 0.7, 0.03, 4, C.sidewalk);
+  for (let i = -3; i <= 3; i += 1) {
+    buf.boxMinMax(-0.7, 0.031, i * 1.0 - 0.03, 0.7, 0.045, i * 1.0 + 0.03, mix(C.sidewalk, BLACK, 0.12));
+  }
+  return { nodes: [{ name: 'WalkwayPad', buf }], colliders: [], notes: 'flat paving, walkable' };
 }

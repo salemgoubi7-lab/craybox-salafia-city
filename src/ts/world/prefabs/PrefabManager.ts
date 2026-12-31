@@ -5,6 +5,8 @@ import { LoadingManager } from '../../core/LoadingManager';
 import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
 import { LayoutInstance, PrefabDef, PrefabManifest, SoutheastLayout } from './PrefabTypes';
 import { GarageController } from './GarageController';
+import { DoorController } from './DoorController';
+import { Interactable, ZoneInteractable } from './Interactable';
 import { getChunkCoord, getChunkKey } from '../ChunkManager';
 
 export const PREFAB_MANIFEST_PATH = 'assets/prefabs/prefabs_manifest.json';
@@ -35,6 +37,9 @@ export interface PrefabStats {
  */
 export class PrefabManager {
 	public readonly garages: GarageController[] = [];
+	public readonly doors: DoorController[] = [];
+	/** Everything the contextual prompt can target: garages, swing doors, fixed zones. */
+	public readonly interactables: Interactable[] = [];
 	public readonly root: THREE.Group = new THREE.Group();
 
 	private world: World;
@@ -48,6 +53,8 @@ export class PrefabManager {
 	private disposed = false;
 	private material: THREE.MeshStandardMaterial;
 	private instancedMaterial: THREE.MeshStandardMaterial;
+	/** One shared transparent glass for every window pane and storefront in the district. */
+	private glassMaterial: THREE.MeshStandardMaterial;
 	/** Fired once every layout instance and collider is in the world. */
 	public onInstancesReady?: () => void;
 
@@ -67,6 +74,19 @@ export class PrefabManager {
 		// USE_INSTANCING. Instanced batches therefore own a private clone.
 		this.instancedMaterial = this.material.clone() as THREE.MeshStandardMaterial;
 		this.instancedMaterial.name = 'cb_lowpoly_instanced';
+		// Panes and storefront glazing share one transparent material. It stays out of the
+		// shadow map so glass never darkens the interior it is meant to light.
+		this.glassMaterial = new THREE.MeshStandardMaterial({
+			name: 'cb_glass',
+			color: 0x88bbdd,
+			transparent: true,
+			opacity: 0.35,
+			roughness: 0.1,
+			metalness: 0.0,
+			depthWrite: false,
+			side: THREE.DoubleSide,
+		});
+		this.glassMaterial.renderOrder = 2;
 		// CSM only rewrites materials it owns; without this the cascade lights sum and the
 		// whole district renders ~2x too bright.
 		if (world.sky && world.sky.csm) {
@@ -143,9 +163,12 @@ export class PrefabManager {
 				const scene = gltf.scene as THREE.Object3D;
 				scene.traverse((child: any) => {
 					if (child.isMesh) {
-						child.material = this.material;
+						// GlassPanes nodes take the shared transparent material, everything else
+						// stays on the single vertex-coloured district material.
+						const isGlass = child.name.startsWith('Glass');
+						child.material = isGlass ? this.glassMaterial : this.material;
 						child.castShadow = false;
-						child.receiveShadow = true;
+						child.receiveShadow = !isGlass;
 					}
 				});
 				this.templates.set(def.id, { def, scene });
@@ -222,6 +245,8 @@ export class PrefabManager {
 
 		this.registerWithChunk(instance, group, bodies);
 		this.spawnGarage(instance, def, object);
+		this.spawnDoors(instance, def, object);
+		this.spawnInteractZone(instance);
 	}
 
 	/**
@@ -419,6 +444,8 @@ export class PrefabManager {
 				body.addShape(new CANNON.Box(half), offset);
 			}
 		}
+		// Stair treads are tagged so Character can smooth the vertical lerp on a flight.
+		if (colliders.some((c) => c.stair)) (body as any).isStair = true;
 		body.computeAABB();
 		this.world.physicsWorld.addBody(body);
 		this.bodies.push(body);
@@ -484,10 +511,84 @@ export class PrefabManager {
 			yaw
 		);
 		this.garages.push(controller);
+		this.interactables.push(controller);
 		this.world.registerUpdatable(controller);
 	}
 
 	/* ------------------------------------------------------------------ dispose */
+
+	/* --------------------------------------------------------------- swing doors */
+
+	/**
+	 * Hinged doors: one Cannon.js box per leaf (solid while closed, collision mask 0 while
+	 * open) plus a DoorController that rotates the exported GLB node around its hinge.
+	 */
+	private spawnDoors(instance: LayoutInstance, def: PrefabDef, object: THREE.Object3D): void {
+		const doorDefs = def.doors;
+		if (!doorDefs || doorDefs.length === 0) return;
+
+		const yaw = (instance.rotationY * Math.PI) / 180;
+		const cos = Math.cos(yaw);
+		const sin = Math.sin(yaw);
+		const toWorld = (offset: [number, number, number]) =>
+			new THREE.Vector3(
+				instance.position[0] + offset[0] * cos + offset[2] * sin,
+				instance.position[1] + offset[1],
+				instance.position[2] - offset[0] * sin + offset[2] * cos
+			);
+
+		for (const doorDef of doorDefs) {
+			let node: THREE.Object3D | null = null;
+			object.traverse((child: THREE.Object3D) => {
+				if (!node && child.name === doorDef.node) node = child;
+			});
+			if (!node) {
+				console.warn(`[PrefabManager] ${instance.id}: door node "${doorDef.node}" not found`);
+				continue;
+			}
+
+			const centre = toWorld(doorDef.collider.offset);
+			const body = new CANNON.Body({ mass: 0, material: getSharedCannonMaterial('prefabMat', 0.4) });
+			body.addShape(
+				new CANNON.Box(
+					new CANNON.Vec3(doorDef.collider.size[0] / 2, doorDef.collider.size[1] / 2, doorDef.collider.size[2] / 2)
+				)
+			);
+			body.position.set(centre.x, centre.y, centre.z);
+			body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
+			body.computeAABB();
+			this.world.physicsWorld.addBody(body);
+			this.bodies.push(body);
+			this.world.chunkManager?.registerPhysicsBody(body, centre.x, centre.z, true);
+
+			const controller = new DoorController(this.world, instance.id, doorDef, node, body, toWorld(doorDef.entrance), centre);
+			this.doors.push(controller);
+			this.interactables.push(controller);
+			this.world.registerUpdatable(controller);
+		}
+	}
+
+	/* -------------------------------------------------- fixed interaction zones */
+
+	/** Store counter / rubbish mound anchors declared in the layout with `meta.interact`. */
+	private spawnInteractZone(instance: LayoutInstance): void {
+		const meta = (instance as any).meta as Record<string, unknown> | undefined;
+		if (!meta || typeof meta.interact !== 'string') return;
+		const kind = meta.interact === 'dump' ? 'dump' : 'shop';
+		const label = typeof meta.label === 'string' ? meta.label : 'تفاعل';
+		const radius = typeof meta.radius === 'number' ? meta.radius : 3.5;
+		const offset = Array.isArray(meta.interactOffset) ? (meta.interactOffset as number[]) : [0, 0, 0];
+
+		const yaw = (instance.rotationY * Math.PI) / 180;
+		const cos = Math.cos(yaw);
+		const sin = Math.sin(yaw);
+		const point = new THREE.Vector3(
+			instance.position[0] + offset[0] * cos + offset[2] * sin,
+			instance.position[1] + (offset[1] ?? 0),
+			instance.position[2] - offset[0] * sin + offset[2] * cos
+		);
+		this.interactables.push(new ZoneInteractable(this.world as any, instance.id, kind, label, point, radius));
+	}
 
 	public dispose(): void {
 		this.disposed = true;
@@ -496,6 +597,12 @@ export class PrefabManager {
 			this.world.unregisterUpdatable(controller);
 		}
 		this.garages.length = 0;
+		for (const door of this.doors) {
+			door.dispose();
+			this.world.unregisterUpdatable(door);
+		}
+		this.doors.length = 0;
+		this.interactables.length = 0;
 
 		for (const body of this.bodies) {
 			if (typeof this.world.physicsWorld.removeBody === 'function') {
@@ -525,5 +632,6 @@ export class PrefabManager {
 		this.templates.clear();
 		this.material.dispose();
 		this.instancedMaterial.dispose();
+		this.glassMaterial.dispose();
 	}
 }

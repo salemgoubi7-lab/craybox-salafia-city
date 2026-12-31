@@ -24,16 +24,29 @@ import {
   buildHouseYellow1Story,
 } from './prefabs/houses.mjs';
 import {
+  buildBench,
   buildChainFence,
   buildFireHydrant,
-  buildHillLarge,
-  buildHillMedium,
-  buildHillSmall,
   buildPalmShort,
+  buildParkingPad,
   buildStreetLamp,
   buildTrashBin,
+  buildWalkwayPad,
   buildWoodFence,
 } from './prefabs/props.mjs';
+import { buildClothingStore } from './prefabs/store.mjs';
+import {
+  buildBarrel,
+  buildBrokenFence,
+  buildCardboardBox,
+  buildCarWreck,
+  buildDirtPath,
+  buildDumpPatch,
+  buildDumpPile,
+  buildDumpster,
+  buildTrashBag,
+  buildTyre,
+} from './prefabs/dump.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../public/assets/prefabs');
@@ -87,9 +100,20 @@ const PREFABS = [
   { id: 'street_lamp', file: 'props/street_lamp.glb', category: 'prop', build: buildStreetLamp },
   { id: 'fire_hydrant', file: 'props/fire_hydrant.glb', category: 'prop', build: buildFireHydrant },
   { id: 'trash_bin', file: 'props/trash_bin.glb', category: 'prop', build: buildTrashBin },
-  { id: 'terrain_hill_large', file: 'terrain/hill_large.glb', category: 'terrain', build: buildHillLarge },
-  { id: 'terrain_hill_medium', file: 'terrain/hill_medium.glb', category: 'terrain', build: buildHillMedium },
-  { id: 'terrain_hill_small', file: 'terrain/hill_small.glb', category: 'terrain', build: buildHillSmall },
+  { id: 'bench', file: 'props/bench.glb', category: 'prop', build: buildBench },
+  { decal: true, id: 'parking_pad', file: 'lots/parking_pad.glb', category: 'prop', build: buildParkingPad },
+  { decal: true, id: 'walkway_pad', file: 'lots/walkway_pad.glb', category: 'prop', build: buildWalkwayPad },
+  { decal: true, id: 'dirt_path', file: 'lots/dirt_path.glb', category: 'prop', build: buildDirtPath },
+  { decal: true, id: 'dump_patch', file: 'lots/dump_patch.glb', category: 'prop', build: buildDumpPatch },
+  { id: 'trash_bag', file: 'dump/trash_bag.glb', category: 'prop', build: buildTrashBag },
+  { id: 'barrel', file: 'dump/barrel.glb', category: 'prop', build: buildBarrel },
+  { id: 'tyre', file: 'dump/tyre.glb', category: 'prop', build: buildTyre },
+  { id: 'cardboard_box', file: 'dump/cardboard_box.glb', category: 'prop', build: buildCardboardBox },
+  { id: 'dumpster', file: 'dump/dumpster.glb', category: 'prop', build: buildDumpster },
+  { id: 'car_wreck', file: 'dump/car_wreck.glb', category: 'prop', build: buildCarWreck },
+  { id: 'broken_fence', file: 'dump/broken_fence.glb', category: 'prop', build: buildBrokenFence },
+  { id: 'dump_pile', file: 'dump/dump_pile.glb', category: 'prop', build: buildDumpPile },
+  { id: 'clothing_store', file: 'buildings/clothing_store.glb', category: 'building', build: buildClothingStore },
 ];
 
 const round = (v) => Math.round(v * 1000) / 1000;
@@ -139,6 +163,7 @@ function compile(def) {
       size: (c.size || [c.w, c.h, c.d]).map(round),
       offset: (c.offset || [c.x, c.y, c.z]).map(round),
       ...(c.rotationY !== undefined ? { rotationY: round(c.rotationY) } : {}),
+      ...(c.stair ? { stair: true } : {}),
     })),
     ...(built.doorCollider
       ? {
@@ -151,8 +176,23 @@ function compile(def) {
         }
       : {}),
     ...(built.notes ? { notes: built.notes } : {}),
+    ...(def.decal ? { decal: true } : {}),
     ...(built.bodyExtent
       ? { bodyBbox: [built.bodyExtent.w, built.bodyExtent.h, built.bodyExtent.d] }
+      : {}),
+    ...(built.doors
+      ? {
+          doors: built.doors.map((d) => ({
+            id: d.id,
+            node: d.node,
+            hinge: d.hinge.map(round),
+            size: d.size.map(round),
+            baseYaw: round(d.baseYaw ?? 0),
+            openAngle: round(d.openAngle ?? -95),
+            collider: { name: d.collider.name, size: d.collider.size.map(round), offset: d.collider.offset.map(round) },
+            entrance: d.entrance.map(round),
+          })),
+        }
       : {}),
     ...(built.furnitureSlots
       ? {

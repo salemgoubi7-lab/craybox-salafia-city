@@ -643,6 +643,184 @@ for (const [id, spec] of Object.entries(HOUSE_SPECS)) {
   });
 }
 
+/* ------------------------------------------- STEP 2: doors, glass, stairs, store */
+// Swing doors: every house and the store must ship hinged leaves as their own GLB node,
+// with a matching closed-door collider and an entrance point outside the facade.
+for (const [id, spec] of Object.entries(HOUSE_SPECS)) {
+  const prefab = byId.get(id);
+  if (!prefab) continue;
+  const doors = prefab.doors || [];
+  if (doors.length < 2) errors.push(`${id} has ${doors.length} swing doors (need front door + interior)`);
+  const nodeNames = new Set(prefab.nodes || []);
+  for (const door of doors) {
+    if (!nodeNames.has(door.node)) errors.push(`${id} door ${door.id} node "${door.node}" is not in the GLB`);
+    if (!(door.openAngle !== 0 && Math.abs(door.openAngle) <= 120)) errors.push(`${id} door ${door.id} openAngle ${door.openAngle}`);
+    // the door collider is created by PrefabManager from this block (it is not baked into
+    // the shell collider list), so validate its shape and its alignment with the hinge
+    const dc = door.collider;
+    if (!(dc.size[0] > 0.6 && dc.size[0] < 1.6 && dc.size[1] > 1.8 && dc.size[1] < 2.3 && dc.size[2] > 0.05)) {
+      errors.push(`${id} door ${door.id} collider size ${dc.size.join('x')} is not a doorway box`);
+    }
+    const acrossZ = Math.abs(door.baseYaw) < 1;
+    const offPlane = acrossZ ? Math.abs(dc.offset[2] - door.hinge[2]) : Math.abs(dc.offset[0] - door.hinge[0]);
+    const alongPlane = acrossZ
+      ? Math.abs(dc.offset[0] - (door.hinge[0] + door.size[0] / 2))
+      : Math.abs(dc.offset[2] - (door.hinge[2] + door.size[0] / 2));
+    if (offPlane > 0.2 || alongPlane > 0.1 || Math.abs(dc.offset[1] - (door.hinge[1] + door.size[1] / 2)) > 0.05) {
+      errors.push(`${id} door ${door.id} collider is not aligned with its hinge`);
+    }
+    const [hx, , hz] = door.hinge;
+    const [w, h] = door.size;
+    if (!(w > 0.6 && w < 1.6)) errors.push(`${id} door ${door.id} width ${w} outside 0.6-1.6 m`);
+    if (!(h > 1.8 && h < 2.3)) errors.push(`${id} door ${door.id} height ${h} outside 1.8-2.3 m`);
+    if (!(hx > -7 && hx < 7 && hz > -8 && hz < 8)) errors.push(`${id} door ${door.id} hinge (${hx}, ${hz}) is outside the shell`);
+  }
+  const front = doors[0];
+  if (front && front.entrance[2] > front.hinge[2]) errors.push(`${id} front door entrance must sit outside the -Z facade`);
+  if (!(prefab.nodes || []).includes('GlassPanes')) errors.push(`${id} has no GlassPanes node (window panes need the glass material)`);
+
+  const treads = prefab.colliders.filter((c) => c.name.startsWith('stair_') && !c.name.startsWith('stair_rail'));
+  if (treads.length && !treads.every((c) => c.stair === true)) errors.push(`${id} stair treads must carry the stair flag`);
+}
+
+const storePrefab = byId.get('clothing_store');
+if (!storePrefab) {
+  errors.push('manifest is missing clothing_store');
+} else {
+  if (storePrefab.category !== 'building') errors.push(`clothing_store category ${storePrefab.category} != building`);
+  const [sw, sh, sd] = storePrefab.bodyBbox || [0, 0, 0];
+  if (sw < 9 || sw > 12) errors.push(`clothing_store width ${sw} outside 9-12 m`);
+  if (sd < 7 || sd > 10) errors.push(`clothing_store depth ${sd} outside 7-10 m`);
+  if (sh < 3.4 || sh > 5.2) errors.push(`clothing_store height ${sh} outside 3.4-5.2 m`);
+  if ((storePrefab.doors || []).length < 1) errors.push('clothing_store has no entrance door');
+  if ((storePrefab.furnitureSlots || []).length < 6) errors.push('clothing_store needs at least 6 furniture slots');
+  if (!(storePrefab.nodes || []).includes('GlassPanes')) errors.push('clothing_store has no GlassPanes node');
+  if (!storePrefab.colliders.some((c) => c.name === 'store_ceiling')) errors.push('clothing_store has no ceiling collider');
+  const storeInstances = layout.instances.filter((i) => i.prefab === 'clothing_store');
+  if (storeInstances.length !== 1) errors.push(`expected exactly one clothing_store instance, found ${storeInstances.length}`);
+  const store = storeInstances[0];
+  if (!store) {
+    errors.push('clothing_store is not placed');
+  } else {
+    const [sx, , sz] = store.position;
+    if (store.category !== 'building') errors.push('clothing_store instance must use the building category');
+    if (!store.meta || store.meta.interact !== 'shop') errors.push('clothing_store instance needs meta.interact = shop');
+    if (!store.meta || !store.meta.label) errors.push('clothing_store instance needs an Arabic prompt label');
+    // storefront must look at the avenue and stay clear of the palm row / lamp line
+    if (store.rotationY !== 90) errors.push(`clothing_store rotationY ${store.rotationY} != 90 (front faces the avenue)`);
+    const storePoly = rectPoly(store.position, store.rotationY, sw / 2, -sd / 2, sd / 2);
+    const palmInstances = layout.instances.filter((i) => i.prefab === 'palm_short');
+    for (const palm of palmInstances) {
+      if (polyDistance(storePoly, rectPoly(palm.position, palm.rotationY, 0.35, -0.35, 0.35)) < 1.0) {
+        errors.push(`clothing_store is within 1 m of palm ${palm.id}`);
+      }
+    }
+    for (const lamp of layout.instances.filter((i) => i.prefab === 'street_lamp' && i.id !== 'store_lamp')) {
+      if (polyDistance(storePoly, rectPoly(lamp.position, lamp.rotationY, 0.4, -0.4, 0.4)) < 0.8) {
+        errors.push(`clothing_store is within 0.8 m of lamp ${lamp.id}`);
+      }
+    }
+    if (Math.abs(sx) < CURB_HALF + sw / 2) errors.push('clothing_store overlaps the avenue');
+    const forecourt = layout.instances.filter((i) => i.id === 'store_parking');
+    if (forecourt.length !== 1) errors.push('clothing_store is missing its parking forecourt');
+    if (!layout.instances.some((i) => i.id === 'store_bench')) errors.push('clothing_store is missing its bench');
+    if (!layout.instances.some((i) => i.id === 'store_lamp')) errors.push('clothing_store is missing its lamp');
+    // the front fence must leave a gate wide enough to walk through
+    const gatePanels = layout.instances
+      .filter((i) => i.prefab === 'wood_fence_segment' && Math.abs(i.position[0] - 13.2) < 0.01 && i.position[2] > 24 && i.position[2] < 46)
+      .sort((a, b) => a.position[2] - b.position[2]);
+    let gateWidth = 0;
+    for (let i = 1; i < gatePanels.length; i += 1) {
+      gateWidth = Math.max(gateWidth, gatePanels[i].position[2] - gatePanels[i - 1].position[2] - 4.16);
+    }
+    if (gateWidth < 2.4) errors.push(`clothing_store front gate is only ${gateWidth.toFixed(2)} m wide`);
+    if (Math.abs(sz - 35) > 12) warnings.push(`clothing_store moved to Z ${sz}`);
+  }
+}
+
+/* ------------------------------------------------------------- abandoned dump lot */
+const dumpPatch = layout.instances.filter((i) => i.prefab === 'dump_patch');
+if (dumpPatch.length !== 1) {
+  errors.push(`expected one dump_patch instance, found ${dumpPatch.length}`);
+} else {
+  const patch = dumpPatch[0];
+  const patchPoly = rectPoly(patch.position, patch.rotationY, 7.5, -5, 5);
+  const dumpProps = layout.instances.filter((i) => (i.tags || []).includes('dump') && i.prefab !== 'dump_patch' && i.prefab !== 'dirt_path');
+  if (dumpProps.length < 10) errors.push(`dump lot has only ${dumpProps.length} props (need >= 10)`);
+  for (const prop of dumpProps) {
+    const def = byId.get(prop.prefab);
+    if (!def) {
+      errors.push(`dump prop ${prop.id} references unknown prefab ${prop.prefab}`);
+      continue;
+    }
+    const poly = rectPoly(prop.position, prop.rotationY, def.bbox[0] / 2, def.bbox[2] / -2, def.bbox[2] / 2);
+    if (prop.prefab !== 'broken_fence' && polyDistance(patchPoly, poly) > 0.6) {
+      errors.push(`dump prop ${prop.id} (${prop.prefab}) sits outside the dirt patch`);
+    }
+  }
+  const pile = layout.instances.filter((i) => i.id === 'dump_pile');
+  if (pile.length !== 1 || !pile[0].meta || pile[0].meta.interact !== 'dump') {
+    errors.push('dump lot is missing its meta.interact = dump anchor');
+  }
+  const paths = layout.instances.filter((i) => i.prefab === 'dirt_path');
+  if (paths.length < 2) errors.push(`dump lot has ${paths.length} path pieces (need a kerb-to-lot run)`);
+  const pathStarts = paths.map((p) => p.position[0] - (byId.get(p.prefab)?.bbox[0] ?? 0) / 2);
+  if (Math.min(...pathStarts) > 11.5) errors.push('dump access path does not reach the avenue kerb');
+  // the path must not cut a house, a driveway or the rear fence line
+  for (const path of paths) {
+    const def = byId.get(path.prefab);
+    const pathPoly = rectPoly(path.position, path.rotationY, def.bbox[0] / 2, -def.bbox[2] / 2, def.bbox[2] / 2);
+    for (const other of layout.instances) {
+      if (!['house', 'garage', 'building'].includes(other.category)) continue;
+      const od = byId.get(other.prefab);
+      if (!od) continue;
+      const poly = rectPoly(other.position, other.rotationY, od.bbox[0] / 2, od.bbox[2] / -2, od.bbox[2] / 2);
+      if (polyDistance(pathPoly, poly) < 0.2) errors.push(`dump path ${path.id} runs into ${other.id}`);
+    }
+    if (Math.abs(path.position[2] + 102.6) < 1.6 && path.position[0] < 31.5) {
+      errors.push(`dump path ${path.id} clips the rear fence line`);
+    }
+  }
+}
+
+/* ------------------------------------------------- inter-house gap dressing (Task 5) */
+const walkways = layout.instances.filter((i) => i.prefab === 'walkway_pad');
+if (walkways.length < 6) errors.push(`only ${walkways.length} side walkways between houses (need >= 6)`);
+const houseRows = [-1, 1].map((side) =>
+  layout.instances
+    .filter((i) => i.category === 'house' && !i.id.startsWith('culdesac_') && Math.sign(i.position[0]) === side)
+    .sort((a, b) => a.position[2] - b.position[2])
+);
+let gapPairs = 0;
+for (const row of houseRows) {
+  for (let i = 1; i < row.length; i += 1) {
+    const prev = row[i - 1];
+    const next = row[i];
+    const defPrev = byId.get(prev.prefab);
+    const defNext = byId.get(next.prefab);
+    const za = prev.position[2] + defPrev.bbox[2] / 2;
+    const zb = next.position[2] - defNext.bbox[2] / 2;
+    if (zb - za < 8) continue;
+    gapPairs += 1;
+    const side = Math.sign(next.position[0]);
+    const inGap = (inst) => inst.position[2] > za && inst.position[2] < zb && Math.sign(inst.position[0]) === side;
+    if (!walkways.some(inGap)) errors.push(`no side walkway between ${prev.id} and ${next.id}`);
+    const fences = layout.instances.filter((i) => i.prefab === 'wood_fence_segment' && Math.abs(Math.abs(i.position[0]) - 13.2) < 0.01 && inGap(i));
+    if (fences.length < 2) errors.push(`street fence is missing across the ${prev.id}/${next.id} gap`);
+    // fences and walkways must never sit inside a driveway or a house
+    for (const fence of fences) {
+      const poly = rectPoly(fence.position, fence.rotationY, 0.1, -2.08, 2.08);
+      for (const other of layout.instances) {
+        if (!['house', 'garage', 'building'].includes(other.category)) continue;
+        const od = byId.get(other.prefab);
+        const polyOther = rectPoly(other.position, other.rotationY, od.bbox[0] / 2, od.bbox[2] / -2, od.bbox[2] / 2);
+        if (polyDistance(poly, polyOther) < 0.15) errors.push(`gap fence ${fence.id} clips ${other.id}`);
+      }
+    }
+  }
+}
+if (gapPairs < 6) errors.push(`only ${gapPairs} inter-house gaps were dressed (expected >= 6)`);
+
 /* ------------------------------------------------------- houses: placement */
 const houseInstances = layout.instances.filter((i) => i.category === 'house');
 const usedHouseTypes = new Set(houseInstances.map((i) => i.prefab));
@@ -725,11 +903,11 @@ for (const inst of layout.instances) {
   inventory.set(inst.prefab, row);
 }
 // flat paving and background terrain are ground cover: they need no body of their own
-const NO_COLLIDER_OK = new Set(['driveway_pad']);
+const NO_COLLIDER_OK = new Set(['driveway_pad', 'parking_pad', 'dump_patch', 'dirt_path', 'walkway_pad']);
 for (const row of inventory.values()) {
   if (row.nodes < 1 || row.triangles < 1) errors.push(`prefab ${row.id} has no renderable node`);
   const prefab = byId.get(row.id);
-  const decorative = prefab && (prefab.category === 'terrain' || NO_COLLIDER_OK.has(row.id));
+  const decorative = prefab && (prefab.category === 'terrain' || prefab.decal === true || NO_COLLIDER_OK.has(row.id));
   if (row.colliders < 1 && !decorative) {
     errors.push(`prefab ${row.id} is placed but has no collider (invisible collider risk)`);
   }
@@ -771,15 +949,16 @@ for (const palm of palms) {
   if (palmOnAsphalt(x, z)) errors.push(`palm ${palm.id} stands on asphalt at (${x}, ${z})`);
   if (Math.abs(z - (bridge.z ?? -210)) < 10 && Math.abs(x) < 30) errors.push(`palm ${palm.id} sits in the overpass footprint`);
 }
-const hills = layout.instances.filter((i) => i.category === 'terrain');
-if (hills.length < 3) errors.push(`expected at least 3 background hills, found ${hills.length}`);
-for (const hill of hills) {
-  const [x, , z] = hill.position;
-  if (Math.abs(x) < 200 && Math.abs(z) < 200) errors.push(`hill ${hill.id} is inside the playable core (${x}, ${z})`);
-  if (hill.shadow !== false) errors.push(`hill ${hill.id} must not cast shadows`);
-}
-if (layout.stats.hills !== hills.length) {
-  errors.push(`stats.hills ${layout.stats.hills} != actual ${hills.length}`);
+// The background hill ring was removed: it fought the fog horizon and cost five draw
+// calls for scenery nobody could reach. Nothing may reintroduce it.
+const hills = layout.instances.filter((i) => i.category === 'terrain' || i.prefab.startsWith('terrain_hill'));
+if (hills.length !== 0) errors.push(`found ${hills.length} terrain/hill instances (the hill ring is retired)`);
+if ('hills' in (layout.stats || {})) errors.push('stats.hills must be removed from the layout');
+if ('hills' in (layout.terrain || {})) errors.push('terrain.hills must be removed from the layout');
+if (manifest.prefabs.some((p) => p.category === 'terrain')) errors.push('manifest still ships terrain/hill prefabs');
+const hillDir = path.join(root, 'public/assets/prefabs/terrain');
+if (fs.existsSync(hillDir) && fs.readdirSync(hillDir).length > 0) {
+  errors.push('public/assets/prefabs/terrain still contains GLB files');
 }
 
 // environment contract: the layout is the single source of truth for sky/fog/light tuning
@@ -808,9 +987,6 @@ for (const [key, value] of Object.entries({ grass: '#7ba55c', grassLight: '#8fb8
   if (String(terrainCfg[key] || '').toLowerCase() !== value) errors.push(`terrain.${key} is ${terrainCfg[key]} (expected ${value})`);
 }
 if (!terrainCfg.palms || terrainCfg.palms.prefab !== PALM_PREFAB_ID) errors.push('terrain.palms contract is missing');
-if (!Array.isArray(terrainCfg.hills) || terrainCfg.hills.length !== hills.length) {
-  errors.push('terrain.hills does not list every hill instance');
-}
 
 /* ---------------------------------------------------- deterministic placement */
 // No Math.random anywhere in the layout pipeline or the runtime placement code.
@@ -819,6 +995,9 @@ const noRandomFiles = [
   'scripts/build-prefabs.mjs',
   ...fs.readdirSync(path.join(root, 'scripts/prefabs')).map((f) => `scripts/prefabs/${f}`),
   'src/ts/world/prefabs/PrefabManager.ts',
+  'src/ts/world/prefabs/DoorController.ts',
+  'src/ts/world/prefabs/Interactable.ts',
+  'src/PromptUI.ts',
   'src/ts/world/GrassField.ts',
   'src/ts/maps/southeast_box/SoutheastBoxMap.ts',
 ];
@@ -908,7 +1087,31 @@ const sourceChecks = [
     mustNot: [],
   },
   { file: 'src/ts/maps/southeast_box/SoutheastBoxMap.ts', must: ['anisotropy = 4'], mustNot: [] },
-  { file: 'scripts/prefabs/houses.mjs', must: ['railingX', 'railingZ', 'furnitureSlots'], mustNot: [] },
+  { file: 'scripts/prefabs/houses.mjs', must: ['railingX', 'railingZ', 'furnitureSlots', 'doorLeaf'], mustNot: [] },
+  {
+    // STEP 2: hinged swing doors with a real collider that is switched off while open
+    file: 'src/ts/world/prefabs/DoorController.ts',
+    must: ['DOOR_DURATION', 'collisionFilterMask', 'baseYaw', 'openAngle', 'isActorInDoorway', 'فتح الباب'],
+    mustNot: ['Math.random'],
+  },
+  {
+    // STEP 2: one contextual Arabic prompt serves doors, garage, store and dump lot
+    file: 'src/PromptUI.ts',
+    must: ['interactables', 'actionLabel', 'activate()', 'garage-ui'],
+    mustNot: ['Math.random'],
+  },
+  {
+    file: 'src/ts/world/prefabs/Interactable.ts',
+    must: ['PromptKind', 'ZoneInteractable', 'craybox:interact'],
+    mustNot: ['Math.random'],
+  },
+  {
+    // STEP 2: doors, glass and interaction zones are wired from the manifest
+    file: 'src/ts/world/prefabs/PrefabManager.ts',
+    must: ['spawnDoors', 'glassMaterial', 'ZoneInteractable', 'interactables', 'isStair'],
+    mustNot: [],
+  },
+  { file: 'src/ts/characters/Character.ts', must: ['stepIsStair', 'onStairs'], mustNot: [] },
   { file: 'scripts/prefabs/geomkit.mjs', must: ['shedRoof', 'boxMinMaxFaces', 'innerColor'], mustNot: [] },
 ];
 for (const check of sourceChecks) {
@@ -965,6 +1168,15 @@ for (const h of houseReport) {
   console.log(`  ${h.id.padEnd(24)} ${h.floors}F body ${h.body} rooms ${h.rooms} partitions ${h.partitions} slots ${h.slots}${st}`);
 }
 console.log(`house placement     : ${houseInstances.length} houses, ${usedHouseTypes.size} types, ${drivewayInstances.length} driveway pads`);
+console.log(
+  `step 2 content      : ${layout.instances.filter((i) => i.category === 'building').length} building (store), ` +
+    `${manifest.prefabs.reduce((n, p) => n + (p.doors || []).length, 0)} swing door leaves, ` +
+    `${layout.instances.filter((i) => (i.tags || []).includes('dump')).length} dump-lot pieces, ` +
+    `${layout.instances.filter((i) => i.prefab === 'walkway_pad').length} side walkways`
+);
+console.log(
+  `interaction anchors : ${layout.instances.filter((i) => i.meta && i.meta.interact).map((i) => `${i.id}(${i.meta.interact})`).join(', ')}`
+);
 console.log(`prefab inventory    : ${inventory.size} types placed`);
 for (const row of [...inventory.values()].sort((a, b) => b.count - a.count)) {
   const mode = row.instanced === row.count ? 'instanced' : row.instanced ? 'mixed' : 'group';

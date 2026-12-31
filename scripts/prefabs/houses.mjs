@@ -5,6 +5,7 @@
 import { Buf, mix } from './glb.mjs';
 import {
   C,
+  doorLeaf,
   doorZ,
   gableRoof,
   hipRoof,
@@ -161,17 +162,18 @@ function pushBoxes(colliders, boxes, prefix) {
 }
 
 /** Window with the trim outside and a glazed pane through the wall so it reads inside too. */
-function glazedZ(buf, { x, y, z, w, h, facing }) {
-  windowZ(buf, { x, y, z, w, h, facing, trim: C.trim, glass: C.glass });
-  // glass sits mid-wall so it reads from inside too and never pokes through the interior lining
-  const zc = z;
-  buf.boxMinMax(x - w / 2, y, zc - 0.035, x + w / 2, y + h, zc + 0.035, C.glass);
+// Panes go to the GlassPanes node (white vertex colour so the shared transparent material
+// drives the tint). Mid-wall placement keeps them readable from the interior.
+const GLASS_WHITE = [1, 1, 1];
+
+function glazedZ(buf, { x, y, z, w, h, facing, glassBuf }) {
+  windowZ(buf, { x, y, z, w, h, facing, trim: C.trim, frameOnly: true });
+  (glassBuf || buf).boxMinMax(x - w / 2, y, z - 0.035, x + w / 2, y + h, z + 0.035, GLASS_WHITE);
 }
 
-function glazedX(buf, { x, z, y, w, h, facing }) {
-  windowX(buf, { x, z, y, w, h, facing, trim: C.trim, glass: C.glass });
-  const xc = x;
-  buf.boxMinMax(xc - 0.035, y, z - w / 2, xc + 0.035, y + h, z + w / 2, C.glass);
+function glazedX(buf, { x, z, y, w, h, facing, glassBuf }) {
+  windowX(buf, { x, z, y, w, h, facing, trim: C.trim, frameOnly: true });
+  (glassBuf || buf).boxMinMax(x - 0.035, y, z - w / 2, x + 0.035, y + h, z + w / 2, GLASS_WHITE);
 }
 
 function doorJambsZ(buf, { x0, x1, y, z }) {
@@ -267,8 +269,55 @@ export function buildHouse(spec) {
   const cfg = { ...HOUSE_DEFAULTS, ...spec };
   const { wallColor, roofColor, roofStyle, floors, W, D, wallH, roofH, doorX, porch, chimney } = cfg;
   const buf = new Buf();
+  // Window panes live in their own node so the runtime can give them the shared transparent
+  // glass material; the frames stay in HouseBody.
+  const glassBuf = new Buf();
+  const nodes = [];
+  const doors = [];
   const colliders = [];
   const furnitureSlots = [];
+  let doorSeq = 0;
+
+  /** Swing door in an X-aligned opening at plane `z` (front facade or a Z-running partition). */
+  const addDoorX = (a, b, z, y0, h, swingDeg, entranceZ) => {
+    const w = b - a;
+    const leaf = new Buf();
+    doorLeaf(leaf, { w, h });
+    doorSeq += 1;
+    const node = `Door${String(doorSeq).padStart(2, '0')}`;
+    nodes.push({ name: node, buf: leaf, translation: [a, y0, z] });
+    doors.push({
+      id: `door_${String(doorSeq).padStart(2, '0')}`,
+      node,
+      hinge: [a, y0, z],
+      size: [w, h, 0.06],
+      baseYaw: 0,
+      openAngle: swingDeg,
+      collider: { name: `door_${doorSeq}_closed`, size: [w, h, 0.14], offset: [(a + b) / 2, y0 + h / 2, z] },
+      entrance: [(a + b) / 2, y0, entranceZ],
+    });
+  };
+
+  /** Swing door in a Z-aligned opening at plane `x` (partitions running along Z). */
+  const addDoorZ = (z0, z1, x, y0, h, swingDeg, entranceX) => {
+    const w = z1 - z0;
+    const leaf = new Buf();
+    doorLeaf(leaf, { w, h });
+    doorSeq += 1;
+    const node = `Door${String(doorSeq).padStart(2, '0')}`;
+    // -90 deg yaw lays the hinge-space leaf along +Z; the runtime adds the swing on top
+    nodes.push({ name: node, buf: leaf, translation: [x, y0, z0], rotation: [0, -0.7071068, 0, 0.7071068] });
+    doors.push({
+      id: `door_${String(doorSeq).padStart(2, '0')}`,
+      node,
+      hinge: [x, y0, z0],
+      size: [w, h, 0.06],
+      baseYaw: -90,
+      openAngle: swingDeg,
+      collider: { name: `door_${doorSeq}_closed`, size: [w, h, 0.14], offset: [x, y0 + h / 2, (z0 + z1) / 2] },
+      entrance: [entranceX, y0, (z0 + z1) / 2],
+    });
+  };
 
   const wallTop = BASE + wallH * floors;
   const upperY = floors === 2 ? BASE + wallH : null;
@@ -412,17 +461,19 @@ export function buildHouse(spec) {
   cornerBoards(buf, { W, D, y0: BASE, y1: wallTop, color: C.trim });
 
   // ------------------------------------------------------------------ glazing
-  for (const w of frontGround) glazedZ(buf, { x: w.x, y: sillG, z: frontZ, w: w.w, h: winH, facing: -1 });
-  for (const w of backGround) glazedZ(buf, { x: w.x, y: sillG, z: backZ, w: w.w, h: winH, facing: 1 });
-  for (const w of sideLeft) glazedX(buf, { x: leftX, z: w.z, y: sillG, w: w.w, h: winH, facing: -1 });
-  for (const w of sideRight) glazedX(buf, { x: rightX, z: w.z, y: sillG, w: w.w, h: winH, facing: 1 });
+  for (const w of frontGround) glazedZ(buf, { x: w.x, y: sillG, z: frontZ, w: w.w, h: winH, facing: -1, glassBuf });
+  for (const w of backGround) glazedZ(buf, { x: w.x, y: sillG, z: backZ, w: w.w, h: winH, facing: 1, glassBuf });
+  for (const w of sideLeft) glazedX(buf, { x: leftX, z: w.z, y: sillG, w: w.w, h: winH, facing: -1, glassBuf });
+  for (const w of sideRight) glazedX(buf, { x: rightX, z: w.z, y: sillG, w: w.w, h: winH, facing: 1, glassBuf });
   if (floors === 2) {
-    for (const w of frontUpper) glazedZ(buf, { x: w.x, y: sillU, z: frontZ, w: w.w, h: upWinH, facing: -1 });
-    for (const w of backGround) glazedZ(buf, { x: w.x, y: sillU, z: backZ, w: w.w, h: upWinH, facing: 1 });
-    for (const w of sideLeft) glazedX(buf, { x: leftX, z: w.z, y: sillU, w: w.w, h: upWinH, facing: -1 });
-    for (const w of sideRight) glazedX(buf, { x: rightX, z: w.z, y: sillU, w: w.w, h: upWinH, facing: 1 });
+    for (const w of frontUpper) glazedZ(buf, { x: w.x, y: sillU, z: frontZ, w: w.w, h: upWinH, facing: -1, glassBuf });
+    for (const w of backGround) glazedZ(buf, { x: w.x, y: sillU, z: backZ, w: w.w, h: upWinH, facing: 1, glassBuf });
+    for (const w of sideLeft) glazedX(buf, { x: leftX, z: w.z, y: sillU, w: w.w, h: upWinH, facing: -1, glassBuf });
+    for (const w of sideRight) glazedX(buf, { x: rightX, z: w.z, y: sillU, w: w.w, h: upWinH, facing: 1, glassBuf });
   }
-  doorZ(buf, { x: doorX, y: BASE, z: frontZ, w: 1.1, h: 2.15, facing: -1, trim: C.trim, panel: C.door_wood });
+  doorZ(buf, { x: doorX, y: BASE, z: frontZ, w: 1.1, h: 2.15, facing: -1, trim: C.trim, frameOnly: true });
+  // front door swings inward (+Z) and is the first door in every manifest
+  addDoorX(doorX - 0.55, doorX + 0.55, frontZ + 0.04, BASE, 2.15, -95, frontZ - 1.1);
 
   // -------------------------------------------------------- ground floor rooms
   // One back wall splits bedroom (west) + bathroom (east) from the open kitchen/living.
@@ -433,6 +484,8 @@ export function buildHouse(spec) {
     // the stair hall keeps the east bay open, so the back wall stops at x = 2.9
     partitionX(buf, colliders, { z: backWallZ, x0: -inX, x1: 0.2, y0: BASE, y1: groundTop, doors: [[-3.6, -2.65]] });
     partitionX(buf, colliders, { z: backWallZ, x0: 0.44, x1: 2.9, y0: BASE, y1: groundTop, doors: [[1.2, 2.1]] });
+    addDoorX(-3.6, -2.65, backWallZ, BASE, DOOR_H, 95, backWallZ - 1.0);
+    addDoorX(1.2, 2.1, backWallZ, BASE, DOOR_H, 95, backWallZ - 1.0);
     partitionZ(buf, colliders, { x: 0.32, z0: backWallZ + T / 2, z1: inZ, y0: BASE, y1: groundTop });
     partitionZ(buf, colliders, { x: 3.02, z0: backWallZ + T / 2, z1: inZ, y0: BASE, y1: groundTop });
   } else {
@@ -447,6 +500,8 @@ export function buildHouse(spec) {
         [2.6, 3.55],
       ],
     });
+    addDoorX(-3.6, -2.65, backWallZ, BASE, DOOR_H, 95, backWallZ - 1.0);
+    addDoorX(2.6, 3.55, backWallZ, BASE, DOOR_H, 95, backWallZ - 1.0);
     partitionZ(buf, colliders, { x: 0.78, z0: backWallZ + T / 2, z1: inZ, y0: BASE, y1: groundTop });
   }
 
@@ -535,6 +590,7 @@ export function buildHouse(spec) {
 
     // upper storey: hall/landing (east, with the stair top) + bedroom (west)
     partitionZ(buf, colliders, { x: 1.02, z0: -inZ, z1: inZ, y0: upperY, y1: ceilY, doors: [[0.8, 1.75]] });
+    addDoorZ(0.8, 1.75, 1.02, upperY, DOOR_H, -95, 0.15);
 
     furnitureSlots.push(
       { id: 'bed_2', type: 'bed', floor: 1, position: [-3.2, upperY, 0.6], rotationY: 180 },
@@ -631,8 +687,14 @@ export function buildHouse(spec) {
     h: Number((wallTop + roofH + (chimney ? 0.24 : 0)).toFixed(3)),
   };
 
+  nodes.unshift({ name: 'HouseBody', buf });
+  if (glassBuf.vertexCount > 0) {
+    nodes.push({ name: 'GlassPanes', buf: glassBuf });
+  }
+
   return {
-    nodes: [{ name: 'HouseBody', buf }],
+    nodes,
+    doors,
     colliders,
     furnitureSlots,
     bodyExtent,

@@ -19,6 +19,28 @@ export interface PrefabDoorDef {
 	entranceOffset: [number, number, number];
 }
 
+export interface PrefabDoorLeafDef {
+        id: string;
+        node: string;
+        hinge: [number, number, number];
+        size: [number, number, number];
+        /** Yaw baked into the exported node (degrees). The swing is added on top. */
+        baseYaw: number;
+        /** Signed swing in degrees; negative and positive open to opposite sides. */
+        openAngle: number;
+        collider: { name: string; size: [number, number, number]; offset: [number, number, number] };
+        /** Local point in front of the door used for the prompt distance. */
+        entrance: [number, number, number];
+}
+
+export interface PrefabFurnitureSlot {
+        id: string;
+        type: string;
+        floor: number;
+        position: [number, number, number];
+        rotationY: number;
+}
+
 export interface PrefabDef {
 	id: string;
 	file: string;

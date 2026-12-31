@@ -268,13 +268,15 @@ export function wallZ(buf, { z0, z1, x0, x1, y0, y1, color, innerColor, inner = 
 /* --------------------------------------------------------------- fenestration */
 
 // Windows on a wall facing -Z or +Z. `z` is the exterior wall face.
-export function windowZ(buf, { x, y, z, w = 1.3, h = 1.5, facing = -1, trim = C.trim, glass = C.glass, bars = true }) {
+export function windowZ(buf, { x, y, z, w = 1.3, h = 1.5, facing = -1, trim = C.trim, glass = C.glass, bars = true, glassBuf = null, frameOnly = false }) {
   const t = 0.1;
   const f = facing;
-  // glazed pane is a thin slab, not a single quad: it reads from the interior too
-  const g0 = z + f * 0.01;
-  const g1 = z + f * 0.06;
-  buf.boxMinMax(x - w / 2, y, Math.min(g0, g1), x + w / 2, y + h, Math.max(g0, g1), glass);
+  if (!frameOnly) {
+    // glazed pane is a thin slab, not a single quad: it reads from the interior too
+    const g0 = z + f * 0.01;
+    const g1 = z + f * 0.06;
+    (glassBuf || buf).boxMinMax(x - w / 2, y, Math.min(g0, g1), x + w / 2, y + h, Math.max(g0, g1), glass);
+  }
   buf.box(x, y + h + t / 2, z + f * 0.05, w + 0.3, t, 0.12, trim);
   buf.box(x, y - t / 2, z + f * 0.05, w + 0.3, t, 0.16, trim);
   buf.box(x - w / 2 - t / 2, y + h / 2, z + f * 0.05, t, h, 0.12, trim);
@@ -285,12 +287,14 @@ export function windowZ(buf, { x, y, z, w = 1.3, h = 1.5, facing = -1, trim = C.
   }
 }
 
-export function windowX(buf, { z, y, x, w = 1.3, h = 1.5, facing = 1, trim = C.trim, glass = C.glass, bars = true }) {
+export function windowX(buf, { z, y, x, w = 1.3, h = 1.5, facing = 1, trim = C.trim, glass = C.glass, bars = true, glassBuf = null, frameOnly = false }) {
   const t = 0.1;
   const f = facing;
-  const g0 = x + f * 0.01;
-  const g1 = x + f * 0.06;
-  buf.boxMinMax(Math.min(g0, g1), y, z - w / 2, Math.max(g0, g1), y + h, z + w / 2, glass);
+  if (!frameOnly) {
+    const g0 = x + f * 0.01;
+    const g1 = x + f * 0.06;
+    (glassBuf || buf).boxMinMax(Math.min(g0, g1), y, z - w / 2, Math.max(g0, g1), y + h, z + w / 2, glass);
+  }
   buf.box(x + f * 0.05, y + h + t / 2, z, 0.12, t, w + 0.3, trim);
   buf.box(x + f * 0.05, y - t / 2, z, 0.16, t, w + 0.3, trim);
   buf.box(x + f * 0.05, y + h / 2, z - w / 2 - t / 2, 0.12, h, t, trim);
@@ -301,24 +305,48 @@ export function windowX(buf, { z, y, x, w = 1.3, h = 1.5, facing = 1, trim = C.t
   }
 }
 
-export function doorZ(buf, { x, y, z, w = 1.0, h = 2.1, facing = -1, trim = C.trim, panel = C.door_wood }) {
+export function doorZ(buf, { x, y, z, w = 1.0, h = 2.1, facing = -1, trim = C.trim, panel = C.door_wood, frameOnly = false }) {
   const f = facing;
-  // A real 6 cm panel (not a one-sided quad) so the doorway never reads as a black hole
-  // from the interior, plus two recessed panels for depth at zero extra draw cost.
-  const d0 = z + f * 0.01;
-  const d1 = z + f * 0.07;
-  buf.boxMinMax(x - w / 2, y, Math.min(d0, d1), x + w / 2, y + h, Math.max(d0, d1), panel);
-  for (const [py0, py1] of [
-    [y + 0.18, y + h * 0.48],
-    [y + h * 0.56, y + h - 0.16],
-  ]) {
-    const inset = f * 0.075;
-    buf.boxMinMax(x - w / 2 + 0.16, py0, z + inset, x + w / 2 - 0.16, py1, z + inset + 0.012, mix(panel, BLACK, 0.22));
+  if (!frameOnly) {
+    // A real 6 cm panel (not a one-sided quad) so the doorway never reads as a black hole
+    // from the interior, plus two recessed panels for depth at zero extra draw cost.
+    const d0 = z + f * 0.01;
+    const d1 = z + f * 0.07;
+    buf.boxMinMax(x - w / 2, y, Math.min(d0, d1), x + w / 2, y + h, Math.max(d0, d1), panel);
+    for (const [py0, py1] of [
+      [y + 0.18, y + h * 0.48],
+      [y + h * 0.56, y + h - 0.16],
+    ]) {
+      const inset = f * 0.075;
+      buf.boxMinMax(x - w / 2 + 0.16, py0, z + inset, x + w / 2 - 0.16, py1, z + inset + 0.012, mix(panel, BLACK, 0.22));
+    }
   }
   buf.box(x - w / 2 - 0.07, y + h / 2, z + f * 0.06, 0.14, h + 0.1, 0.14, trim);
   buf.box(x + w / 2 + 0.07, y + h / 2, z + f * 0.06, 0.14, h + 0.1, 0.14, trim);
   buf.box(x, y + h + 0.06, z + f * 0.06, w + 0.4, 0.14, 0.14, trim);
   buf.box(x + w * 0.28, y + h * 0.52, z + f * 0.09, 0.07, 0.07, 0.1, C.metal);
+}
+
+/**
+ * Door leaf authored in hinge space: the pivot is the local origin, the leaf extends along +X
+ * and is 6 cm thick in Z. Emitted as its own GLB node so the runtime can swing it on the hinge.
+ */
+export function doorLeaf(buf, { w = 1.0, h = 2.05, t = 0.06, panel = C.door_wood, knob = true }) {
+  const y0 = 0.01;
+  const y1 = h - 0.01;
+  buf.boxMinMax(0.008, y0, -t / 2, w - 0.008, y1, t / 2, panel);
+  // both faces get a recessed panel so the leaf reads from either side
+  for (const [py0, py1] of [
+    [y0 + 0.16, y0 + (y1 - y0) * 0.46],
+    [y0 + (y1 - y0) * 0.54, y1 - 0.14],
+  ]) {
+    buf.boxMinMax(0.15, py0, -t / 2 - 0.008, w - 0.15, py1, -t / 2 - 0.002, mix(panel, BLACK, 0.24));
+    buf.boxMinMax(0.15, py0, t / 2 + 0.002, w - 0.15, py1, t / 2 + 0.008, mix(panel, BLACK, 0.24));
+  }
+  if (knob) {
+    buf.boxMinMax(w - 0.17, h * 0.46, -t / 2 - 0.055, w - 0.12, h * 0.52, -t / 2, C.metal);
+    buf.boxMinMax(w - 0.17, h * 0.46, t / 2, w - 0.12, h * 0.52, t / 2 + 0.055, C.metal);
+  }
 }
 
 /* --------------------------------------------------------------------- details */
@@ -357,7 +385,7 @@ export function stairColliders({ x, z, y0, w, steps = 3, rise = 0.18, run = 0.32
   for (let i = 0; i < steps; i += 1) {
     const bottom = y0 - (i + 1) * rise;
     const zc = z + facing * (i * run + run / 2);
-    out.push({ name: `stair_${i}`, size: [w, rise, run], offset: [x, bottom + rise / 2, zc] });
+    out.push({ name: `stair_${i}`, size: [w, rise, run], offset: [x, bottom + rise / 2, zc], stair: true });
   }
   return out;
 }
@@ -605,59 +633,3 @@ export function shortPalm(buf, { x = 0, z = 0, height = 5.0, rotY = 0, lean = 0.
   }
   buf.pop();
 }
-
-/* ------------------------------------------------------- background hills */
-
-/**
- * Low-poly background hill: two overlapping faceted cones (earth base + olive slope +
- * lighter crown) with a flat, walkable-looking top. Purely visual, no colliders.
- */
-export function hill(buf, { x = 0, z = 0, radius = 90, height = 12, seg = 12, seed = 1, rotY = 0 }) {
-  buf.push({ x, y: 0, z }, rotY);
-  const wobble = (i, k) => 1 + ((((i * 37 + k * 53 + seed * 17) % 11) - 5) / 11) * 0.22;
-  const build = (ox, oz, r, h, shade, k) => {
-    const topR = r * 0.18;
-    for (let s = 0; s < seg; s += 1) {
-      const a0 = (s / seg) * Math.PI * 2;
-      const a1 = ((s + 1) / seg) * Math.PI * 2;
-      const r0 = r * wobble(s, k);
-      const r1 = r * wobble(s + 1, k);
-      const mid = (a0 + a1) / 2;
-      const n = [Math.cos(mid), 0.45, Math.sin(mid)];
-      // lower band (earth) then upper band (olive) so the silhouette reads as a hill
-      buf.quad(
-        [ox + Math.cos(a0) * r0, 0, oz + Math.sin(a0) * r0],
-        [ox + Math.cos(a1) * r1, 0, oz + Math.sin(a1) * r1],
-        [ox + Math.cos(a1) * (r1 * 0.62), h * 0.55, oz + Math.sin(a1) * (r1 * 0.62)],
-        [ox + Math.cos(a0) * (r0 * 0.62), h * 0.55, oz + Math.sin(a0) * (r0 * 0.62)],
-        k === 0 ? C.hill_earth : mix(C.hill_earth, C.hill_olive, 0.5),
-        n
-      );
-      buf.quad(
-        [ox + Math.cos(a0) * (r0 * 0.62), h * 0.55, oz + Math.sin(a0) * (r0 * 0.62)],
-        [ox + Math.cos(a1) * (r1 * 0.62), h * 0.55, oz + Math.sin(a1) * (r1 * 0.62)],
-        [ox + Math.cos(a1) * topR, h, oz + Math.sin(a1) * topR],
-        [ox + Math.cos(a0) * topR, h, oz + Math.sin(a0) * topR],
-        shade,
-        n
-      );
-    }
-    // flat crown
-    for (let s = 0; s < seg; s += 1) {
-      const a0 = (s / seg) * Math.PI * 2;
-      const a1 = ((s + 1) / seg) * Math.PI * 2;
-      buf.tri(
-        [ox, h, oz],
-        [ox + Math.cos(a0) * topR, h, oz + Math.sin(a0) * topR],
-        [ox + Math.cos(a1) * topR, h, oz + Math.sin(a1) * topR],
-        C.hill_light,
-        [0, 1, 0]
-      );
-    }
-  };
-  build(0, 0, radius, height, C.hill_olive, 0);
-  build(radius * 0.75, radius * 0.35, radius * 0.62, height * 0.72, C.hill_light, 1);
-  buf.pop();
-}
-
-export { Buf };

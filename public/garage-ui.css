@@ -67,3 +67,18 @@
     bottom: max(96px, calc(env(safe-area-inset-bottom) + 88px));
   }
 }
+
+/* STEP 2 — the same button serves doors, the store and the dump lot, tinted per target. */
+#garage-ui[data-tone='door'] .garage-touch-btn {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.92));
+}
+
+#garage-ui[data-tone='shop'] .garage-touch-btn {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.94), rgba(14, 116, 144, 0.94));
+  color: #04121a;
+}
+
+#garage-ui[data-tone='dump'] .garage-touch-btn {
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.94), rgba(71, 85, 105, 0.94));
+  color: #f8fafc;
+}

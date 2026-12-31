@@ -402,6 +402,226 @@ add({
   shadow: false,
 });
 
+/* ---------------------------------------------------- CRAY WEAR clothing store */
+// East north stretch, on the first empty lot north of house_blue. Front facade faces
+// west (-X, rotationY 90) so the glazed storefront and its door look straight at the
+// avenue. Everything below is a fixed table: no random, no derived offsets.
+const STORE = { x: 24, z: 35, rotationY: 90 };
+add({
+  id: 'clothing_store',
+  prefab: 'clothing_store',
+  position: [STORE.x, 0, STORE.z],
+  rotationY: STORE.rotationY,
+  category: 'building',
+  tags: ['building', 'store', 'landmark', 'interactive'],
+  shadow: true,
+  meta: { interact: 'shop', label: 'تصفح الملابس', radius: 4.2, interactOffset: [2.8, 0, 2.95] },
+});
+
+// forecourt: painted bays + bench + a lamp on the verge, all clear of the palm row
+add({
+  id: 'store_parking',
+  prefab: 'parking_pad',
+  position: [15.5, 0, 39],
+  rotationY: 90,
+  category: 'prop',
+  instanced: true,
+  tags: ['parking', 'store'],
+  shadow: false,
+});
+add({
+  id: 'store_bench',
+  prefab: 'bench',
+  position: [16.6, 0, 43.4],
+  rotationY: 180,
+  category: 'prop',
+  instanced: true,
+  tags: ['bench', 'store'],
+  shadow: false,
+});
+add({
+  id: 'store_lamp',
+  prefab: 'street_lamp',
+  position: [11.9, 0, 44],
+  rotationY: 90,
+  category: 'prop',
+  instanced: true,
+  tags: ['lamp', 'store'],
+  shadow: false,
+});
+
+// front property fence with a 2.9 m pedestrian gate lined up with the store entrance
+// (the door lands at Z = 36.4, so the panels stop at 34.95 and resume at 37.85)
+for (const z of [28.71, 32.87, 39.93]) {
+  add({
+    prefab: 'wood_fence_segment',
+    position: [13.2, 0, z],
+    rotationY: 90,
+    category: 'prop',
+    instanced: true,
+    tags: ['fence', 'wood', 'store'],
+    shadow: false,
+  });
+}
+
+/* ------------------------------------------------------ abandoned dump lot */
+// East back lot behind the beige/gray pair: dirt patch + a 2.6 m dirt path from the
+// avenue kerb, dressed with instanced rubbish, a car wreck and a broken chain fence.
+const DUMP = { x: 45, z: -102.5 };
+add({
+  id: 'dump_patch',
+  prefab: 'dump_patch',
+  position: [DUMP.x, 0, DUMP.z],
+  rotationY: 0,
+  category: 'prop',
+  instanced: true,
+  tags: ['dump', 'ground'],
+  shadow: false,
+});
+// access path: straight run from the avenue kerb (X = 10.5) into the west side of the
+// patch at Z = -105, threading between the rear fence (-102.6) and the palm row
+for (const [index, x] of [17.5, 31.5].entries()) {
+  add({
+    id: `dump_path_${String(index + 1).padStart(2, '0')}`,
+    prefab: 'dirt_path',
+    position: [x, 0, -105],
+    rotationY: 0,
+    category: 'prop',
+    instanced: true,
+    tags: ['dump', 'path'],
+    shadow: false,
+  });
+}
+
+// rubbish: every repeated prop is instanced (one draw call per prefab per chunk)
+const DUMP_PROPS = [
+  ['dumpster', 39.4, -105.6, 12],
+  ['dumpster', 49.2, -99.4, 198],
+  ['trash_bag', 40.6, -100.2, 0],
+  ['trash_bag', 42.1, -99.4, 73],
+  ['trash_bag', 46.6, -106.4, 141],
+  ['trash_bag', 50.4, -104.2, 212],
+  ['trash_bag', 38.6, -103.2, 289],
+  ['barrel', 47.6, -100.4, 0],
+  ['barrel', 41.2, -106.8, 0],
+  ['tyre', 44.2, -107.0, 0],
+  ['tyre', 45.3, -107.0, 0],
+  ['tyre', 44.75, -107.0, 0],
+  ['cardboard_box', 39.0, -98.6, 26],
+  ['cardboard_box', 40.1, -98.9, 302],
+  ['cardboard_box', 51.0, -106.0, 118],
+];
+DUMP_PROPS.forEach(([prefab, x, z, rotationY], index) => {
+  add({
+    id: `dump_prop_${String(index + 1).padStart(2, '0')}`,
+    prefab,
+    position: [x, prefab === 'tyre' && index === 11 ? 0.22 : 0, z],
+    rotationY,
+    category: 'prop',
+    instanced: true,
+    tags: ['dump', 'rubbish'],
+    shadow: false,
+  });
+});
+add({
+  id: 'dump_car_wreck',
+  prefab: 'car_wreck',
+  position: [47.4, 0, -103.4],
+  rotationY: 208,
+  category: 'prop',
+  tags: ['dump', 'wreck'],
+  shadow: true,
+});
+// the mound is the "تفتيش القمامة" anchor
+add({
+  id: 'dump_pile',
+  prefab: 'dump_pile',
+  position: [43.6, 0, -101.4],
+  rotationY: 0,
+  category: 'prop',
+  tags: ['dump', 'interactive'],
+  shadow: true,
+  meta: { interact: 'dump', label: 'تفتيش القمامة', radius: 3.4 },
+});
+// broken chain fence around the patch, with the path mouth left open on the west side
+const DUMP_FENCE = [
+  [37.6, -108.4, 90],
+  [41.7, -108.4, 90],
+  [49.8, -108.4, 90],
+  [37.6, -96.6, 90],
+  [41.7, -96.6, 90],
+  [45.8, -96.6, 90],
+  [53.4, -99.8, 0],
+  [53.4, -103.9, 0],
+];
+DUMP_FENCE.forEach(([x, z, rotationY], index) => {
+  add({
+    id: `dump_fence_${String(index + 1).padStart(2, '0')}`,
+    prefab: 'broken_fence',
+    position: [x, 0, z],
+    rotationY,
+    category: 'prop',
+    tags: ['dump', 'fence'],
+    shadow: false,
+  });
+});
+
+/* ------------------------------------------- inter-house gap dressing (Task 5) */
+// Every pair of neighbouring houses gets: a side walkway pad at the street end of the
+// gap, a completed street-side fence with a 2.9 m gate on the walkway, and one bin or
+// hydrant. All of it is derived from the fixed HOUSES table, so it stays deterministic.
+const GATE_OFFSET = 4.6;
+for (const side of [-1, 1]) {
+  const row = HOUSES.filter((h) => Math.sign(h.position[0]) === side).sort((a, b) => a.position[2] - b.position[2]);
+  row.forEach((house, index) => {
+    if (index === 0) return;
+    const prev = row[index - 1];
+    const za = prev.position[2] + 6.05; // half of the 12.1 m house width along Z
+    const zb = house.position[2] - 6.05;
+    const span = zb - za;
+    if (span < 8) return;
+    const gateZ = za + GATE_OFFSET;
+    add({
+      id: `gap_walkway_${side > 0 ? 'e' : 'w'}_${index}`,
+      prefab: 'walkway_pad',
+      position: [side * 16.1, 0, gateZ],
+      rotationY: 0,
+      category: 'prop',
+      instanced: true,
+      tags: ['walkway', 'gap'],
+      shadow: false,
+    });
+    // street-side fence across the gap, skipping the gate
+    const count = Math.max(1, Math.floor((span - 4) / 4));
+    for (let k = 0; k < count; k += 1) {
+      const z = za + 2 + k * 4;
+      if (Math.abs(z - gateZ) < 2.9) continue;
+      add({
+        id: `gap_fence_${side > 0 ? 'e' : 'w'}_${index}_${k}`,
+        prefab: 'wood_fence_segment',
+        position: [side * 13.2, 0, z],
+        rotationY: 90,
+        category: 'prop',
+        instanced: true,
+        tags: ['fence', 'wood', 'gap'],
+        shadow: false,
+      });
+    }
+    // one piece of street furniture per gap, alternating deterministically
+    const furniture = (index + (side > 0 ? 0 : 1)) % 2 === 0 ? 'trash_bin' : 'fire_hydrant';
+    add({
+      id: `gap_prop_${side > 0 ? 'e' : 'w'}_${index}`,
+      prefab: furniture,
+      position: [side * 14.4, 0, gateZ + 2.4],
+      rotationY: 0,
+      category: 'prop',
+      instanced: furniture === 'trash_bin',
+      tags: ['gap', furniture === 'trash_bin' ? 'bin' : 'hydrant'],
+      shadow: false,
+    });
+  });
+}
+
 /* ------------------------------------------------- short light palms (2026 pass) */
 // Deterministic placement in three bands: avenue verge (every 26 m), plaza rim, and each
 // lot's front/side yard in the house's local frame. Everything avoids the overpass
@@ -473,28 +693,6 @@ for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
   }
 }
 
-/* --------------------------------------------------- background hills (terrain) */
-// Purely visual silhouettes on the map perimeter, inside the 600 m fog falloff.
-const HILLS = [
-  { prefab: 'terrain_hill_large', position: [-360, 0, -330], rotationY: 18 },
-  { prefab: 'terrain_hill_medium', position: [350, 0, -300], rotationY: 74 },
-  { prefab: 'terrain_hill_medium', position: [-395, 0, -40], rotationY: 132 },
-  { prefab: 'terrain_hill_small', position: [390, 0, 60], rotationY: 205 },
-  { prefab: 'terrain_hill_medium', position: [0, 0, -420], rotationY: 288 },
-];
-
-HILLS.forEach((hillDef, index) => {
-  add({
-    id: `terrain_hill_${String(index + 1).padStart(2, '0')}`,
-    prefab: hillDef.prefab,
-    position: hillDef.position,
-    rotationY: hillDef.rotationY,
-    category: 'terrain',
-    tags: ['terrain', 'hill'],
-    shadow: false,
-  });
-});
-
 /* ------------------------------------------------------------------- output */
 const layout = {
   version: 1,
@@ -549,7 +747,6 @@ const layout = {
     asphalt: '#5A5C5E',
     sidewalk: '#D0CEC6',
     palms: { prefab: PALM_PREFAB, vergeX: PALM_VERGE_X, vergeStep: PALM_VERGE_STEP, plazaRadius: PALM_PLAZA_R },
-    hills: HILLS.map((h) => ({ prefab: h.prefab, position: h.position })),
   },
   environment: {
     skyTop: '#8FBCE0',
@@ -580,10 +777,11 @@ const layout = {
     houses: instances.filter((i) => i.category === 'house').length,
     culdesacHouses: instances.filter((i) => (i.tags || []).includes('culdesac') && i.category === 'house').length,
     garages: instances.filter((i) => i.category === 'garage').length,
+    buildings: instances.filter((i) => i.category === 'building').length,
+    doors: instances.filter((i) => i.category === 'house' || i.category === 'building').length,
     props: instances.filter((i) => i.category === 'prop').length,
     instancedProps: instances.filter((i) => i.instanced).length,
     palms: instances.filter((i) => i.prefab === PALM_PREFAB).length,
-    hills: instances.filter((i) => i.category === 'terrain').length,
     bridgeSegments: instances.filter((i) => i.prefab === 'overpass_bridge_30m').length,
     driveways: instances.filter((i) => i.prefab === 'driveway_pad').length,
     houseTypes: [...new Set(instances.filter((i) => i.category === 'house').map((i) => i.prefab))].sort(),
