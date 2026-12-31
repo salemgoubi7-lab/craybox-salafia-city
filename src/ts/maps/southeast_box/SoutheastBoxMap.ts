@@ -6,501 +6,676 @@ import { CharacterSpawnPoint } from '../../world/CharacterSpawnPoint';
 import { VehicleSpawnPoint } from '../../world/VehicleSpawnPoint';
 import { CollisionGroups } from '../../enums/CollisionGroups';
 import { getSharedCannonMaterial } from '../../physics/SharedPhysicsMaterials';
-import { PrefabManager } from '../../world/prefabs/PrefabManager';
-import { GrassField } from '../../world/GrassField';
+import {
+	BlueprintAnalysisOutput,
+	BridgeSpan,
+	CrayboxBlueprint,
+	GRID_RES,
+	SEA_LEVEL,
+	WORLD_HALF,
+	WORLD_SIZE,
+	analyzeCrayboxMaps,
+	exportCrayboxBlueprint,
+	loadCrayboxAssetsFromRepo,
+} from './CrayboxBlueprint';
 
-export const SOUTHEAST_BOX_SIZE = 1000;
-export const SOUTHEAST_BOX_HALF = SOUTHEAST_BOX_SIZE / 2;
+export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
+export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
 
+/**
+ * Phase 1 — CRAY BOX 4-Island Archipelago built deterministically from the 3 official maps:
+ * Layout Map (water / land / road / rail), Heightmap (relief), and 3D Satellite Render (biome colors).
+ * Exposes window.CRAYBOX_BLUEPRINT, exportCrayboxBlueprint(), and loadCrayboxAssetsFromRepo().
+ */
 export class SoutheastBoxMap {
 	private world: World;
 	private rootGroup: THREE.Group = new THREE.Group();
-	private groundBody: CANNON.Body | null = null;
+	private ownedBodies: CANNON.Body[] = [];
 	private spawnAnchors: THREE.Object3D[] = [];
 	private ownedGeometries: THREE.BufferGeometry[] = [];
 	private ownedMaterials: THREE.Material[] = [];
 	private ownedTextures: THREE.Texture[] = [];
-	private prefabManager: PrefabManager | null = null;
-	private grassField: GrassField | null = null;
+	private waterUpdater: { updateOrder: number; update: (ts: number, uts: number) => void } | null = null;
+	private exportButton: HTMLButtonElement | null = null;
+	private blueprint: CrayboxBlueprint | null = null;
+	private getHeightAt: (x: number, z: number) => number = () => 2;
+	private built: boolean = false;
+	private building: boolean = false;
+	private pendingSpawn: LoadingManager | null = null;
+	private disposed: boolean = false;
 
 	constructor(world: World) {
 		this.world = world;
-		this.rootGroup.name = 'SoutheastBoxMap';
+		this.rootGroup.name = 'CrayboxArchipelago';
 	}
 
 	public build(): void {
-		const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+		this.world.waterLevel = SEA_LEVEL;
 
-		// 1. One unified grass terrain covering the whole 1000x1000 district. The vertex
-		//    grid is aligned to the 250 m ChunkManager cells so the deterministic tint
-		//    reads the same on both sides of every chunk border; a 256 px noise texture
-		//    (mipmapped + anisotropic) supplies the fine grain without moire.
-		const grassTex = this.createGrassTexture(isMobile);
-		this.ownedTextures.push(grassTex);
+		// Horizon-matched atmospheric haze for 8000x8000 m scale (keeps foreground crisp)
+		const fog = new THREE.FogExp2(0xcfe8ff, 0.00022);
+		fog.color.convertSRGBToLinear();
+		this.world.graphicsWorld.fog = fog;
 
-		const groundGeo = new THREE.PlaneBufferGeometry(SOUTHEAST_BOX_SIZE, SOUTHEAST_BOX_SIZE, 56, 56);
-		groundGeo.rotateX(-Math.PI / 2);
-		this.paintGrassTint(groundGeo);
-		const groundMat = new THREE.MeshLambertMaterial({
-			map: grassTex,
-			vertexColors: THREE.VertexColors,
-			side: THREE.FrontSide,
-		});
-		const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-		groundMesh.name = 'SoutheastBoxGround';
-		groundMesh.receiveShadow = true;
-		groundMesh.castShadow = false;
-		groundMesh.position.set(0, 0, 0);
-
-		if (this.world.sky?.csm) {
-			this.world.sky.csm.setupMaterial(groundMat);
-		}
-
-		this.ownedGeometries.push(groundGeo);
-		this.ownedMaterials.push(groundMat);
-		this.rootGroup.add(groundMesh);
-
-		// 3. Subtle center spawn apron + helipad landing circle (minimal draw calls & triangles)
-		this.addHelipad(9, 11);
-		this.addSpawnMarker(0, 0);
-
-		// 4. Register 4x4 spatial chunk tiles (250x250 each) covering -500..500 so ChunkManager streams cleanly
-		const curbMat = new THREE.MeshPhongMaterial({
-			color: 0x52565c,
-			shininess: 10,
-			side: THREE.FrontSide,
-		});
-		this.ownedMaterials.push(curbMat);
-		if (this.world.sky?.csm) {
-			this.world.sky.csm.setupMaterial(curbMat);
-		}
-
-		const chunkEdgeGeo = new THREE.BoxBufferGeometry(250, 0.04, 0.6);
-		this.ownedGeometries.push(chunkEdgeGeo);
-
-		const chunkSize = this.world.chunkManager?.chunkSize ?? 250;
-		for (let cx = -2; cx <= 1; cx++) {
-			for (let cz = -2; cz <= 1; cz++) {
-				const centerX = (cx + 0.5) * chunkSize;
-				const centerZ = (cz + 0.5) * chunkSize;
-				const tileGroup = new THREE.Group();
-				tileGroup.name = `SBChunk_${cx}_${cz}`;
-
-				// Perimeter curb along map outer boundary edges
-				if (cz === -2) {
-					const curb = new THREE.Mesh(chunkEdgeGeo, curbMat);
-					curb.position.set(centerX, 0.35, -SOUTHEAST_BOX_HALF);
-					curb.scale.set(1, 18, 2);
-					tileGroup.add(curb);
-				}
-				if (cz === 1) {
-					const curb = new THREE.Mesh(chunkEdgeGeo, curbMat);
-					curb.position.set(centerX, 0.35, SOUTHEAST_BOX_HALF);
-					curb.scale.set(1, 18, 2);
-					tileGroup.add(curb);
-				}
-				if (cx === -2) {
-					const curb = new THREE.Mesh(chunkEdgeGeo, curbMat);
-					curb.position.set(-SOUTHEAST_BOX_HALF, 0.35, centerZ);
-					curb.rotation.y = Math.PI / 2;
-					curb.scale.set(1, 18, 2);
-					tileGroup.add(curb);
-				}
-				if (cx === 1) {
-					const curb = new THREE.Mesh(chunkEdgeGeo, curbMat);
-					curb.position.set(SOUTHEAST_BOX_HALF, 0.35, centerZ);
-					curb.rotation.y = Math.PI / 2;
-					curb.scale.set(1, 18, 2);
-					tileGroup.add(curb);
-				}
-
-				this.rootGroup.add(tileGroup);
-				const isOuterBoundary = cx === -2 || cx === 1 || cz === -2 || cz === 1;
-				this.world.chunkManager?.registerChunk(centerX, centerZ, tileGroup, [], isOuterBoundary);
-			}
-		}
-
-		// 4b. Deterministic .glb prefab district (roads, houses, garage, street props).
-		//     Loading is async and tracked by the LoadingManager, so the loading
-		//     screen stays up until every prefab instance is in place.
-		this.prefabManager = new PrefabManager(this.world);
-		this.world.prefabManager = this.prefabManager;
-		this.prefabManager.onInstancesReady = () => {
-			this.spawnGrassField();
-			this.spawnYardDirt();
-		};
-
-		// 5. Add distant subtle low-poly border tone via scene fog matching sky horizon
-		// Horizon-matched fog (#DCE8F0): the terrain edge and the background hills dissolve
-		// into the sky instead of ending on a hard line.
-		if (!this.world.graphicsWorld.fog) {
-			// sRGB output: linearise the authored horizon colour so the fogged edge still meets the sky
-			const fog = new THREE.Fog(0xdce8f0, 150, 600);
-			fog.color.convertSRGBToLinear();
-			this.world.graphicsWorld.fog = fog;
-		}
-
-		// 6. Add visual root group to scene
-		this.world.graphicsWorld.add(this.rootGroup);
-
-		// 7. Infinite Cannon.js physics plane at y = 0. Analytic plane contacts are
-		//    cheaper than a 1000x1000 box slab and cannot be missed by raycasts.
-		const floorBody = new CANNON.Body({
-			mass: 0,
-			material: getSharedCannonMaterial('groundMat', 0.4),
-		});
-		const floorShape = new CANNON.Plane();
-		floorShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
-		floorBody.addShape(floorShape);
-		floorBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1, 0, 0), -Math.PI / 2);
-		floorBody.position.set(0, 0, 0);
-		floorBody.computeAABB();
-		this.groundBody = floorBody;
-		this.world.physicsWorld.addBody(floorBody);
-
-		// Warm golden-hour sun angle inspired by Los Santos coast
+		// Golden coastal daylight lighting
 		if (this.world.sky) {
-			this.world.sky.phi = 45;
-			this.world.sky.theta = 132;
+			this.world.sky.phi = 44;
+			this.world.sky.theta = 138;
 			if (this.world.params) {
-				this.world.params.Sun_Elevation = 45;
-				this.world.params.Sun_Rotation = 132;
-			}
-		}
-	}
-
-	/**
-	* Deterministic 256 px neutral grain. The green itself lives in the vertex colours, so one
-	* texture can carry grass, dirt and edge zoning without a second map.
-	*/
-	private createGrassTexture(isMobile: boolean): THREE.CanvasTexture {
-		const size = 256;
-		const canvas = document.createElement('canvas');
-		canvas.width = size;
-		canvas.height = size;
-		const ctx = canvas.getContext('2d');
-		if (ctx) {
-			ctx.fillStyle = '#ffffff';
-			ctx.fillRect(0, 0, size, size);
-
-			// deterministic mottling (integer hash, no Math.random)
-			let seed = 0x9e3779b9;
-			const next = (): number => {
-				seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
-				return (seed >>> 8) / 16777216;
-			};
-			for (let i = 0; i < 2600; i += 1) {
-				const x = next() * size;
-				const y = next() * size;
-				const r = 0.6 + next() * 2.4;
-				ctx.fillStyle = next() > 0.55 ? 'rgba(232,238,226,0.55)' : 'rgba(196,206,186,0.5)';
-				ctx.beginPath();
-				ctx.arc(x, y, r, 0, Math.PI * 2);
-				ctx.fill();
-			}
-			for (let i = 0; i < 260; i += 1) {
-				const x = next() * size;
-				const y = next() * size;
-				ctx.fillStyle = 'rgba(255,255,255,0.4)';
-				ctx.fillRect(x, y, 1.4, 1.4);
+				this.world.params.Sun_Elevation = 44;
+				this.world.params.Sun_Rotation = 138;
 			}
 		}
 
-		const texture = new THREE.CanvasTexture(canvas);
-		texture.wrapS = THREE.RepeatWrapping;
-		texture.wrapT = THREE.RepeatWrapping;
-		texture.repeat.set(SOUTHEAST_BOX_SIZE / 16, SOUTHEAST_BOX_SIZE / 16);
-		texture.anisotropy = 4;
-		texture.minFilter = THREE.LinearMipMapLinearFilter;
-		texture.generateMipmaps = true;
-		texture.needsUpdate = true;
-		return texture;
-	}
+		this.world.graphicsWorld.add(this.rootGroup);
+		this.mountExportButton();
 
-	/**
-	* Bakes the deterministic grass zoning into the terrain vertices: #7BA55C base swinging
-	* between #6B9550 and #8FB86A, plus a dirt (#C4B08A) skirt along the map perimeter. The
-	* coarse hash uses 250 m cells (the ChunkManager grid) so a chunk border never seams.
-	*/
-	private paintGrassTint(geometry: THREE.BufferGeometry): void {
-		const position = geometry.getAttribute('position');
-		const colors = new Float32Array(position.count * 3);
-		const hash = (x: number, z: number, salt: number): number => {
-			let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(salt, 2246822519)) | 0;
-			h = Math.imul(h ^ (h >>> 13), 1274126177);
-			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-		};
-		const chunkCell = 250;
-		const fineCell = 31.25;
-		// same partial gamma as the prefab palette so grass and asphalt read as authored
-		const gamma = (hex: number): number => Math.pow(hex / 255, 2.2);
-		const dark = [gamma(0x6b), gamma(0x95), gamma(0x50)];
-		const light = [gamma(0x8f), gamma(0xb8), gamma(0x6a)];
-		const dirt = [gamma(0xc4), gamma(0xb0), gamma(0x8a)];
-		const grainComp = 1 / 0.93; // the grain texture averages ~0.93 grey
-		const smooth = (a: number, b: number, v: number): number => {
-			const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
-			return t * t * (3 - 2 * t);
-		};
-		for (let i = 0; i < position.count; i += 1) {
-			const x = position.getX(i);
-			const z = position.getZ(i);
-			const coarse = hash(Math.floor((x + 500) / chunkCell), Math.floor((z + 500) / chunkCell), 7);
-			const fine = hash(Math.floor((x + 500) / fineCell), Math.floor((z + 500) / fineCell), 23);
-			const t = Math.min(1, Math.max(0, 0.5 + (coarse - 0.5) * 0.55 + (fine - 0.5) * 0.35));
-			// dirt skirt: only the outer band of the 1000 m plate, wobbled by the fine hash
-			const edge = Math.max(Math.abs(x), Math.abs(z)) + (fine - 0.5) * 60;
-			const dirtT = smooth(415, 480, edge);
-			for (let c = 0; c < 3; c += 1) {
-				const grass = dark[c] + (light[c] - dark[c]) * t;
-				colors[i * 3 + c] = (grass + (dirt[c] - grass) * dirtT) * grainComp;
-			}
-		}
-		geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-	}
+		// Expose terrain query globally for vehicles/debugging
+		(window as any).getTerrainHeightAt = (x: number, z: number) => this.getGroundHeight(x, z);
 
-	/**
-	* Dirt beds under every house. One merged, vertex-coloured mesh (single draw call) built
-	* from the layout plus the manifest collider extents, so a pad always matches its house.
-	*/
-	private spawnYardDirt(): void {
-		const layout = this.prefabManager?.getLayout();
-		const manifest = this.prefabManager?.getManifest();
-		if (!layout || !manifest) return;
-
-		const footprints = new Map<string, { minX: number; maxX: number; minZ: number; maxZ: number }>();
-		for (const def of manifest.prefabs) {
-			let minX = Infinity;
-			let maxX = -Infinity;
-			let minZ = Infinity;
-			let maxZ = -Infinity;
-			for (const collider of def.colliders) {
-				minX = Math.min(minX, collider.offset[0] - collider.size[0] / 2);
-				maxX = Math.max(maxX, collider.offset[0] + collider.size[0] / 2);
-				minZ = Math.min(minZ, collider.offset[2] - collider.size[2] / 2);
-				maxZ = Math.max(maxZ, collider.offset[2] + collider.size[2] / 2);
-			}
-			if (Number.isFinite(minX)) footprints.set(def.id, { minX, maxX, minZ, maxZ });
-		}
-
-		const positions: number[] = [];
-		const colors: number[] = [];
-		const indices: number[] = [];
-		const margin = 2.2;
-		const y = 0.012;
-		const shade = (x: number, z: number, salt: number): number => {
-			let h = (Math.imul(Math.round(x * 10) | 0, 374761393) + Math.imul(Math.round(z * 10) | 0, 668265263) + Math.imul(salt, 2246822519)) | 0;
-			h = Math.imul(h ^ (h >>> 13), 1274126177);
-			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-		};
-
-		for (const instance of layout.instances) {
-			if (instance.category !== 'house') continue;
-			const foot = footprints.get(instance.prefab);
-			if (!foot) continue;
-			const scale = instance.scale ?? 1;
-			const rad = (instance.rotationY * Math.PI) / 180;
-			const cos = Math.cos(rad);
-			const sin = Math.sin(rad);
-			const x0 = foot.minX * scale - margin;
-			const x1 = foot.maxX * scale + margin;
-			const z0 = foot.minZ * scale - margin;
-			const z1 = foot.maxZ * scale + margin;
-			const base = positions.length / 3;
-			const corners: [number, number][] = [
-				[x0, z0],
-				[x1, z0],
-				[x1, z1],
-				[x0, z1],
-			];
-			for (const [lx, lz] of corners) {
-				const wx = instance.position[0] + lx * cos + lz * sin;
-				const wz = instance.position[2] - lx * sin + lz * cos;
-				positions.push(wx, y, wz);
-				const v = 0.86 + shade(wx, wz, 41) * 0.2;
-				colors.push(Math.pow(0xc4 / 255, 2.2) * v, Math.pow(0xb0 / 255, 2.2) * v, Math.pow(0x8a / 255, 2.2) * v);
-			}
-			indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
-		}
-		if (positions.length === 0) return;
-
-		const geometry = new THREE.BufferGeometry();
-		geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-		geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-		geometry.setIndex(indices);
-		const normals = new Float32Array(positions.length);
-		for (let i = 0; i < normals.length; i += 3) normals[i + 1] = 1;
-		geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-		geometry.computeBoundingSphere();
-
-		const material = new THREE.MeshLambertMaterial({ vertexColors: THREE.VertexColors, side: THREE.FrontSide });
-		if (this.world.sky?.csm) this.world.sky.csm.setupMaterial(material);
-		const mesh = new THREE.Mesh(geometry, material);
-		mesh.name = 'YardDirt';
-		mesh.receiveShadow = true;
-		mesh.castShadow = false;
-		this.ownedGeometries.push(geometry);
-		this.ownedMaterials.push(material);
-		this.rootGroup.add(mesh);
-	}
-
-	private spawnGrassField(): void {
-		if (this.grassField) return;
-		this.grassField = new GrassField(this.world);
-	}
-
-	private addHelipad(x: number, z: number): void {
-		const ringGeo = new THREE.RingBufferGeometry(4.2, 4.7, 32);
-		ringGeo.rotateX(-Math.PI / 2);
-		const padMat = new THREE.MeshBasicMaterial({
-			color: new THREE.Color(0xf4f4f5).convertSRGBToLinear(),
-			transparent: true,
-			opacity: 0.72,
-			side: THREE.FrontSide,
-		});
-		const ring = new THREE.Mesh(ringGeo, padMat);
-		ring.position.set(x, 0.035, z);
-		this.rootGroup.add(ring);
-
-		const barVGeo = new THREE.PlaneBufferGeometry(0.55, 4.2);
-		barVGeo.rotateX(-Math.PI / 2);
-		const barHGeo = new THREE.PlaneBufferGeometry(2.6, 0.55);
-		barHGeo.rotateX(-Math.PI / 2);
-
-		const hLeft = new THREE.Mesh(barVGeo, padMat);
-		hLeft.position.set(x - 1.25, 0.036, z);
-		const hRight = new THREE.Mesh(barVGeo, padMat);
-		hRight.position.set(x + 1.25, 0.036, z);
-		const hMid = new THREE.Mesh(barHGeo, padMat);
-		hMid.position.set(x, 0.036, z);
-
-		this.rootGroup.add(hLeft, hRight, hMid);
-		this.ownedGeometries.push(ringGeo, barVGeo, barHGeo);
-		this.ownedMaterials.push(padMat);
-	}
-
-	private addSpawnMarker(x: number, z: number): void {
-		const ringGeo = new THREE.RingBufferGeometry(1.15, 1.32, 24);
-		ringGeo.rotateX(-Math.PI / 2);
-		const markerMat = new THREE.MeshBasicMaterial({
-			color: new THREE.Color(0xf59e0b).convertSRGBToLinear(),
-			transparent: true,
-			opacity: 0.65,
-			side: THREE.FrontSide,
-		});
-		const ring = new THREE.Mesh(ringGeo, markerMat);
-		ring.position.set(x, 0.035, z);
-		this.rootGroup.add(ring);
-		this.ownedGeometries.push(ringGeo);
-		this.ownedMaterials.push(markerMat);
+		// Expose future GitHub manifest loader bound directly to the live scene & CSM
+		window.loadCrayboxAssetsFromRepo = (manifestUrl: string) =>
+			loadCrayboxAssetsFromRepo(manifestUrl, {
+				scene: this.world.graphicsWorld,
+				csm: this.world.sky?.csm,
+			});
 	}
 
 	public spawnEntities(loadingManager: LoadingManager): void {
+		if (this.built) {
+			this.placeActors(loadingManager);
+			return;
+		}
+
+		this.pendingSpawn = loadingManager;
+		if (this.building) return;
+		this.building = true;
+
+		const tracker = loadingManager.addLoadingEntry('blueprint:archipelago');
+		analyzeCrayboxMaps()
+			.then((output) => {
+				if (this.disposed) return;
+				this.assembleWorld(output);
+				this.built = true;
+				this.building = false;
+				if (this.pendingSpawn) {
+					this.placeActors(this.pendingSpawn);
+					this.pendingSpawn = null;
+				}
+				loadingManager.doneLoading(tracker);
+			})
+			.catch((err) => {
+				console.error('[CrayboxBlueprint] Failed to analyze archipelago maps:', err);
+				this.building = false;
+				loadingManager.doneLoading(tracker);
+			});
+	}
+
+	private assembleWorld(output: BlueprintAnalysisOutput): void {
+		this.blueprint = output.blueprint;
+		this.getHeightAt = output.getHeightAt;
+
+		this.buildTerrain(output);
+		this.buildOcean(output);
+		this.buildBridges(output.blueprint.bridges);
+		this.buildRailNetwork(output.blueprint);
+		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
+
+		console.info(
+			`[CRAY BOX Blueprint ready] ${output.blueprint.stats.bridges} bridges, ` +
+				`${output.blueprint.stats.railNodes} rail samples, ` +
+				`${output.blueprint.stats.totalSlots} asset slots (SEA_LEVEL=${SEA_LEVEL}).`
+		);
+	}
+
+	/* ------------------------------------------------------------- 1. Terrain */
+	private buildTerrain(output: BlueprintAnalysisOutput): void {
+		const geo = new THREE.PlaneBufferGeometry(WORLD_SIZE, WORLD_SIZE, GRID_RES, GRID_RES);
+		geo.rotateX(-Math.PI / 2);
+
+		const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+		const grid = output.blueprint.terrainGrid;
+		for (let zi = 0; zi <= GRID_RES; zi += 1) {
+			for (let xi = 0; xi <= GRID_RES; xi += 1) {
+				const idx = zi * (GRID_RES + 1) + xi;
+				pos.setY(idx, grid[zi][xi]);
+			}
+		}
+		pos.needsUpdate = true;
+		geo.computeVertexNormals();
+		geo.computeBoundingSphere();
+
+		const tex = new THREE.CanvasTexture(output.terrainCanvas);
+		tex.flipY = true;
+		tex.encoding = THREE.sRGBEncoding;
+		tex.anisotropy = Math.min(8, this.world.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+		tex.minFilter = THREE.LinearMipMapLinearFilter;
+		tex.generateMipmaps = true;
+		tex.needsUpdate = true;
+
+		const mat = new THREE.MeshLambertMaterial({
+			map: tex,
+			side: THREE.FrontSide,
+		});
+		if (this.world.sky?.csm) this.world.sky.csm.setupMaterial(mat);
+
+		const mesh = new THREE.Mesh(geo, mat);
+		mesh.name = 'ArchipelagoTerrain';
+		mesh.receiveShadow = true;
+		mesh.castShadow = false;
+
+		this.ownedGeometries.push(geo);
+		this.ownedMaterials.push(mat);
+		this.ownedTextures.push(tex);
+		this.rootGroup.add(mesh);
+	}
+
+	/* --------------------------------------------------------------- 2. Ocean */
+	private buildOcean(output: BlueprintAnalysisOutput): void {
+		// Depth-mapped archipelago ocean (turquoise beaches -> deep Pacific navy)
+		const depthTex = new THREE.CanvasTexture(output.oceanCanvas);
+		depthTex.flipY = true;
+		depthTex.encoding = THREE.sRGBEncoding;
+		depthTex.anisotropy = 4;
+		depthTex.minFilter = THREE.LinearMipMapLinearFilter;
+		depthTex.generateMipmaps = true;
+		depthTex.needsUpdate = true;
+
+		const oceanGeo = new THREE.PlaneBufferGeometry(WORLD_SIZE, WORLD_SIZE, 1, 1);
+		oceanGeo.rotateX(-Math.PI / 2);
+		const oceanMat = new THREE.MeshLambertMaterial({
+			map: depthTex,
+			transparent: false,
+			side: THREE.FrontSide,
+		});
+		if (this.world.sky?.csm) this.world.sky.csm.setupMaterial(oceanMat);
+		const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+		oceanMesh.name = 'ArchipelagoOcean';
+		oceanMesh.position.set(0, SEA_LEVEL, 0);
+		oceanMesh.receiveShadow = false;
+
+		// Outer deep ocean skirt extending past camera.far (6500 m) to the horizon
+		const skirtGeo = new THREE.PlaneBufferGeometry(22000, 22000, 1, 1);
+		skirtGeo.rotateX(-Math.PI / 2);
+		const skirtMat = new THREE.MeshLambertMaterial({
+			color: new THREE.Color(0x103452).convertSRGBToLinear(),
+			side: THREE.FrontSide,
+		});
+		const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+		skirt.position.set(0, SEA_LEVEL - 0.3, 0);
+
+		// Lightweight animated ripple sheen layer (1 draw call, zero FBOs)
+		const ripCanvas = document.createElement('canvas');
+		ripCanvas.width = 128;
+		ripCanvas.height = 128;
+		const ctx = ripCanvas.getContext('2d');
+		if (ctx) {
+			ctx.clearRect(0, 0, 128, 128);
+			let seed = 0x2f6e2b1;
+			const next = () => {
+				seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+				return (seed >>> 8) / 16777216;
+			};
+			for (let i = 0; i < 360; i += 1) {
+				const x = next() * 128;
+				const y = next() * 128;
+				const w = 10 + next() * 26;
+				const h = 1.5 + next() * 2;
+				ctx.fillStyle = next() > 0.5 ? 'rgba(215,245,255,0.28)' : 'rgba(10,36,56,0.20)';
+				ctx.fillRect(x, y, w, h);
+			}
+		}
+		const ripTex = new THREE.CanvasTexture(ripCanvas);
+		ripTex.wrapS = THREE.RepeatWrapping;
+		ripTex.wrapT = THREE.RepeatWrapping;
+		ripTex.repeat.set(76, 76);
+		const ripGeo = new THREE.PlaneBufferGeometry(WORLD_SIZE + 1600, WORLD_SIZE + 1600, 1, 1);
+		ripGeo.rotateX(-Math.PI / 2);
+		const ripMat = new THREE.MeshBasicMaterial({
+			map: ripTex,
+			transparent: true,
+			opacity: 0.24,
+			depthWrite: false,
+			side: THREE.FrontSide,
+		});
+		const ripMesh = new THREE.Mesh(ripGeo, ripMat);
+		ripMesh.position.set(0, SEA_LEVEL + 0.05, 0);
+
+		this.waterUpdater = {
+			updateOrder: 12,
+			update: (dt: number) => {
+				ripTex.offset.x = (ripTex.offset.x + dt * 0.014) % 1;
+				ripTex.offset.y = (ripTex.offset.y + dt * 0.009) % 1;
+			},
+		};
+		this.world.registerUpdatable(this.waterUpdater);
+
+		this.ownedGeometries.push(oceanGeo, skirtGeo, ripGeo);
+		this.ownedMaterials.push(oceanMat, skirtMat, ripMat);
+		this.ownedTextures.push(depthTex, ripTex);
+		this.rootGroup.add(skirt, oceanMesh, ripMesh);
+	}
+
+	/* ------------------------------------------------------------- 3. Bridges */
+	private buildBridges(bridges: BridgeSpan[]): void {
+		const deckMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0x3a3e44).convertSRGBToLinear(),
+			roughness: 0.9,
+			metalness: 0.0,
+		});
+		const concreteMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0xb8b5ae).convertSRGBToLinear(),
+			roughness: 0.88,
+			metalness: 0.0,
+		});
+		const steelMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0x697685).convertSRGBToLinear(),
+			roughness: 0.55,
+			metalness: 0.45,
+		});
+		const railLineMat = new THREE.MeshBasicMaterial({
+			color: new THREE.Color(0xe6be54).convertSRGBToLinear(),
+		});
+		if (this.world.sky?.csm) {
+			this.world.sky.csm.setupMaterial(deckMat);
+			this.world.sky.csm.setupMaterial(concreteMat);
+			this.world.sky.csm.setupMaterial(steelMat);
+		}
+		this.ownedMaterials.push(deckMat, concreteMat, steelMat, railLineMat);
+
+		const bridgeGroup = new THREE.Group();
+		bridgeGroup.name = 'ArchipelagoBridges';
+		const groundMat = getSharedCannonMaterial('groundMat', 0.45);
+
+		for (const br of bridges) {
+			const group = new THREE.Group();
+			group.name = br.id;
+			const angle = Math.atan2(br.dirX, br.dirZ); // local +Z runs along bridge axis
+			const dx = br.end[0] - br.start[0];
+			const dz = br.end[2] - br.start[2];
+			const spanLen = Math.hypot(dx, dz) || br.length;
+			const halfL = spanLen / 2;
+			const halfW = br.width / 2;
+			const cx = (br.start[0] + br.end[0]) / 2;
+			const cz = (br.start[2] + br.end[2]) / 2;
+			const deckY = br.deckY;
+			const deckThick = 2.6;
+
+			group.position.set(cx, 0, cz);
+			group.rotation.y = angle;
+
+			// Main concrete structural slab + dark asphalt road surface (or steel ballast deck)
+			const slabGeo = new THREE.BoxBufferGeometry(br.width + 1.2, deckThick, spanLen);
+			const slab = new THREE.Mesh(slabGeo, br.kind === 'rail' ? steelMat : concreteMat);
+			slab.position.set(0, deckY - deckThick / 2, 0);
+			slab.castShadow = true;
+			slab.receiveShadow = true;
+			group.add(slab);
+			this.ownedGeometries.push(slabGeo);
+
+			const topGeo = new THREE.BoxBufferGeometry(br.width - 1.2, 0.25, spanLen);
+			const top = new THREE.Mesh(topGeo, br.kind === 'rail' ? concreteMat : deckMat);
+			top.position.set(0, deckY + 0.125, 0);
+			top.receiveShadow = true;
+			group.add(top);
+			this.ownedGeometries.push(topGeo);
+
+			// Side guardrails / Jersey parapets
+			const railGeo = new THREE.BoxBufferGeometry(0.9, 1.5, spanLen);
+			for (const sx of [-1, 1]) {
+				const parapet = new THREE.Mesh(railGeo, concreteMat);
+				parapet.position.set(sx * (halfW - 0.3), deckY + 0.85, 0);
+				group.add(parapet);
+			}
+			this.ownedGeometries.push(railGeo);
+
+			// Double yellow highway centre marking
+			if (br.kind !== 'rail') {
+				const lineGeo = new THREE.BoxBufferGeometry(0.35, 0.08, spanLen - 4);
+				for (const ox of [-0.32, 0.32]) {
+					const ln = new THREE.Mesh(lineGeo, railLineMat);
+					ln.position.set(ox, deckY + 0.28, 0);
+					group.add(ln);
+				}
+				this.ownedGeometries.push(lineGeo);
+			}
+
+			// Sloped concrete approach ramps connecting both shorelines flush up to deckY (Y >= 35 m)
+			const rampLen = 96;
+			const buildApproach = (sign: number, shoreY: number) => {
+				const dy = deckY - shoreY;
+				const slopeLen = Math.hypot(rampLen, dy);
+				const pitch = Math.atan2(dy, rampLen);
+				const rGeo = new THREE.BoxBufferGeometry(br.width, deckThick, slopeLen);
+				const rMesh = new THREE.Mesh(rGeo, br.kind === 'rail' ? steelMat : deckMat);
+				rMesh.position.set(0, (deckY + shoreY) / 2 - deckThick * 0.45, sign * (halfL + rampLen / 2 - 4));
+				rMesh.rotation.x = sign * pitch;
+				rMesh.receiveShadow = true;
+				group.add(rMesh);
+				this.ownedGeometries.push(rGeo);
+
+				// Matching tilted physics ramp collider
+				const rBody = new CANNON.Body({ mass: 0, material: groundMat });
+				const rShape = new CANNON.Box(new CANNON.Vec3(halfW, deckThick / 2, slopeLen / 2));
+				rShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+				rBody.addShape(rShape);
+				const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(sign * pitch, angle, 0, 'YXZ'));
+				const worldOff = new THREE.Vector3(0, (deckY + shoreY) / 2 - deckThick * 0.45, sign * (halfL + rampLen / 2 - 4)).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+				rBody.position.set(cx + worldOff.x, worldOff.y, cz + worldOff.z);
+				rBody.quaternion.set(q.x, q.y, q.z, q.w);
+				this.world.physicsWorld.addBody(rBody);
+				this.ownedBodies.push(rBody);
+			};
+			buildApproach(-1, br.start[1]);
+			buildApproach(1, br.end[1]);
+
+			// Concrete piers reaching straight down into the seabed (below y = -26 m)
+			const pierCount = Math.max(2, Math.floor(spanLen / 140));
+			const pierH = deckY + 40;
+			const pierGeo = new THREE.BoxBufferGeometry(3.8, pierH, 5.2);
+			const footGeo = new THREE.BoxBufferGeometry(7.6, 3.2, 8.2);
+			for (let i = 1; i < pierCount; i += 1) {
+				const zPos = -halfL + (spanLen * i) / pierCount;
+				for (const sx of [-1, 1]) {
+					const px = sx * Math.max(3.6, halfW - 3.6);
+					const p = new THREE.Mesh(pierGeo, concreteMat);
+					p.position.set(px, deckY - deckThick - pierH / 2 + 1.0, zPos);
+					group.add(p);
+					const f = new THREE.Mesh(footGeo, concreteMat);
+					f.position.set(px, SEA_LEVEL - 1.5, zPos);
+					group.add(f);
+				}
+			}
+			this.ownedGeometries.push(pierGeo, footGeo);
+
+			// Iconic northern NW <-> NE Suspension Bridge towers, main catenary cables & hangers!
+			if (br.kind === 'suspension') {
+				const towerH = 120;
+				const towerZPos = [-halfL * 0.42, halfL * 0.42];
+				const colGeo = new THREE.BoxBufferGeometry(4.4, towerH + deckY + 40, 5.4);
+				const beamGeo = new THREE.BoxBufferGeometry(br.width + 4.4, 4.4, 4.2);
+
+				for (const tz of towerZPos) {
+					for (const sx of [-1, 1]) {
+						const col = new THREE.Mesh(colGeo, steelMat);
+						col.position.set(sx * (halfW + 1.0), (towerH + deckY - 40) / 2, tz);
+						col.castShadow = true;
+						group.add(col);
+					}
+					for (const bh of [deckY + 48, deckY + 88, deckY + towerH - 3]) {
+						const beam = new THREE.Mesh(beamGeo, steelMat);
+						beam.position.set(0, bh, tz);
+						group.add(beam);
+					}
+				}
+				this.ownedGeometries.push(colGeo, beamGeo);
+
+				// Main sweeping catenary cables + vertical suspender cables
+				const cableSteps = 22;
+				const hangerGeo = new THREE.CylinderBufferGeometry(0.3, 0.3, 1, 4);
+				const catPtsL: THREE.Vector3[] = [];
+				const catPtsR: THREE.Vector3[] = [];
+				for (let i = 0; i <= cableSteps; i += 1) {
+					const t = i / cableSteps;
+					const z = -halfL + spanLen * t;
+					const az = Math.abs(z);
+					let cy: number;
+					if (az <= Math.abs(towerZPos[1])) {
+						const u = z / towerZPos[1];
+						cy = deckY + 12 + (towerH - 16) * u * u;
+					} else {
+						const u = (az - Math.abs(towerZPos[1])) / Math.max(1, halfL - Math.abs(towerZPos[1]));
+						cy = deckY + towerH - 4 - (towerH - 14) * u;
+					}
+					catPtsL.push(new THREE.Vector3(-(halfW + 1.0), cy, z));
+					catPtsR.push(new THREE.Vector3(halfW + 1.0, cy, z));
+
+					if (i > 0 && i < cableSteps) {
+						const hLen = Math.max(1, cy - deckY);
+						for (const sx of [-1, 1]) {
+							const h = new THREE.Mesh(hangerGeo, steelMat);
+							h.scale.set(1, hLen, 1);
+							h.position.set(sx * (halfW + 1.0), deckY + hLen / 2, z);
+							group.add(h);
+						}
+					}
+				}
+				const curveL = new THREE.TubeBufferGeometry(new THREE.CatmullRomCurve3(catPtsL), 36, 0.95, 5, false);
+				const curveR = new THREE.TubeBufferGeometry(new THREE.CatmullRomCurve3(catPtsR), 36, 0.95, 5, false);
+				group.add(new THREE.Mesh(curveL, steelMat), new THREE.Mesh(curveR, steelMat));
+				this.ownedGeometries.push(hangerGeo, curveL, curveR);
+			}
+
+			// Main bridge deck physics collider
+			const body = new CANNON.Body({ mass: 0, material: groundMat });
+			const deckShape = new CANNON.Box(new CANNON.Vec3(halfW + 0.6, deckThick / 2, halfL));
+			deckShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+			body.addShape(deckShape);
+			body.position.set(cx, deckY - deckThick / 2 + 0.25, cz);
+			body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), angle);
+			this.world.physicsWorld.addBody(body);
+			this.ownedBodies.push(body);
+
+			bridgeGroup.add(group);
+		}
+
+		this.rootGroup.add(bridgeGroup);
+	}
+
+	/* ----------------------------------------------------- 4. Circular Railway */
+	private buildRailNetwork(bp: CrayboxBlueprint): void {
+		const samples = bp.railNetwork.segments;
+		if (samples.length === 0) return;
+
+		const sleeperGeo = new THREE.BoxBufferGeometry(7.5, 0.5, 1.3);
+		const railGeo = new THREE.BoxBufferGeometry(0.48, 0.65, 18.5);
+
+		const sleeperMat = new THREE.MeshLambertMaterial({
+			color: new THREE.Color(0x523e2d).convertSRGBToLinear(),
+		});
+		const railMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0xb8463c).convertSRGBToLinear(),
+			roughness: 0.5,
+			metalness: 0.55,
+		});
+		if (this.world.sky?.csm) {
+			this.world.sky.csm.setupMaterial(sleeperMat);
+			this.world.sky.csm.setupMaterial(railMat);
+		}
+
+		// Two InstancedMesh draw calls for the entire island-spanning circular railway!
+		const count = samples.length;
+		const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, count);
+		const railL = new THREE.InstancedMesh(railGeo, railMat, count);
+		const railR = new THREE.InstancedMesh(railGeo, railMat, count);
+		sleepers.name = 'RailwaySleepers';
+		railL.name = 'RailwayTrackLeft';
+		railR.name = 'RailwayTrackRight';
+
+		const dummy = new THREE.Object3D();
+		for (let i = 0; i < count; i += 1) {
+			const s = samples[i];
+			const yaw = Math.atan2(s.dirX, s.dirZ);
+			const perpX = Math.cos(yaw);
+			const perpZ = -Math.sin(yaw);
+			const baseY = s.isBridge ? s.y + 0.35 : s.y + 0.25;
+
+			dummy.position.set(s.x, baseY, s.z);
+			dummy.rotation.set(0, yaw, 0);
+			dummy.scale.set(1, 1, 1);
+			dummy.updateMatrix();
+			sleepers.setMatrixAt(i, dummy.matrix);
+
+			dummy.position.set(s.x + perpX * 2.2, baseY + 0.35, s.z + perpZ * 2.2);
+			dummy.updateMatrix();
+			railL.setMatrixAt(i, dummy.matrix);
+
+			dummy.position.set(s.x - perpX * 2.2, baseY + 0.35, s.z - perpZ * 2.2);
+			dummy.updateMatrix();
+			railR.setMatrixAt(i, dummy.matrix);
+		}
+		sleepers.instanceMatrix.needsUpdate = true;
+		railL.instanceMatrix.needsUpdate = true;
+		railR.instanceMatrix.needsUpdate = true;
+		sleepers.frustumCulled = false;
+		railL.frustumCulled = false;
+		railR.frustumCulled = false;
+
+		this.ownedGeometries.push(sleeperGeo, railGeo);
+		this.ownedMaterials.push(sleeperMat, railMat);
+		this.rootGroup.add(sleepers, railL, railR);
+	}
+
+	/* ---------------------------------------------- 5. Cannon.js Heightfield */
+	private buildHeightfieldPhysics(grid: number[][]): void {
+		// Positive offset guarantees zero Cannon.js 0.6.2 inverted bottom faceNormals[1] errors
+		// across deep ocean seabed (-26 m) and alpine peaks (+420 m).
+		const HEIGHT_OFFSET = 50;
+		const elementSize = WORLD_SIZE / GRID_RES;
+		const matrix: number[][] = [];
+		for (let xi = 0; xi <= GRID_RES; xi += 1) {
+			const column: number[] = [];
+			for (let yi = 0; yi <= GRID_RES; yi += 1) {
+				// Cannon.js Heightfield rotated -90° around X maps (xi, yi) -> worldZ = HALF - yi * elementSize
+				const zi = GRID_RES - yi;
+				column.push(grid[zi][xi] + HEIGHT_OFFSET);
+			}
+			matrix.push(column);
+		}
+
+		const hfShape = new CANNON.Heightfield(matrix, { elementSize, minValue: 0 });
+		hfShape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+
+		const terrainBody = new CANNON.Body({
+			mass: 0,
+			material: getSharedCannonMaterial('groundMat', 0.45),
+		});
+		terrainBody.addShape(hfShape);
+		terrainBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1, 0, 0), -Math.PI / 2);
+		terrainBody.position.set(-WORLD_HALF, -HEIGHT_OFFSET, WORLD_HALF);
+		terrainBody.computeAABB();
+		this.world.physicsWorld.addBody(terrainBody);
+		this.ownedBodies.push(terrainBody);
+	}
+
+	/* --------------------------------------------------------- 6. Actor Spawn */
+	private placeActors(loadingManager: LoadingManager): void {
 		this.spawnAnchors.forEach((a) => this.world.graphicsWorld.remove(a));
 		this.spawnAnchors = [];
 
-		// Preserved anchors (see layout.preservedAnchors): player on the avenue centre line,
-		// car beside the spawn apron and the helicopter on its helipad.
+		const sp = this.blueprint?.spawn ?? {
+			player: [1650, 18.4, 1550] as [number, number, number],
+			car: [1640, 17.8, 1562] as [number, number, number],
+			helicopter: [1662, 18.0, 1560] as [number, number, number],
+			lookAt: [-600, 45, -800] as [number, number, number],
+		};
+
 		const playerAnchor = new THREE.Object3D();
-		playerAnchor.position.set(0, 1.2, 0);
-		playerAnchor.rotation.set(0, 0, 0);
+		playerAnchor.position.set(sp.player[0], sp.player[1], sp.player[2]);
 		this.world.graphicsWorld.add(playerAnchor);
 		this.spawnAnchors.push(playerAnchor);
 		new CharacterSpawnPoint(playerAnchor).spawn(loadingManager, this.world);
 
-		// 1 Car nearby for driving test
 		const carAnchor = new THREE.Object3D();
-		carAnchor.position.set(-4.5, 0.5, 8.5);
-		carAnchor.rotation.set(0, Math.PI * 0.5, 0);
+		carAnchor.position.set(sp.car[0], sp.car[1], sp.car[2]);
+		carAnchor.rotation.set(0, -Math.PI * 0.25, 0);
 		this.world.graphicsWorld.add(carAnchor);
 		this.spawnAnchors.push(carAnchor);
 		const carSpawn = new VehicleSpawnPoint(carAnchor);
 		carSpawn.type = 'car';
 		carSpawn.spawn(loadingManager, this.world);
 
-		// 1 Helicopter on the helipad nearby for flight test
 		const heliAnchor = new THREE.Object3D();
-		heliAnchor.position.set(9, 0.8, 11);
-		heliAnchor.rotation.set(0, 0, 0);
+		heliAnchor.position.set(sp.helicopter[0], sp.helicopter[1], sp.helicopter[2]);
+		heliAnchor.rotation.set(0, -Math.PI * 0.72, 0);
 		this.world.graphicsWorld.add(heliAnchor);
 		this.spawnAnchors.push(heliAnchor);
 		const heliSpawn = new VehicleSpawnPoint(heliAnchor);
 		heliSpawn.type = 'heli';
 		heliSpawn.spawn(loadingManager, this.world);
 
-		// Prefabs load in parallel with player/vehicles and gate the loading screen.
-		this.prefabManager?.load(loadingManager);
-
-		// Frame the player against the avenue, houses and overpass
 		if (this.world.cameraOperator) {
-			this.world.cameraOperator.theta = 0;
-			this.world.cameraOperator.phi = 12;
-			this.world.cameraOperator.target.set(0, 1.2, 0);
+			const dx = sp.lookAt[0] - sp.player[0];
+			const dz = sp.lookAt[2] - sp.player[2];
+			this.world.cameraOperator.theta = (Math.atan2(dx, dz) * 180) / Math.PI;
+			this.world.cameraOperator.phi = 14;
+			this.world.cameraOperator.target.set(sp.player[0], sp.player[1] + 0.8, sp.player[2]);
 		}
+	}
 
-		// Sync spatial chunk streaming immediately
-		this.world.chunkManager?.refreshZones(true);
+	/* ------------------------------------------- 7. Export Blueprint JSON UI */
+	private mountExportButton(): void {
+		if (document.getElementById('cb-export-blueprint-btn')) return;
+		const btn = document.createElement('button');
+		btn.id = 'cb-export-blueprint-btn';
+		btn.type = 'button';
+		btn.textContent = 'تصدير المخطط JSON';
+		btn.style.cssText =
+			'position:fixed;left:12px;top:56px;z-index:25;' +
+			'padding:6px 11px;border-radius:8px;border:1px solid rgba(245,158,11,0.55);' +
+			'background:rgba(16,18,22,0.82);color:#fbbf24;' +
+			'font-family:Cairo,sans-serif;font-size:11px;font-weight:700;' +
+			'cursor:pointer;backdrop-filter:blur(6px);transition:opacity 0.2s;';
+		btn.addEventListener('click', () => {
+			exportCrayboxBlueprint();
+		});
+		document.body.appendChild(btn);
+		this.exportButton = btn;
+	}
+
+	public getGroundHeight(x: number, z: number): number {
+		return this.getHeightAt(x, z);
+	}
+
+	public isWaterAt(x: number, feetY: number, z: number): boolean {
+		return feetY < SEA_LEVEL - 0.2 && this.getHeightAt(x, z) < SEA_LEVEL;
+	}
+
+	public getSpawnPosition(): [number, number, number] | null {
+		return this.blueprint?.spawn ? this.blueprint.spawn.player : null;
 	}
 
 	public dispose(): void {
-		if (this.grassField) {
-			this.grassField.dispose();
-			this.grassField = null;
+		this.disposed = true;
+		if ((window as any).getTerrainHeightAt) {
+			delete (window as any).getTerrainHeightAt;
 		}
-
-		if (this.prefabManager) {
-			this.prefabManager.dispose();
-			this.prefabManager = null;
-			this.world.prefabManager = null;
+		if (this.exportButton) {
+			this.exportButton.remove();
+			this.exportButton = null;
 		}
-
-		if (this.groundBody && this.world.physicsWorld) {
+		if (this.waterUpdater) {
+			const idx = this.world.updatables.indexOf(this.waterUpdater);
+			if (idx !== -1) this.world.updatables.splice(idx, 1);
+			this.waterUpdater = null;
+		}
+		for (const body of this.ownedBodies) {
 			try {
-				if (typeof this.world.physicsWorld.removeBody === 'function') {
-					this.world.physicsWorld.removeBody(this.groundBody);
+				if (typeof this.world.physicsWorld?.removeBody === 'function') {
+					this.world.physicsWorld.removeBody(body);
 				} else {
-					this.world.physicsWorld.remove(this.groundBody);
+					this.world.physicsWorld?.remove(body);
 				}
-			} catch {
-				// Already removed
-			}
-			this.groundBody = null;
+			} catch { /* safe cleanup */ }
 		}
-
+		this.ownedBodies = [];
 		for (const anchor of this.spawnAnchors) {
 			anchor.parent?.remove(anchor);
 		}
 		this.spawnAnchors = [];
-
 		this.rootGroup.parent?.remove(this.rootGroup);
-
 		for (const geo of this.ownedGeometries) {
-			try {
-				geo.dispose();
-			} catch {
-				// Safe cleanup
-			}
+			try { geo.dispose(); } catch { /* safe cleanup */ }
 		}
 		this.ownedGeometries = [];
-
 		for (const mat of this.ownedMaterials) {
-			try {
-				mat.dispose();
-			} catch {
-				// Safe cleanup
-			}
+			try { mat.dispose(); } catch { /* safe cleanup */ }
 		}
 		this.ownedMaterials = [];
-
 		for (const tex of this.ownedTextures) {
-			try {
-				tex.dispose();
-			} catch {
-				// Safe cleanup
-			}
+			try { tex.dispose(); } catch { /* safe cleanup */ }
 		}
 		this.ownedTextures = [];
-
 		if (this.world.graphicsWorld) {
 			this.world.graphicsWorld.fog = null;
 		}

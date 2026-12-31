@@ -1,7 +1,6 @@
 import { GradientSkyShader } from '../../lib/shaders/GradientSkyShader';
 import * as THREE from 'three';
 import { World } from './World';
-import { EntityType } from '../enums/EntityType';
 import { IUpdatable } from '../interfaces/IUpdatable';
 import { default as CSM } from 'three-csm';
 import { isMobileDevice } from '../core/MemoryManager';
@@ -28,13 +27,13 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		this.refreshHemiIntensity();
 	}
 
-	private _phi: number = 45;
-	private _theta: number = 145;
+	private _phi: number = 42;
+	private _theta: number = 132;
 
 	private hemiLight: THREE.HemisphereLight;
 	private ambientLight: THREE.AmbientLight;
-	private maxHemiIntensity: number = 0.55;
-	private minHemiIntensity: number = 0.55;
+	private maxHemiIntensity: number = 0.58;
+	private minHemiIntensity: number = 0.58;
 
 	private skyMesh: THREE.Mesh;
 	private skyMaterial: THREE.ShaderMaterial;
@@ -46,8 +45,8 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		super();
 
 		this.world = world;
-		
-		// Sky material: authored gradient dome (#8FBCE0 zenith -> #DCE8F0 horizon)
+
+		// Sky material: crisp sunlit blue zenith (#5D9EE0) -> soft horizon haze (#DCE8F0)
 		this.skyMaterial = new THREE.ShaderMaterial({
 			uniforms: THREE.UniformsUtils.clone(GradientSkyShader.uniforms),
 			fragmentShader: GradientSkyShader.fragmentShader,
@@ -56,33 +55,36 @@ export class Sky extends THREE.Object3D implements IUpdatable
 			depthWrite: false,
 			fog: false
 		});
+		// Ensure shader uniforms are linearised to match sRGB output pipeline
+		this.skyMaterial.uniforms.topColor.value.setHex(0x5d9ee0).convertSRGBToLinear();
+		this.skyMaterial.uniforms.midColor.value.setHex(0x9bc7ea).convertSRGBToLinear();
+		this.skyMaterial.uniforms.horizonColor.value.setHex(0xdce8f0).convertSRGBToLinear();
+		this.skyMaterial.uniforms.sunColor.value.setHex(0xfff4e0).convertSRGBToLinear();
 
-		// Mesh
+		// Sky dome enclosing the scene while staying safely inside camera.far (6500 m)
 		this.skyMesh = new THREE.Mesh(
-			new THREE.SphereBufferGeometry(1000, 24, 12),
+			new THREE.SphereBufferGeometry(5800, 28, 16),
 			this.skyMaterial
 		);
 		this.attach(this.skyMesh);
 
-		// Ambient light: cool sky bounce over warm grass bounce
-		this.hemiLight = new THREE.HemisphereLight( 0xa8c8e8, 0x8f9a78, 1.0 );
+		// Ambient bounce: crisp coastal blue sky over warm sunlit olive/sand ground
+		this.hemiLight = new THREE.HemisphereLight( 0x9ec8f0, 0x929b76, 1.0 );
 		this.refreshHemiIntensity();
-		this.hemiLight.color.setHex( 0xa8c8e8 ).convertSRGBToLinear();
-		this.hemiLight.groundColor.setHex( 0x8f9a78 ).convertSRGBToLinear();
-		this.hemiLight.position.set( 0, 50, 0 );
+		this.hemiLight.color.setHex( 0x9ec8f0 ).convertSRGBToLinear();
+		this.hemiLight.groundColor.setHex( 0x929b76 ).convertSRGBToLinear();
+		this.hemiLight.position.set( 0, 60, 0 );
 		this.world.graphicsWorld.add( this.hemiLight );
 
-		// Constant warm fill. It is what keeps closed interiors readable: the hemisphere alone
-		// paints ceilings with the grass bounce (olive) and walls with the sky tint (blue).
+		// Constant warm fill keeps closed interiors readable and balanced
 		this.ambientLight = new THREE.AmbientLight( 0xffe9cf, 0.42 );
 		this.ambientLight.color.convertSRGBToLinear();
 		this.world.graphicsWorld.add( this.ambientLight );
 
-		// CSM in single-cascade mode: one 56 x 56 m sun shadow box that follows the player,
-		// which is what mobile GPUs can afford and what keeps facade/interior shadows crisp.
-		let splitsCallback = (amount, near, far) =>
+		// Single-cascade CSM sun shadow box following the player (mobile-friendly 56 x 56 m)
+		const splitsCallback = (amount: number) =>
 		{
-			const arr = [];
+			const arr: number[] = [];
 			for (let i = amount - 1; i >= 0; i--)
 			{
 				arr.push(Math.pow(1 / 4, i));
@@ -95,7 +97,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		this.csm = new CSM({
 			fov: 80,
 			far: SUN_SHADOW_HALF * 2,
-			lightIntensity: 0.85,
+			lightIntensity: 0.92,
 			cascades: 1,
 			shadowMapSize: isMobile ? 1024 : 2048,
 			camera: world.camera,
@@ -105,8 +107,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		});
 		this.csm.fade = true;
 
-		// Warm afternoon sun. PCFSoft + a 3 cm normal bias kills acne on walls and roofs without
-		// detaching contact shadows; the box is tight, so the effective texel size is ~3-5 cm.
+		// Golden afternoon sun with tuned PCFSoft shadow biases
 		for (const light of this.csm.lights)
 		{
 			light.color.setHex(0xfff4e0).convertSRGBToLinear();
@@ -118,12 +119,12 @@ export class Sky extends THREE.Object3D implements IUpdatable
 		}
 
 		this.refreshSunPosition();
-		
+
 		world.graphicsWorld.add(this);
 		world.registerUpdatable(this);
 	}
 
-	public update(timeScale: number): void
+	public update(_timeScale: number): void
 	{
 		this.position.copy(this.world.camera.position);
 		this.refreshSunPosition();
@@ -140,7 +141,7 @@ export class Sky extends THREE.Object3D implements IUpdatable
 
 	/**
 	 * Re-centres the single cascade on the player and pins its ortho box to SUN_SHADOW_HALF,
-	 * so the 56 m map is not wasted on the far half of the view frustum.
+	 * so the 56 m map delivers crisp contact shadows around facades and vehicles.
 	 */
 	private focusSunShadow(): void
 	{

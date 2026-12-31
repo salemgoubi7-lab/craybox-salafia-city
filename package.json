@@ -7,12 +7,9 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "node scripts/build-sketchbook.mjs && vite build",
     "build:engine": "node scripts/build-sketchbook.mjs",
-    "build:prefabs": "node scripts/build-prefabs.mjs && node scripts/build-layout.mjs",
-    "validate:prefabs": "node scripts/validate-layout.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
-    "validate:layout": "node scripts/validate-layout.mjs"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

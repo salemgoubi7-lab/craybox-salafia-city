@@ -91,6 +91,7 @@ export class Character extends THREE.Object3D implements IWorldEntity
 	public wantsToJump: boolean = false;
 	public initJumpSpeed: number = -1;
 	public groundImpactData: GroundImpactData = new GroundImpactData();
+	public isInWater: boolean = false;
 	public raycastBox: THREE.Mesh;
 
 	// Sidewalk / porch step-up (rays ahead of the feet, climbs anything <= stepHeight)
@@ -476,10 +477,14 @@ export class Character extends THREE.Object3D implements IWorldEntity
 
 		this.updateMatrixWorld();
 
+		const feetY = this.physicsEnabled
+			? this.characterCapsule.body.interpolatedPosition.y - this.rayCastLength
+			: this.position.y;
+		this.isInWater = this.world
+			? this.world.isInWater(this.position.x, feetY, this.position.z)
+			: false;
+
 		if (this.contactShadow) {
-			const feetY = this.physicsEnabled
-				? this.characterCapsule.body.interpolatedPosition.y - this.rayCastLength
-				: this.position.y;
 			this.contactShadow.update(this.world, this.position.x, feetY, this.position.z);
 		}
 	}

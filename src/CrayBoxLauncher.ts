@@ -75,11 +75,11 @@ class CrayBoxLauncher {
             '<h1 class="cb-map-title">Southeast BOX</h1>' +
             '<p class="cb-map-desc">عالم مفتوح مستوحى من لوس سانتوس - قيد التطوير</p>' +
             '<div class="cb-meta-line">' +
-              '<span>1000 × 1000</span>' +
+              '<span>8000 × 8000</span>' +
+              '<span class="cb-meta-sep">·</span>' +
+              '<span>4 جزر وجسور</span>' +
               '<span class="cb-meta-sep">·</span>' +
               '<span>سيارة ومروحية</span>' +
-              '<span class="cb-meta-sep">·</span>' +
-              '<span>أرض بناء نظيفة</span>' +
             '</div>' +
             '<div class="cb-actions">' +
               '<button id="cb-play-btn" class="cb-play-btn" type="button" data-testid="btn-enter-map">' +

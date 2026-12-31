@@ -198,6 +198,22 @@ export class Helicopter extends Vehicle implements IControllable, IWorldEntity
 		body.angularVelocity.x *= 0.97;
 		body.angularVelocity.y *= 0.97;
 		body.angularVelocity.z *= 0.97;
+
+		// Clamp minimum landing altitude to actual terrain height (and sea level) so the helicopter never sinks
+		const terrainY = heli.world && typeof heli.world.getTerrainHeightAt === 'function'
+			? heli.world.getTerrainHeightAt(body.position.x, body.position.z)
+			: 0;
+		const waterY = heli.world && typeof heli.world.waterLevel === 'number'
+			? heli.world.waterLevel
+			: 0;
+		const minFloorY = Math.max(terrainY, waterY) + 1.6;
+		if (body.position.y < minFloorY)
+		{
+			body.position.y = minFloorY;
+			if (body.velocity.y < 0) body.velocity.y = 0;
+			body.velocity.x *= 0.9;
+			body.velocity.z *= 0.9;
+		}
 	}
 
 	public readHelicopterData(gltf: any): void

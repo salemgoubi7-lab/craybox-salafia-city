@@ -33,7 +33,6 @@ import { Sky } from './Sky';
 import { Ocean } from './Ocean';
 import { ChunkManager } from './ChunkManager';
 import { SoutheastBoxMap, SOUTHEAST_BOX_HALF } from '../maps/southeast_box/SoutheastBoxMap';
-import type { PrefabManager } from './prefabs/PrefabManager';
 import { isMobileDevice } from '../core/MemoryManager';
 
 const _worldScratchPos = new THREE.Vector3();
@@ -74,8 +73,7 @@ export class World
 	public gui: any;
 	public updatables: IUpdatable[] = [];
 	public activeMap: string = '';
-	/** JSON-driven .glb prefab district (Southeast). Null until the map builds it. */
-	public prefabManager: PrefabManager | null = null;
+	public waterLevel: number = 0;
 
 	private lastScenarioID: string;
 	private fxaaPass: any;
@@ -141,7 +139,8 @@ export class World
 		// Three.js scene
 		this.graphicsWorld = new THREE.Scene();
 		// near 0.12 pairs with the 0.25 m camera-collision margin: the near plane never cuts into a wall
-		this.camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.12, 1010);
+		// far 6500 gives realistic horizon depth paired with FogExp2(0xcfe8ff, 0.0004)
+		this.camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.12, 6500);
 
 		// EffectComposer & FXAA are created lazily only when FXAA is enabled to save full-res offscreen FBO VRAM on mobile
 		this.composer = undefined;
@@ -265,12 +264,24 @@ export class World
 		});
 	}
 
+	public getTerrainHeightAt(x: number, z: number): number
+	{
+		return this.southeastBoxMap ? this.southeastBoxMap.getGroundHeight(x, z) : 0;
+	}
+
+	public isInWater(x: number, feetY: number, z: number): boolean
+	{
+		const seaLevel = this.waterLevel;
+		if (feetY >= seaLevel - 0.2) return false;
+		return this.getTerrainHeightAt(x, z) < seaLevel;
+	}
+
 	public isOutOfBounds(position: CANNON.Vec3): boolean
 	{
 		if (this.southeastBoxMap)
 		{
-			const limit = SOUTHEAST_BOX_HALF + 15;
-			return Math.abs(position.x) > limit || Math.abs(position.z) > limit || position.y < -15;
+			const limit = SOUTHEAST_BOX_HALF + 250;
+			return Math.abs(position.x) > limit || Math.abs(position.z) > limit || position.y < -60;
 		}
 
 		let inside = position.x > -211.882 && position.x < 211.882 &&
@@ -283,7 +294,10 @@ export class World
 
 	public outOfBoundsRespawn(body: CANNON.Body, position?: CANNON.Vec3): void
 	{
-		let newPos = position || new CANNON.Vec3(0, this.southeastBoxMap ? 4 : 16, 0);
+		const seSpawn = this.southeastBoxMap?.getSpawnPosition();
+		let newPos = position || (seSpawn
+			? new CANNON.Vec3(seSpawn[0], seSpawn[1], seSpawn[2])
+			: new CANNON.Vec3(1650, this.southeastBoxMap ? 20 : 16, 1550));
 		let newQuat = new CANNON.Quaternion(0, 0, 0, 1);
 
 		body.position.copy(newPos);
@@ -688,9 +702,10 @@ export class World
 		const gui = new GUI.GUI();
 		this.gui = gui;
 
-		// Maps / Scenarios (Southeast BOX only)
+		// Maps / Scenarios (CRAY BOX 4-Island Archipelago)
 		this.scenarioGUIFolder = gui.addFolder('Maps');
 		this.scenarioGUIFolder.add({ reset: () => scope.restartScenario() }, 'reset').name('Southeast BOX — إعادة التعيين');
+		this.scenarioGUIFolder.add({ exp: () => (window as any).exportCrayboxBlueprint?.() }, 'exp').name('Export Blueprint JSON');
 		this.scenarioGUIFolder.open();
 
 		// World
