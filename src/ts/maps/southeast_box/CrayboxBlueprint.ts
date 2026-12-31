@@ -234,13 +234,20 @@ const enum PxClass {
 function classifyLayoutPixel(r: number, g: number, b: number): PxClass {
 	// Black corners & deep blue ocean/canals
 	if (r < 36 && g < 36 && b < 36) return PxClass.Water;
-	if (b > 115 && b > g * 1.28 && b > r * 1.28) return PxClass.Water;
 	// Red circular railway (#FF0000)
 	if (r > 125 && r > g * 1.45 && r > b * 1.45) return PxClass.Rail;
-	// Gray road & bridge mask (#808080)
 	const mx = Math.max(r, g, b);
 	const mn = Math.min(r, g, b);
 	const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+	// Blue-grey bridge-deck cores: over open water the plan's grey deck strokes (#808080
+	// antialiased against #0000FF) read blue-dominant — measured on the NE-south twin and
+	// mid twins: spread 38-84, lum ~121-138, b-g 34-109, and 77-92% of stroke pixels trip
+	// the blue-water test below, so the whole crossing classified as ocean and no bridge
+	// was ever extracted there. Pure ocean (#0000FF, spread 255) can never pass this gate.
+	// Checked BEFORE the blue-water test; the (b-g)<90 cap keeps deep canal blue out.
+	if (mx - mn < 70 && lum >= 55 && lum <= 232 && b - g < 90) return PxClass.Road;
+	if (b > 115 && b > g * 1.28 && b > r * 1.28) return PxClass.Water;
+	// Gray road & bridge mask (#808080)
 	if (mx - mn < 50 && lum >= 58 && lum <= 212) return PxClass.Road;
 	// Thin-street centre-lines: the plan's minor streets are drawn 1-2 px wide; JPEG
 	// antialiasing blends them into the green fill, so their cores read as muted green-grey
