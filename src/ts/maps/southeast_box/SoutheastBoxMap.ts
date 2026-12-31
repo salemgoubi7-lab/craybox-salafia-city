@@ -18,6 +18,12 @@ import {
 	exportCrayboxBlueprint,
 	loadCrayboxAssetsFromRepo,
 } from './CrayboxBlueprint';
+import {
+	RoadNetwork,
+	buildRoadMeshes,
+	buildSoutheastRoadNetwork,
+	gradeTerrainForRoads,
+} from './SoutheastBoxRoads';
 
 export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
 export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
@@ -38,6 +44,7 @@ export class SoutheastBoxMap {
 	private waterUpdater: { updateOrder: number; update: (ts: number, uts: number) => void } | null = null;
 	private exportButton: HTMLButtonElement | null = null;
 	private blueprint: CrayboxBlueprint | null = null;
+	private roadNetwork: RoadNetwork | null = null;
 	private getHeightAt: (x: number, z: number) => number = () => 2;
 	private built: boolean = false;
 	private building: boolean = false;
@@ -115,16 +122,148 @@ export class SoutheastBoxMap {
 		this.blueprint = output.blueprint;
 		this.getHeightAt = output.getHeightAt;
 
+		// Salafia City roads are graded into the shared heightfield *before* the terrain mesh and
+		// the Cannon heightfield are built, so ground, collider and asphalt cannot disagree.
+		this.buildRoadInfrastructure(output);
+
 		this.buildTerrain(output);
 		this.buildOcean(output);
 		this.buildBridges(output.blueprint.bridges);
 		this.buildRailNetwork(output.blueprint);
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
+		this.buildRoadSurface();
 
 		console.info(
 			`[CRAY BOX Blueprint ready] ${output.blueprint.stats.bridges} bridges, ` +
 				`${output.blueprint.stats.railNodes} rail samples, ` +
 				`${output.blueprint.stats.totalSlots} asset slots (SEA_LEVEL=${SEA_LEVEL}).`
+		);
+	}
+
+	/* ------------------------------------------- 0. Salafia City road infrastructure */
+	private buildRoadInfrastructure(output: BlueprintAnalysisOutput): void {
+		const started = performance.now();
+		const network = buildSoutheastRoadNetwork({
+			getHeightAt: this.getHeightAt,
+			bridges: output.blueprint.bridges,
+			spawn: output.blueprint.spawn.player,
+			seaLevel: SEA_LEVEL,
+			worldHalf: WORLD_HALF,
+		});
+		const grade = gradeTerrainForRoads(output.blueprint.terrainGrid, network, {
+			gridRes: GRID_RES,
+			worldSize: WORLD_SIZE,
+			seaLevel: SEA_LEVEL,
+			pads: network.pads,
+		});
+		this.roadNetwork = network;
+		(window as any).SALAFIA_ROAD_NETWORK = network;
+
+		// Actors are re-seated on the graded surface, never on the pre-grading one.
+		const sp = output.blueprint.spawn;
+		const seat = (p: [number, number, number], lift: number) => {
+			p[1] = Math.round((this.getHeightAt(p[0], p[2]) + lift) * 100) / 100;
+		};
+		seat(sp.player, 0.9);
+		seat(sp.car, 0.7);
+		seat(sp.helicopter, 1.1);
+
+		console.info(
+			`[Salafia roads] ${network.stats.roads} paths / ${network.stats.lengthM} m, ` +
+				`${network.stats.atGradeRoads} at-grade + ${network.stats.elevatedRoads} elevated, ` +
+				`${network.stats.intersections} junctions, ${network.stats.blocks} blocks, ` +
+				`${grade.gradedVertices} vertices graded (cut ${grade.maxCut.toFixed(1)} m / fill ${grade.maxFill.toFixed(1)} m) ` +
+				`in ${(performance.now() - started).toFixed(0)} ms.`
+		);
+	}
+
+	/* ---------------------------------- 0b. Road, sidewalk and viaduct meshes + colliders */
+	private buildRoadSurface(): void {
+		const network = this.roadNetwork;
+		if (!network) return;
+		const started = performance.now();
+		const meshes = buildRoadMeshes(network, { getHeightAt: this.getHeightAt });
+
+		const asphaltMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0x4a4e55).convertSRGBToLinear(),
+			roughness: 0.96,
+			metalness: 0.02,
+			polygonOffset: true,
+			polygonOffsetFactor: -1,
+			polygonOffsetUnits: -2,
+		});
+		const markingMat = new THREE.MeshStandardMaterial({
+			vertexColors: THREE.VertexColors,
+			roughness: 0.6,
+			metalness: 0,
+			polygonOffset: true,
+			polygonOffsetFactor: -3,
+			polygonOffsetUnits: -6,
+		});
+		const sidewalkMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0xb8b3a7).convertSRGBToLinear(),
+			roughness: 0.94,
+			metalness: 0,
+		});
+		const curbMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0x8b867b).convertSRGBToLinear(),
+			roughness: 0.92,
+			metalness: 0,
+		});
+		const structureMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0xa5a096).convertSRGBToLinear(),
+			roughness: 0.86,
+			metalness: 0.08,
+		});
+		const mats = [asphaltMat, markingMat, sidewalkMat, curbMat, structureMat];
+		if (this.world.sky?.csm) mats.forEach((m) => this.world.sky?.csm?.setupMaterial(m));
+
+		const roadGroup = new THREE.Group();
+		roadGroup.name = 'SalafiaCityRoads';
+		const parts: [THREE.BufferGeometry, THREE.Material, string, boolean][] = [
+			[meshes.asphalt, asphaltMat, 'RoadAsphalt', true],
+			[meshes.markings, markingMat, 'RoadMarkings', false],
+			[meshes.sidewalk, sidewalkMat, 'RoadSidewalk', true],
+			[meshes.curb, curbMat, 'RoadCurb', false],
+			[meshes.structure, structureMat, 'RoadStructure', true],
+		];
+		for (const [geo, mat, name, shadows] of parts) {
+			const mesh = new THREE.Mesh(geo, mat);
+			mesh.name = name;
+			mesh.receiveShadow = shadows;
+			mesh.castShadow = false;
+			mesh.matrixAutoUpdate = false;
+			mesh.updateMatrix();
+			roadGroup.add(mesh);
+		}
+		this.rootGroup.add(roadGroup);
+		this.ownedGeometries.push(meshes.asphalt, meshes.markings, meshes.sidewalk, meshes.curb, meshes.structure);
+		this.ownedMaterials.push(...mats);
+		// The road group spans the whole island: skipping culling for it costs one draw call per
+		// material and avoids popping as the camera turns.
+		roadGroup.traverse((obj) => {
+			obj.frustumCulled = false;
+		});
+
+		const groundMat = getSharedCannonMaterial('groundMat', 0.45);
+		for (const c of meshes.colliders) {
+			const body = new CANNON.Body({ mass: 0, material: groundMat });
+			const shape = new CANNON.Box(new CANNON.Vec3(c.halfX, c.halfY, c.halfZ));
+			shape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+			body.addShape(shape);
+			body.position.set(c.x, c.y, c.z);
+			body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), c.yaw);
+			body.computeAABB();
+			this.world.physicsWorld.addBody(body);
+			this.ownedBodies.push(body);
+			this.world.chunkManager?.registerPhysicsBody(body, c.x, c.z, false);
+		}
+
+		console.info(
+			`[Salafia roads] surface built: ${meshes.stats.asphaltQuads} asphalt quads, ` +
+				`${meshes.stats.markingQuads} markings, ${meshes.stats.sidewalkQuads} sidewalk quads, ` +
+				`${meshes.stats.pillars} viaduct pillars, ${meshes.stats.colliders} colliders ` +
+				`in ${(performance.now() - started).toFixed(0)} ms.`
 		);
 	}
 
