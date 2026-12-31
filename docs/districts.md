@@ -26,9 +26,10 @@ which leaves a 12 m side yard between neighbours.
 | Jefferson — the avenue | Ganton Boulevard | X = 0, Z -232 .. 88 | 9 houses at X ±24, garage at (22, -52), clothing store at (24, 35), dump lot at (44, -101), overpass at Z -210 |
 | Idlewood — the cross | Idlewood / East LS grid | Z = 96, X -88 .. 88 | 4-way junction at (0, 96), 5 tiles per arm, 9 m turnarounds at X ±88, 12 lots in two rows at Z 72 / 120 |
 | Idlewood — north arm | Ganton north | X = 0, Z 104 .. 184 | 5 tiles, 4 lots at Z 144 / 168, turnaround at Z 184, benches on the bulb verge |
+| East Los Santos — the east street | East LS side street | X = 96, Z -104 .. 96 | junction on the cross, 12 tiles, turnaround at Z -104, 6 lots at X 72, chain fence + palm boundary on the east verge |
 
-Totals: 840 layout instances, 35 prefabs, 31 houses (6 cul-de-sac), 167 palms, 41 bushes,
-2679 static colliders, 0 validation errors.
+Totals: 1013 layout instances, 35 prefabs, 36 houses (6 cul-de-sac), 196 palms, 45 bushes,
+3126 static colliders, 0 validation errors, 370 draw calls, 328 k triangles at spawn.
 
 ## Next districts (same generator, same tables)
 
@@ -45,13 +46,14 @@ phase can ship on its own.
   (±78, -156); a fenced yard with `car_wreck` + `barrel` clusters; a chain fence along
   Z -216 so the overpass reads as the district edge.
 
-### Phase 3 — East Los Santos (parallel street)
-- New north-south street at **X = 88**, from Z -180 (Willowfield junction) to Z 96
-  (Idlewood cross), with junctions at both ends and a third at Z -40.
-- This closes a real city block: the avenue, the X = 88 street, Z 96 and Z -180 form a
-  loop the player can drive around.
-- Lots on the west side of X = 88 face the street (yaw 270) at X 64, Z -156 / -132 / -108 /
-  -84 / -60 / -36 / -12 / 12 / 36 / 60 — ten lots, 24 m pitch, alternating styles.
+### Phase 3 — close the east block into a drivable loop
+- The X = 96 street is built as a dead-end street (junction at Z 96, turnaround at Z -104).
+  Connecting it back to the avenue needs a corridor between Z -95 and -120, which the dump
+  lot at (44, -101) and the avenue's gap fences both occupy.
+- Plan: move the dump lot to (44, -150) and shift `house_gray_east` from -90 to -96, then
+  run a connector at **Z = -112** from X 8 to X 88 with a junction on the avenue. That
+  closes the loop avenue → cross → X 96 → Z -112 → avenue.
+- Two more lots fit at X 72, Z -112 / -136 once the connector lands.
 
 ### Phase 4 — El Corona (south-west)
 - West arm of the Z = 96 cross continues past the turnaround: replace `street_end_20m` at

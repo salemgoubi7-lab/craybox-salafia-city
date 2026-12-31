@@ -90,14 +90,79 @@ for (const side of [-1, 1]) {
     });
   }
 
-  // each arm ends in a 9 m turnaround rather than a raw asphalt cut at the district edge
+  // The east arm feeds the block loop; the west arm still ends in a 9 m turnaround.
+  if (side < 0) {
+    add({
+      id: 'cross_end_west',
+      prefab: 'street_end_20m',
+      position: [side * (CROSS_TILE_X[CROSS_TILE_X.length - 1] + TILE / 2), 0, CROSS_Z],
+      rotationY: 90,
+      category: 'road',
+      tags: ['road', 'cross', 'deadend'],
+    });
+  }
+}
+
+/* --------------------------------------------- East Los Santos street (X = 96) */
+// A parallel street at X = 96 hangs off the cross junction and runs 96 m south into its own
+// turnaround. The connector back to the avenue is deferred: the dump lot sits in every
+// candidate corridor between Z -95 and -120 (see docs/districts.md, phase 3).
+const LOOP_X = 96;
+const LOOP_TILES_Z = [80, 64, 48, 32, 16, 0, -16, -32, -48, -64, -80, -96];
+const LOOP_END_Z = -104;
+
+for (const z of LOOP_TILES_Z) {
   add({
-    id: `cross_end_${side > 0 ? 'east' : 'west'}`,
-    prefab: 'street_end_20m',
-    position: [side * (CROSS_TILE_X[CROSS_TILE_X.length - 1] + TILE / 2), 0, CROSS_Z],
-    rotationY: side > 0 ? 270 : 90,
+    id: `loop_ns_${String(LOOP_TILES_Z.indexOf(z) + 1).padStart(2, '0')}`,
+    prefab: 'avenue_straight_16m',
+    position: [LOOP_X, 0, z],
+    rotationY: 0,
     category: 'road',
-    tags: ['road', 'cross', 'deadend'],
+    tags: ['road', 'loop'],
+  });
+}
+add({
+  id: 'loop_junction_north',
+  prefab: 'avenue_cross_16m',
+  position: [LOOP_X, 0, CROSS_Z],
+  rotationY: 0,
+  category: 'road',
+  tags: ['road', 'junction', 'loop'],
+});
+add({
+  id: 'loop_end',
+  prefab: 'street_end_20m',
+  position: [LOOP_X, 0, LOOP_END_Z],
+  rotationY: 0,
+  category: 'road',
+  tags: ['road', 'loop', 'deadend'],
+});
+
+/* ------------------------------------------- East Los Santos lots (block loop inner) */
+// Six lots on the west side of X = 96, all 24 m off the axis with yaw 270 so the fronts face
+// the street. The dump lot blocks the south end, so the last two slots stay empty.
+const LOOP_LOTS = [
+  { x: 72, z: 32, prefab: 'house_beige_1story_open', rotationY: 270 },
+  { x: 72, z: 8, prefab: 'house_gray_1story_open', rotationY: 270 },
+  { x: 72, z: -16, prefab: 'house_yellow_1story_open', rotationY: 270 },
+  { x: 72, z: -40, prefab: 'house_white_2story_open', rotationY: 270 },
+  { x: 72, z: -64, prefab: 'house_pink_1story_open', rotationY: 270 },
+].map((lot, index) => ({
+  ...lot,
+  id: `loop_house_${String(index + 1).padStart(2, '0')}`,
+  position: [lot.x, 0, lot.z],
+}));
+
+for (const house of LOOP_LOTS) {
+  add({
+    id: house.id,
+    prefab: house.prefab,
+    position: house.position,
+    rotationY: house.rotationY,
+    category: 'house',
+    tags: ['house', 'landmark', 'loop'],
+    shadow: true,
+    meta: { street: 'block-loop', facesStreet: 1 },
   });
 }
 
@@ -326,7 +391,7 @@ const PAVING_SPANS = [
   [1.4, 5.8],
   [-2.8, -1.2],
 ];
-for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS]) {
+for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS, ...LOOP_LOTS]) {
   add({
     id: `${house.id}_driveway`,
     prefab: 'driveway_pad',
@@ -536,6 +601,11 @@ add({
   shadow: false,
 });
 
+// The east street's verges start at |x - LOOP_X| = 10.6, so corner-lot dressing that would
+// land there is skipped and the corner house keeps an open side to the new street.
+const inEastStreetVerge = (pos) =>
+  Math.abs(pos[0] - LOOP_X) < 10.6 && pos[2] < CROSS_Z && pos[2] > LOOP_END_Z;
+
 /* ------------------------------------------------ Idlewood cross street dressing */
 // The new rows reuse the cul-de-sac lot recipe: side fences, a rear fence and two short
 // front runs that stop either side of the walkway, plus a lamp and a palm per lot.
@@ -543,41 +613,24 @@ for (const house of CROSS_HOUSES) {
   const origin = house.position;
   const rot = house.rotationY;
 
+  const placeFence = (local, yaw) => {
+    const pos = toWorld(origin, rot, local);
+    if (inEastStreetVerge(pos)) return;
+    add({
+      prefab: 'wood_fence_segment',
+      position: pos,
+      rotationY: yaw,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'cross'],
+      shadow: false,
+    });
+  };
   for (const sx of [-1, 1]) {
-    for (const lz of [-6, -2, 2, 6]) {
-      add({
-        prefab: 'wood_fence_segment',
-        position: toWorld(origin, rot, [sx * 12.6, 0, lz]),
-        rotationY: (rot + 90) % 360,
-        category: 'prop',
-        instanced: true,
-        tags: ['fence', 'wood', 'cross'],
-        shadow: false,
-      });
-    }
+    for (const lz of [-6, -2, 2, 6]) placeFence([sx * 12.6, 0, lz], (rot + 90) % 360);
   }
-  for (const lx of [-8, -4, 0, 4, 8]) {
-    add({
-      prefab: 'wood_fence_segment',
-      position: toWorld(origin, rot, [lx, 0, 13.5]),
-      rotationY: rot,
-      category: 'prop',
-      instanced: true,
-      tags: ['fence', 'wood', 'cross'],
-      shadow: false,
-    });
-  }
-  for (const lx of [-9.4, 9.4]) {
-    add({
-      prefab: 'wood_fence_segment',
-      position: toWorld(origin, rot, [lx, 0, -6.6]),
-      rotationY: rot,
-      category: 'prop',
-      instanced: true,
-      tags: ['fence', 'wood', 'cross'],
-      shadow: false,
-    });
-  }
+  for (const lx of [-8, -4, 0, 4, 8]) placeFence([lx, 0, 13.5], rot);
+  for (const lx of [-9.4, 9.4]) placeFence([lx, 0, -6.6], rot);
 }
 
 // kerbside lamps: arms point at the roadway, so the north row faces south and vice versa
@@ -664,6 +717,73 @@ add({
   tags: ['bin', 'north'],
   shadow: false,
 });
+/* ------------------------------------------------ East Los Santos block loop dressing */
+for (const house of LOOP_LOTS) {
+  const origin = house.position;
+  const rot = house.rotationY;
+  for (const sx of [-1, 1]) {
+    for (const lz of [-6, -2, 2, 6]) {
+      add({
+        prefab: 'wood_fence_segment',
+        position: toWorld(origin, rot, [sx * 12.6, 0, lz]),
+        rotationY: (rot + 90) % 360,
+        category: 'prop',
+        instanced: true,
+        tags: ['fence', 'wood', 'loop'],
+        shadow: false,
+      });
+    }
+  }
+  for (const lx of [-8, -4, 0, 4, 8]) {
+    add({
+      prefab: 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, 13.5]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'loop'],
+      shadow: false,
+    });
+  }
+  for (const lx of [-9.4, 9.4]) {
+    add({
+      prefab: 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, -6.6]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'loop'],
+      shadow: false,
+    });
+  }
+}
+for (const z of [64, 0, -64]) {
+  add({
+    id: `lamp_loop_w_${z}`,
+    prefab: 'street_lamp',
+    position: [84.7, 0, z],
+    rotationY: 270,
+    category: 'prop',
+    instanced: true,
+    tags: ['lamp', 'loop'],
+    shadow: false,
+  });
+}
+// The east verge is the district edge: a chain fence line plus palms gives it a boundary
+// instead of raw grass, and costs one instanced draw call per prefab.
+for (let z = 80; z >= -96; z -= 4) {
+  add({
+    id: `loop_edge_fence_${80 - z}`,
+    prefab: 'chain_fence_segment',
+    position: [107.6, 0, z],
+    rotationY: 0,
+    category: 'prop',
+    instanced: true,
+    tags: ['fence', 'chain', 'loop', 'edge'],
+    shadow: false,
+  });
+}
+
 /* ---------------------------------------------------- CRAY WEAR clothing store */
 // East north stretch, on the first empty lot north of house_blue. Front facade faces
 // west (-X, rotationY 90) so the glazed storefront and its door look straight at the
@@ -863,7 +983,7 @@ for (const side of [-1, 1]) {
     const za = prev.position[2] + 6.05; // half of the 12.1 m house width along Z
     const zb = house.position[2] - 6.05;
     const span = zb - za;
-    if (span < 8 || span > 60) return; // >60 m means the junction sits between them
+    if (span < 8 || span > 80) return; // >80 m means a junction sits between them
     const gateZ = za + GATE_OFFSET;
     add({
       id: `gap_walkway_${side > 0 ? 'e' : 'w'}_${index}`,
@@ -915,6 +1035,11 @@ for (const side of [-1, 1]) {
 for (const house of CULDESAC_HOUSES) {
   const [x, , z] = aroundCentre(house.phi + 24, 42);
   addBush(x, z, house.index);
+}
+
+// East Los Santos loop: front-yard bushes on the west verge
+for (const [bx, bz] of [[84.6, 20], [84.6, -4], [84.6, -52], [36, -98.5]]) {
+  addBush(bx, bz);
 }
 
 // Idlewood north arm: bulb and mid-street verges
@@ -1006,10 +1131,12 @@ for (const cx of [-70, -16, 16, 70]) {
 for (const z of [120, 144, 168]) {
   for (const side of [-1, 1]) addPalm(side * PALM_VERGE_X, z, 'north');
 }
+for (let z = 72; z >= -96; z -= 16) addPalm(110.6, z, 'loop');
 
-for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS]) {
+for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS, ...LOOP_LOTS]) {
   for (const [lx, lz] of PALM_YARD_OFFSETS) {
     const [x, , z] = toWorld(house.position, house.rotationY, [lx, 0, lz]);
+    if (inEastStreetVerge([x, 0, z])) continue;
     addPalm(x, z, 'yard');
   }
 }
@@ -1040,6 +1167,13 @@ const layout = {
       junctionId: 'cross_junction_01',
       houses: CROSS_HOUSES.length,
       lotOffsetZ: CROSS_LOT_Z,
+    },
+    loop: {
+      x: LOOP_X,
+      endZ: LOOP_END_Z,
+      tiles: LOOP_TILES_Z.length,
+      houses: LOOP_LOTS.length,
+      junctions: ['loop_junction_north'],
     },
     northArm: {
       axis: 'X=0',

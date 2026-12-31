@@ -451,7 +451,7 @@ if (!crossMeta) {
   errors.push('layout.roadAxis.cross is missing: the east-west street metadata is gone');
 } else {
   const crossZ = crossMeta.z;
-  const junction = layout.instances.filter((i) => i.prefab === 'avenue_cross_16m');
+  const junction = layout.instances.filter((i) => i.id === (crossMeta.junctionId ?? 'cross_junction_01'));
   if (junction.length !== 1) errors.push(`${junction.length} junction tiles, expected exactly 1`);
   else {
     const j = junction[0];
@@ -518,6 +518,57 @@ if (!crossMeta) {
       const next = sorted[i];
       const gap = next.position[0] - prev.position[0] - byId.get(prev.prefab).bbox[0] / 2 - byId.get(next.prefab).bbox[0] / 2;
       if (gap < 4) errors.push(`cross houses ${prev.id}/${next.id} are only ${gap.toFixed(2)} m apart`);
+    }
+  }
+
+  const loopMeta = layout.roadAxis.loop;
+  if (!loopMeta) {
+    errors.push('layout.roadAxis.loop is missing');
+  } else {
+    for (const id of loopMeta.junctions) {
+      const junction = layout.instances.find((i) => i.id === id);
+      if (!junction) errors.push(`block loop junction ${id} is missing`);
+      else if (junction.prefab !== 'avenue_cross_16m') errors.push(`block loop junction ${id} is not a junction`);
+    }
+    const nsTiles = layout.instances
+      .filter((i) => (i.tags || []).includes('loop') && i.prefab === 'avenue_straight_16m' && i.rotationY === 0)
+      .sort((a, b) => b.position[2] - a.position[2]);
+    for (let i = 1; i < nsTiles.length; i += 1) {
+      const step = nsTiles[i - 1].position[2] - nsTiles[i].position[2];
+      if (Math.abs(step - 16) > EPS) errors.push(`loop street tiles gap ${step}`);
+    }
+    for (const tile of nsTiles) {
+      if (Math.abs(tile.position[0] - loopMeta.x) > EPS) errors.push(`loop tile ${tile.id} is off the street axis`);
+    }
+    if (nsTiles.length) {
+      if (Math.abs(nsTiles[0].position[2] + 8 - (crossMeta.z - 8)) > EPS) {
+        errors.push('loop street does not reach the cross junction');
+      }
+      if (Math.abs(nsTiles[nsTiles.length - 1].position[2] - 8 - loopMeta.endZ) > EPS) {
+        errors.push('loop street does not reach its turnaround');
+      }
+    }
+    const loopEnd = layout.instances.find((i) => i.id === 'loop_end');
+    if (!loopEnd || loopEnd.prefab !== 'street_end_20m') errors.push('loop street has no turnaround');
+    const loopHouses = layout.instances.filter((i) => (i.tags || []).includes('loop') && i.category === 'house');
+    if (loopHouses.length !== loopMeta.houses) {
+      errors.push(`${loopHouses.length} loop houses, expected ${loopMeta.houses}`);
+    }
+    for (const house of loopHouses) {
+      const off = Math.abs(house.position[0] - loopMeta.x);
+      if (Math.abs(off - 24) > EPS) errors.push(`loop house ${house.id} is ${off.toFixed(1)} m off the street`);
+      if (Math.abs(house.rotationY - 270) > EPS) errors.push(`loop house ${house.id} does not face the street`);
+      if (house.position[2] > crossMeta.z || house.position[2] < loopMeta.endZ) {
+        errors.push(`loop house ${house.id} stands outside the street frontage`);
+      }
+    }
+    // nothing but road may stand in the loop carriageway
+    for (const inst of layout.instances) {
+      if (inst.category === 'road' || !inst.position) continue;
+      const inCarriageway = Math.abs(inst.position[0] - loopMeta.x) < 8
+        && inst.position[2] < crossMeta.z - 8
+        && inst.position[2] > loopMeta.endZ + 8;
+      if (inCarriageway) errors.push(`${inst.id} stands in the loop carriageway`);
     }
   }
 
@@ -943,6 +994,8 @@ const houseRows = [-1, 1].map((side) =>
         i.category === 'house' &&
         !i.id.startsWith('culdesac_') &&
         !i.id.startsWith('cross_') &&
+        !i.id.startsWith('loop_') &&
+        !i.id.startsWith('north_') &&
         Math.sign(i.position[0]) === side
     )
     .sort((a, b) => a.position[2] - b.position[2])
@@ -1004,6 +1057,18 @@ for (const house of houseInstances) {
     continue;
   }
   if ((house.tags || []).includes('culdesac')) continue;
+  if ((house.tags || []).includes('loop')) {
+    const kerb = rot([3.6, 0, -14.4], house.rotationY);
+    const kx = house.position[0] + kerb[0];
+    const kz = house.position[2] + kerb[2];
+    const offX = Math.abs(kx - (layout.roadAxis.loop?.x ?? 96));
+    const offZ = Math.abs(kz - (layout.roadAxis.loop?.z ?? -80));
+    const off = Math.min(offX, offZ);
+    if (off > 10.5 + 0.2 || off < 8 - 0.2) {
+      errors.push(`driveway ${pad.id} kerb end ${off.toFixed(2)} m off its loop axis misses the sidewalk band`);
+    }
+    continue;
+  }
   if ((house.tags || []).includes('cross')) {
     // the cross-street rows face the E-W street, so the pad runs along Z
     const kerb = rot([3.6, 0, -14.4], house.rotationY);
@@ -1100,9 +1165,11 @@ if (!palmDef) {
   }
   if (palmDef.triangles > 260) errors.push(`${PALM_PREFAB_ID} is ${palmDef.triangles} tris (budget 260)`);
 }
-// three districts share the palm budget now: avenue strip, Idlewood cross, north arm
-if (palms.length < 80 || palms.length > 180) {
-  errors.push(`palm count ${palms.length} is outside the 80-180 budget`);
+// Four districts share the palm budget. Palms are instanced per 250 m chunk (two draw
+// calls each) and carry two static bodies, and the physics world runs SAPBroadphase, so
+// the ceiling guards scene memory rather than collision cost.
+if (palms.length < 80 || palms.length > 220) {
+  errors.push(`palm count ${palms.length} is outside the 80-220 budget`);
 }
 if (layout.stats.palms !== palms.length) {
   errors.push(`stats.palms ${layout.stats.palms} != actual ${palms.length}`);

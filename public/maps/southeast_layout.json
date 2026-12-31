@@ -26,6 +26,15 @@
       "houses": 12,
       "lotOffsetZ": 24
     },
+    "loop": {
+      "x": 96,
+      "endZ": -104,
+      "tiles": 12,
+      "houses": 5,
+      "junctions": [
+        "loop_junction_north"
+      ]
+    },
     "northArm": {
       "axis": "X=0",
       "fromZ": 104,
@@ -144,18 +153,18 @@
   },
   "generatedBy": "scripts/build-layout.mjs",
   "stats": {
-    "instances": 840,
-    "roads": 48,
-    "houses": 31,
+    "instances": 1013,
+    "roads": 61,
+    "houses": 36,
     "culdesacHouses": 6,
     "garages": 1,
     "buildings": 1,
-    "doors": 32,
-    "props": 759,
-    "instancedProps": 740,
-    "palms": 167,
+    "doors": 37,
+    "props": 914,
+    "instancedProps": 895,
+    "palms": 196,
     "bridgeSegments": 6,
-    "driveways": 31,
+    "driveways": 36,
     "houseTypes": [
       "house_beige_1story_open",
       "house_blue_2story_open",
@@ -649,20 +658,321 @@
       ]
     },
     {
-      "id": "cross_end_east",
-      "prefab": "street_end_20m",
+      "id": "loop_ns_01",
+      "prefab": "avenue_straight_16m",
       "position": [
-        88,
+        96,
         0,
-        96
+        80
       ],
-      "rotationY": 270,
+      "rotationY": 0,
       "category": "road",
       "tags": [
         "road",
-        "cross",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_02",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        64
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_03",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        48
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_04",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        32
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_05",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        16
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_06",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_07",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -16
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_08",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -32
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_09",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -48
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_10",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -64
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_11",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -80
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_ns_12",
+      "prefab": "avenue_straight_16m",
+      "position": [
+        96,
+        0,
+        -96
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_junction_north",
+      "prefab": "avenue_cross_16m",
+      "position": [
+        96,
+        0,
+        96
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "junction",
+        "loop"
+      ]
+    },
+    {
+      "id": "loop_end",
+      "prefab": "street_end_20m",
+      "position": [
+        96,
+        0,
+        -104
+      ],
+      "rotationY": 0,
+      "category": "road",
+      "tags": [
+        "road",
+        "loop",
         "deadend"
       ]
+    },
+    {
+      "id": "loop_house_01",
+      "prefab": "house_beige_1story_open",
+      "position": [
+        72,
+        0,
+        32
+      ],
+      "rotationY": 270,
+      "category": "house",
+      "tags": [
+        "house",
+        "landmark",
+        "loop"
+      ],
+      "shadow": true,
+      "meta": {
+        "street": "block-loop",
+        "facesStreet": 1
+      }
+    },
+    {
+      "id": "loop_house_02",
+      "prefab": "house_gray_1story_open",
+      "position": [
+        72,
+        0,
+        8
+      ],
+      "rotationY": 270,
+      "category": "house",
+      "tags": [
+        "house",
+        "landmark",
+        "loop"
+      ],
+      "shadow": true,
+      "meta": {
+        "street": "block-loop",
+        "facesStreet": 1
+      }
+    },
+    {
+      "id": "loop_house_03",
+      "prefab": "house_yellow_1story_open",
+      "position": [
+        72,
+        0,
+        -16
+      ],
+      "rotationY": 270,
+      "category": "house",
+      "tags": [
+        "house",
+        "landmark",
+        "loop"
+      ],
+      "shadow": true,
+      "meta": {
+        "street": "block-loop",
+        "facesStreet": 1
+      }
+    },
+    {
+      "id": "loop_house_04",
+      "prefab": "house_white_2story_open",
+      "position": [
+        72,
+        0,
+        -40
+      ],
+      "rotationY": 270,
+      "category": "house",
+      "tags": [
+        "house",
+        "landmark",
+        "loop"
+      ],
+      "shadow": true,
+      "meta": {
+        "street": "block-loop",
+        "facesStreet": 1
+      }
+    },
+    {
+      "id": "loop_house_05",
+      "prefab": "house_pink_1story_open",
+      "position": [
+        72,
+        0,
+        -64
+      ],
+      "rotationY": 270,
+      "category": "house",
+      "tags": [
+        "house",
+        "landmark",
+        "loop"
+      ],
+      "shadow": true,
+      "meta": {
+        "street": "block-loop",
+        "facesStreet": 1
+      }
     },
     {
       "id": "culdesac_01",
@@ -2142,6 +2452,91 @@
         -24,
         0,
         168
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_house_01_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        72,
+        0,
+        32
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_house_02_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        72,
+        0,
+        8
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_house_03_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        72,
+        0,
+        -16
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_house_04_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        72,
+        0,
+        -40
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "driveway",
+        "paving"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_house_05_driveway",
+      "prefab": "driveway_pad",
+      "position": [
+        72,
+        0,
+        -64
       ],
       "rotationY": 270,
       "category": "prop",
@@ -7635,7 +8030,7 @@
       "id": "wood_fence_segment_313",
       "prefab": "wood_fence_segment",
       "position": [
-        90.6,
+        65.4,
         0,
         78
       ],
@@ -7653,7 +8048,7 @@
       "id": "wood_fence_segment_314",
       "prefab": "wood_fence_segment",
       "position": [
-        90.6,
+        65.4,
         0,
         74
       ],
@@ -7671,7 +8066,7 @@
       "id": "wood_fence_segment_315",
       "prefab": "wood_fence_segment",
       "position": [
-        90.6,
+        65.4,
         0,
         70
       ],
@@ -7689,7 +8084,7 @@
       "id": "wood_fence_segment_316",
       "prefab": "wood_fence_segment",
       "position": [
-        90.6,
+        65.4,
         0,
         66
       ],
@@ -7707,96 +8102,6 @@
       "id": "wood_fence_segment_317",
       "prefab": "wood_fence_segment",
       "position": [
-        65.4,
-        0,
-        78
-      ],
-      "rotationY": 270,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_318",
-      "prefab": "wood_fence_segment",
-      "position": [
-        65.4,
-        0,
-        74
-      ],
-      "rotationY": 270,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_319",
-      "prefab": "wood_fence_segment",
-      "position": [
-        65.4,
-        0,
-        70
-      ],
-      "rotationY": 270,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_320",
-      "prefab": "wood_fence_segment",
-      "position": [
-        65.4,
-        0,
-        66
-      ],
-      "rotationY": 270,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_321",
-      "prefab": "wood_fence_segment",
-      "position": [
-        86,
-        0,
-        58.5
-      ],
-      "rotationY": 180,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_322",
-      "prefab": "wood_fence_segment",
-      "position": [
         82,
         0,
         58.5
@@ -7812,7 +8117,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_323",
+      "id": "wood_fence_segment_318",
       "prefab": "wood_fence_segment",
       "position": [
         78,
@@ -7830,7 +8135,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_324",
+      "id": "wood_fence_segment_319",
       "prefab": "wood_fence_segment",
       "position": [
         74,
@@ -7848,7 +8153,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_325",
+      "id": "wood_fence_segment_320",
       "prefab": "wood_fence_segment",
       "position": [
         70,
@@ -7866,25 +8171,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_326",
-      "prefab": "wood_fence_segment",
-      "position": [
-        87.4,
-        0,
-        78.6
-      ],
-      "rotationY": 180,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_327",
+      "id": "wood_fence_segment_321",
       "prefab": "wood_fence_segment",
       "position": [
         68.6,
@@ -7902,12 +8189,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_328",
+      "id": "wood_fence_segment_322",
       "prefab": "wood_fence_segment",
       "position": [
         -42.6,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_323",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -42.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_324",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -42.6,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_325",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -42.6,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_326",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -17.4,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_327",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -17.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_328",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -17.4,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -7923,9 +8318,9 @@
       "id": "wood_fence_segment_329",
       "prefab": "wood_fence_segment",
       "position": [
-        -42.6,
+        -17.4,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -7939,114 +8334,6 @@
     },
     {
       "id": "wood_fence_segment_330",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -42.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_331",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -42.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_332",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -17.4,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_333",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -17.4,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_334",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -17.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_335",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -17.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_336",
       "prefab": "wood_fence_segment",
       "position": [
         -38,
@@ -8064,7 +8351,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_337",
+      "id": "wood_fence_segment_331",
       "prefab": "wood_fence_segment",
       "position": [
         -34,
@@ -8082,7 +8369,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_338",
+      "id": "wood_fence_segment_332",
       "prefab": "wood_fence_segment",
       "position": [
         -30,
@@ -8100,7 +8387,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_339",
+      "id": "wood_fence_segment_333",
       "prefab": "wood_fence_segment",
       "position": [
         -26,
@@ -8118,7 +8405,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_340",
+      "id": "wood_fence_segment_334",
       "prefab": "wood_fence_segment",
       "position": [
         -22,
@@ -8136,7 +8423,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_341",
+      "id": "wood_fence_segment_335",
       "prefab": "wood_fence_segment",
       "position": [
         -39.4,
@@ -8154,7 +8441,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_342",
+      "id": "wood_fence_segment_336",
       "prefab": "wood_fence_segment",
       "position": [
         -20.6,
@@ -8172,12 +8459,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_343",
+      "id": "wood_fence_segment_337",
       "prefab": "wood_fence_segment",
       "position": [
         17.4,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_338",
+      "prefab": "wood_fence_segment",
+      "position": [
+        17.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_339",
+      "prefab": "wood_fence_segment",
+      "position": [
+        17.4,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_340",
+      "prefab": "wood_fence_segment",
+      "position": [
+        17.4,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_341",
+      "prefab": "wood_fence_segment",
+      "position": [
+        42.6,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_342",
+      "prefab": "wood_fence_segment",
+      "position": [
+        42.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_343",
+      "prefab": "wood_fence_segment",
+      "position": [
+        42.6,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8193,9 +8588,9 @@
       "id": "wood_fence_segment_344",
       "prefab": "wood_fence_segment",
       "position": [
-        17.4,
+        42.6,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8209,114 +8604,6 @@
     },
     {
       "id": "wood_fence_segment_345",
-      "prefab": "wood_fence_segment",
-      "position": [
-        17.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_346",
-      "prefab": "wood_fence_segment",
-      "position": [
-        17.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_347",
-      "prefab": "wood_fence_segment",
-      "position": [
-        42.6,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_348",
-      "prefab": "wood_fence_segment",
-      "position": [
-        42.6,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_349",
-      "prefab": "wood_fence_segment",
-      "position": [
-        42.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_350",
-      "prefab": "wood_fence_segment",
-      "position": [
-        42.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_351",
       "prefab": "wood_fence_segment",
       "position": [
         22,
@@ -8334,7 +8621,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_352",
+      "id": "wood_fence_segment_346",
       "prefab": "wood_fence_segment",
       "position": [
         26,
@@ -8352,7 +8639,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_353",
+      "id": "wood_fence_segment_347",
       "prefab": "wood_fence_segment",
       "position": [
         30,
@@ -8370,7 +8657,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_354",
+      "id": "wood_fence_segment_348",
       "prefab": "wood_fence_segment",
       "position": [
         34,
@@ -8388,7 +8675,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_355",
+      "id": "wood_fence_segment_349",
       "prefab": "wood_fence_segment",
       "position": [
         38,
@@ -8406,7 +8693,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_356",
+      "id": "wood_fence_segment_350",
       "prefab": "wood_fence_segment",
       "position": [
         20.6,
@@ -8424,7 +8711,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_357",
+      "id": "wood_fence_segment_351",
       "prefab": "wood_fence_segment",
       "position": [
         39.4,
@@ -8442,12 +8729,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_358",
+      "id": "wood_fence_segment_352",
       "prefab": "wood_fence_segment",
       "position": [
         -66.6,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_353",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -66.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_354",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -66.6,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_355",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -66.6,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_356",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -41.4,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_357",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -41.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_358",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -41.4,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8463,9 +8858,9 @@
       "id": "wood_fence_segment_359",
       "prefab": "wood_fence_segment",
       "position": [
-        -66.6,
+        -41.4,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8479,114 +8874,6 @@
     },
     {
       "id": "wood_fence_segment_360",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -66.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_361",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -66.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_362",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -41.4,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_363",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -41.4,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_364",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -41.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_365",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -41.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_366",
       "prefab": "wood_fence_segment",
       "position": [
         -62,
@@ -8604,7 +8891,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_367",
+      "id": "wood_fence_segment_361",
       "prefab": "wood_fence_segment",
       "position": [
         -58,
@@ -8622,7 +8909,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_368",
+      "id": "wood_fence_segment_362",
       "prefab": "wood_fence_segment",
       "position": [
         -54,
@@ -8640,7 +8927,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_369",
+      "id": "wood_fence_segment_363",
       "prefab": "wood_fence_segment",
       "position": [
         -50,
@@ -8658,7 +8945,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_370",
+      "id": "wood_fence_segment_364",
       "prefab": "wood_fence_segment",
       "position": [
         -46,
@@ -8676,7 +8963,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_371",
+      "id": "wood_fence_segment_365",
       "prefab": "wood_fence_segment",
       "position": [
         -63.4,
@@ -8694,7 +8981,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_372",
+      "id": "wood_fence_segment_366",
       "prefab": "wood_fence_segment",
       "position": [
         -44.6,
@@ -8712,12 +8999,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_373",
+      "id": "wood_fence_segment_367",
       "prefab": "wood_fence_segment",
       "position": [
         41.4,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_368",
+      "prefab": "wood_fence_segment",
+      "position": [
+        41.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_369",
+      "prefab": "wood_fence_segment",
+      "position": [
+        41.4,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_370",
+      "prefab": "wood_fence_segment",
+      "position": [
+        41.4,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_371",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66.6,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_372",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_373",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66.6,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8733,9 +9128,9 @@
       "id": "wood_fence_segment_374",
       "prefab": "wood_fence_segment",
       "position": [
-        41.4,
+        66.6,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -8749,114 +9144,6 @@
     },
     {
       "id": "wood_fence_segment_375",
-      "prefab": "wood_fence_segment",
-      "position": [
-        41.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_376",
-      "prefab": "wood_fence_segment",
-      "position": [
-        41.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_377",
-      "prefab": "wood_fence_segment",
-      "position": [
-        66.6,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_378",
-      "prefab": "wood_fence_segment",
-      "position": [
-        66.6,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_379",
-      "prefab": "wood_fence_segment",
-      "position": [
-        66.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_380",
-      "prefab": "wood_fence_segment",
-      "position": [
-        66.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_381",
       "prefab": "wood_fence_segment",
       "position": [
         46,
@@ -8874,7 +9161,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_382",
+      "id": "wood_fence_segment_376",
       "prefab": "wood_fence_segment",
       "position": [
         50,
@@ -8892,7 +9179,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_383",
+      "id": "wood_fence_segment_377",
       "prefab": "wood_fence_segment",
       "position": [
         54,
@@ -8910,7 +9197,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_384",
+      "id": "wood_fence_segment_378",
       "prefab": "wood_fence_segment",
       "position": [
         58,
@@ -8928,7 +9215,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_385",
+      "id": "wood_fence_segment_379",
       "prefab": "wood_fence_segment",
       "position": [
         62,
@@ -8946,7 +9233,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_386",
+      "id": "wood_fence_segment_380",
       "prefab": "wood_fence_segment",
       "position": [
         44.6,
@@ -8964,7 +9251,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_387",
+      "id": "wood_fence_segment_381",
       "prefab": "wood_fence_segment",
       "position": [
         63.4,
@@ -8982,12 +9269,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_388",
+      "id": "wood_fence_segment_382",
       "prefab": "wood_fence_segment",
       "position": [
         -90.6,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_383",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -90.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_384",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -90.6,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_385",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -90.6,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_386",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -65.4,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_387",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -65.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_388",
+      "prefab": "wood_fence_segment",
+      "position": [
+        -65.4,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -9003,9 +9398,9 @@
       "id": "wood_fence_segment_389",
       "prefab": "wood_fence_segment",
       "position": [
-        -90.6,
+        -65.4,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -9019,114 +9414,6 @@
     },
     {
       "id": "wood_fence_segment_390",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -90.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_391",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -90.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_392",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -65.4,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_393",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -65.4,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_394",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -65.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_395",
-      "prefab": "wood_fence_segment",
-      "position": [
-        -65.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_396",
       "prefab": "wood_fence_segment",
       "position": [
         -86,
@@ -9144,7 +9431,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_397",
+      "id": "wood_fence_segment_391",
       "prefab": "wood_fence_segment",
       "position": [
         -82,
@@ -9162,7 +9449,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_398",
+      "id": "wood_fence_segment_392",
       "prefab": "wood_fence_segment",
       "position": [
         -78,
@@ -9180,7 +9467,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_399",
+      "id": "wood_fence_segment_393",
       "prefab": "wood_fence_segment",
       "position": [
         -74,
@@ -9198,7 +9485,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_400",
+      "id": "wood_fence_segment_394",
       "prefab": "wood_fence_segment",
       "position": [
         -70,
@@ -9216,7 +9503,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_401",
+      "id": "wood_fence_segment_395",
       "prefab": "wood_fence_segment",
       "position": [
         -87.4,
@@ -9234,7 +9521,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_402",
+      "id": "wood_fence_segment_396",
       "prefab": "wood_fence_segment",
       "position": [
         -68.6,
@@ -9252,12 +9539,120 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_403",
+      "id": "wood_fence_segment_397",
       "prefab": "wood_fence_segment",
       "position": [
         65.4,
         0,
         114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_398",
+      "prefab": "wood_fence_segment",
+      "position": [
+        65.4,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_399",
+      "prefab": "wood_fence_segment",
+      "position": [
+        65.4,
+        0,
+        122
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_400",
+      "prefab": "wood_fence_segment",
+      "position": [
+        65.4,
+        0,
+        126
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_401",
+      "prefab": "wood_fence_segment",
+      "position": [
+        90.6,
+        0,
+        114
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_402",
+      "prefab": "wood_fence_segment",
+      "position": [
+        90.6,
+        0,
+        118
+      ],
+      "rotationY": 90,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "cross"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_403",
+      "prefab": "wood_fence_segment",
+      "position": [
+        90.6,
+        0,
+        122
       ],
       "rotationY": 90,
       "category": "prop",
@@ -9273,9 +9668,9 @@
       "id": "wood_fence_segment_404",
       "prefab": "wood_fence_segment",
       "position": [
-        65.4,
+        90.6,
         0,
-        118
+        126
       ],
       "rotationY": 90,
       "category": "prop",
@@ -9289,114 +9684,6 @@
     },
     {
       "id": "wood_fence_segment_405",
-      "prefab": "wood_fence_segment",
-      "position": [
-        65.4,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_406",
-      "prefab": "wood_fence_segment",
-      "position": [
-        65.4,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_407",
-      "prefab": "wood_fence_segment",
-      "position": [
-        90.6,
-        0,
-        114
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_408",
-      "prefab": "wood_fence_segment",
-      "position": [
-        90.6,
-        0,
-        118
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_409",
-      "prefab": "wood_fence_segment",
-      "position": [
-        90.6,
-        0,
-        122
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_410",
-      "prefab": "wood_fence_segment",
-      "position": [
-        90.6,
-        0,
-        126
-      ],
-      "rotationY": 90,
-      "category": "prop",
-      "instanced": true,
-      "tags": [
-        "fence",
-        "wood",
-        "cross"
-      ],
-      "shadow": false
-    },
-    {
-      "id": "wood_fence_segment_411",
       "prefab": "wood_fence_segment",
       "position": [
         70,
@@ -9414,7 +9701,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_412",
+      "id": "wood_fence_segment_406",
       "prefab": "wood_fence_segment",
       "position": [
         74,
@@ -9432,7 +9719,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_413",
+      "id": "wood_fence_segment_407",
       "prefab": "wood_fence_segment",
       "position": [
         78,
@@ -9450,7 +9737,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_414",
+      "id": "wood_fence_segment_408",
       "prefab": "wood_fence_segment",
       "position": [
         82,
@@ -9468,7 +9755,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_415",
+      "id": "wood_fence_segment_409",
       "prefab": "wood_fence_segment",
       "position": [
         86,
@@ -9486,7 +9773,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_416",
+      "id": "wood_fence_segment_410",
       "prefab": "wood_fence_segment",
       "position": [
         68.6,
@@ -9504,7 +9791,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_417",
+      "id": "wood_fence_segment_411",
       "prefab": "wood_fence_segment",
       "position": [
         87.4,
@@ -9776,6 +10063,2262 @@
       "shadow": false
     },
     {
+      "id": "wood_fence_segment_412",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        19.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_413",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        19.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_414",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        19.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_415",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        19.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_416",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        44.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_417",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        44.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_418",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        44.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_419",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        44.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_420",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        24
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_421",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        28
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_422",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        32
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_423",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        36
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_424",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        40
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_425",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        22.6
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_426",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        41.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_427",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -4.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_428",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -4.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_429",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -4.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_430",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -4.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_431",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_432",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_433",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_434",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        20.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_435",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        0
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_436",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_437",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        8
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_438",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        12
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_439",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        16
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_440",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -1.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_441",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        17.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_442",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -28.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_443",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -28.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_444",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -28.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_445",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -28.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_446",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -3.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_447",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -3.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_448",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -3.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_449",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -3.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_450",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -24
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_451",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -20
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_452",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -16
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_453",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -12
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_454",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -8
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_455",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -25.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_456",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -6.6
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_457",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -52.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_458",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -52.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_459",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -52.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_460",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -52.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_461",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -27.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_462",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -27.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_463",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -27.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_464",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -27.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_465",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -48
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_466",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -44
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_467",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -40
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_468",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -36
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_469",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -32
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_470",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -49.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_471",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -30.6
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_472",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -76.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_473",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -76.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_474",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -76.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_475",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -76.6
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_476",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78,
+        0,
+        -51.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_477",
+      "prefab": "wood_fence_segment",
+      "position": [
+        74,
+        0,
+        -51.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_478",
+      "prefab": "wood_fence_segment",
+      "position": [
+        70,
+        0,
+        -51.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_479",
+      "prefab": "wood_fence_segment",
+      "position": [
+        66,
+        0,
+        -51.4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_480",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -72
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_481",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -68
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_482",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -64
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_483",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -60
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_484",
+      "prefab": "wood_fence_segment",
+      "position": [
+        58.5,
+        0,
+        -56
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_485",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -73.4
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "wood_fence_segment_486",
+      "prefab": "wood_fence_segment",
+      "position": [
+        78.6,
+        0,
+        -54.6
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "wood",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "lamp_loop_w_64",
+      "prefab": "street_lamp",
+      "position": [
+        84.7,
+        0,
+        64
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "lamp",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "lamp_loop_w_0",
+      "prefab": "street_lamp",
+      "position": [
+        84.7,
+        0,
+        0
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "lamp",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "lamp_loop_w_-64",
+      "prefab": "street_lamp",
+      "position": [
+        84.7,
+        0,
+        -64
+      ],
+      "rotationY": 270,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "lamp",
+        "loop"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_0",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        80
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_4",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        76
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_8",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        72
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_12",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        68
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_16",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        64
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_20",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        60
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_24",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        56
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_28",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        52
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_32",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        48
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_36",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        44
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_40",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        40
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_44",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        36
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_48",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        32
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_52",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        28
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_56",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        24
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_60",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        20
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_64",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        16
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_68",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        12
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_72",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        8
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_76",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_80",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_84",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -4
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_88",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -8
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_92",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -12
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_96",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -16
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_100",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -20
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_104",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -24
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_108",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -28
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_112",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -32
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_116",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -36
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_120",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -40
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_124",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -44
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_128",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -48
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_132",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -52
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_136",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -56
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_140",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -60
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_144",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -64
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_148",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -68
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_152",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -72
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_156",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -76
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_160",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -80
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_164",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -84
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_168",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -88
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_172",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -92
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "loop_edge_fence_176",
+      "prefab": "chain_fence_segment",
+      "position": [
+        107.6,
+        0,
+        -96
+      ],
+      "rotationY": 0,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "fence",
+        "chain",
+        "loop",
+        "edge"
+      ],
+      "shadow": false
+    },
+    {
       "id": "clothing_store",
       "prefab": "clothing_store",
       "position": [
@@ -9855,7 +12398,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_418",
+      "id": "wood_fence_segment_487",
       "prefab": "wood_fence_segment",
       "position": [
         13.2,
@@ -9873,7 +12416,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_419",
+      "id": "wood_fence_segment_488",
       "prefab": "wood_fence_segment",
       "position": [
         13.2,
@@ -9891,7 +12434,7 @@
       "shadow": false
     },
     {
-      "id": "wood_fence_segment_420",
+      "id": "wood_fence_segment_489",
       "prefab": "wood_fence_segment",
       "position": [
         13.2,
@@ -11733,9 +14276,9 @@
       "id": "bush_025",
       "prefab": "bush",
       "position": [
-        -10.6,
+        84.6,
         0,
-        168.4
+        20
       ],
       "rotationY": 95,
       "scale": 0.85,
@@ -11751,9 +14294,9 @@
       "id": "bush_026",
       "prefab": "bush",
       "position": [
-        10.6,
+        84.6,
         0,
-        168.4
+        -4
       ],
       "rotationY": 142,
       "scale": 0.91,
@@ -11769,9 +14312,9 @@
       "id": "bush_027",
       "prefab": "bush",
       "position": [
-        -10.6,
+        84.6,
         0,
-        132
+        -52
       ],
       "rotationY": 189,
       "scale": 0.97,
@@ -11787,9 +14330,9 @@
       "id": "bush_028",
       "prefab": "bush",
       "position": [
-        10.6,
+        36,
         0,
-        132
+        -98.5
       ],
       "rotationY": 236,
       "scale": 1.03,
@@ -11805,9 +14348,9 @@
       "id": "bush_029",
       "prefab": "bush",
       "position": [
-        -62,
+        -10.6,
         0,
-        109.6
+        168.4
       ],
       "rotationY": 283,
       "scale": 1.09,
@@ -11823,9 +14366,9 @@
       "id": "bush_030",
       "prefab": "bush",
       "position": [
-        -44,
+        10.6,
         0,
-        109.6
+        168.4
       ],
       "rotationY": 330,
       "scale": 0.85,
@@ -11841,9 +14384,9 @@
       "id": "bush_031",
       "prefab": "bush",
       "position": [
-        20,
+        -10.6,
         0,
-        109.6
+        132
       ],
       "rotationY": 17,
       "scale": 0.91,
@@ -11859,9 +14402,9 @@
       "id": "bush_032",
       "prefab": "bush",
       "position": [
-        44,
+        10.6,
         0,
-        109.6
+        132
       ],
       "rotationY": 64,
       "scale": 0.97,
@@ -11877,9 +14420,9 @@
       "id": "bush_033",
       "prefab": "bush",
       "position": [
-        -20,
+        -62,
         0,
-        82.4
+        109.6
       ],
       "rotationY": 111,
       "scale": 1.03,
@@ -11897,7 +14440,7 @@
       "position": [
         -44,
         0,
-        82.4
+        109.6
       ],
       "rotationY": 158,
       "scale": 1.09,
@@ -11913,9 +14456,9 @@
       "id": "bush_035",
       "prefab": "bush",
       "position": [
-        38,
+        20,
         0,
-        82.4
+        109.6
       ],
       "rotationY": 205,
       "scale": 0.85,
@@ -11931,9 +14474,9 @@
       "id": "bush_036",
       "prefab": "bush",
       "position": [
-        62,
+        44,
         0,
-        82.4
+        109.6
       ],
       "rotationY": 252,
       "scale": 0.91,
@@ -11949,9 +14492,9 @@
       "id": "bush_037",
       "prefab": "bush",
       "position": [
-        19.2,
+        -20,
         0,
-        31.4
+        82.4
       ],
       "rotationY": 299,
       "scale": 0.97,
@@ -11967,9 +14510,9 @@
       "id": "bush_038",
       "prefab": "bush",
       "position": [
-        19.4,
+        -44,
         0,
-        39.6
+        82.4
       ],
       "rotationY": 346,
       "scale": 1.03,
@@ -11985,12 +14528,12 @@
       "id": "bush_039",
       "prefab": "bush",
       "position": [
-        38.6,
+        38,
         0,
-        -96.2
+        82.4
       ],
       "rotationY": 33,
-      "scale": 0.91,
+      "scale": 1.09,
       "category": "prop",
       "instanced": true,
       "tags": [
@@ -12003,12 +14546,12 @@
       "id": "bush_040",
       "prefab": "bush",
       "position": [
-        52.4,
+        62,
         0,
-        -99.4
+        82.4
       ],
       "rotationY": 80,
-      "scale": 1.03,
+      "scale": 0.85,
       "category": "prop",
       "instanced": true,
       "tags": [
@@ -12021,12 +14564,84 @@
       "id": "bush_041",
       "prefab": "bush",
       "position": [
+        19.2,
+        0,
+        31.4
+      ],
+      "rotationY": 127,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_042",
+      "prefab": "bush",
+      "position": [
+        19.4,
+        0,
+        39.6
+      ],
+      "rotationY": 174,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_043",
+      "prefab": "bush",
+      "position": [
+        38.6,
+        0,
+        -96.2
+      ],
+      "rotationY": 221,
+      "scale": 0.85,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_044",
+      "prefab": "bush",
+      "position": [
+        52.4,
+        0,
+        -99.4
+      ],
+      "rotationY": 268,
+      "scale": 0.97,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "bush",
+        "vegetation"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "bush_045",
+      "prefab": "bush",
+      "position": [
         52.6,
         0,
         -106.2
       ],
-      "rotationY": 127,
-      "scale": 0.97,
+      "rotationY": 315,
+      "scale": 0.91,
       "category": "prop",
       "instanced": true,
       "tags": [
@@ -12853,12 +15468,12 @@
       "shadow": false
     },
     {
-      "id": "palm_yard_044",
+      "id": "palm_loop_044",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -19.5
+        72
       ],
       "rotationY": 172,
       "scale": 0.865,
@@ -12867,17 +15482,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_045",
+      "id": "palm_loop_045",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -38.4
+        56
       ],
       "rotationY": 225,
       "scale": 0.955,
@@ -12886,17 +15501,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_046",
+      "id": "palm_loop_046",
       "prefab": "palm_short",
       "position": [
-        21,
+        110.6,
         0,
-        -17.2
+        40
       ],
       "rotationY": 278,
       "scale": 0.82,
@@ -12905,17 +15520,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_047",
+      "id": "palm_loop_047",
       "prefab": "palm_short",
       "position": [
-        27,
+        110.6,
         0,
-        -38.8
+        24
       ],
       "rotationY": 331,
       "scale": 0.91,
@@ -12924,17 +15539,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_048",
+      "id": "palm_loop_048",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -81.5
+        8
       ],
       "rotationY": 24,
       "scale": 1,
@@ -12943,17 +15558,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_049",
+      "id": "palm_loop_049",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -100.4
+        -8
       ],
       "rotationY": 77,
       "scale": 0.865,
@@ -12962,17 +15577,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_050",
+      "id": "palm_loop_050",
       "prefab": "palm_short",
       "position": [
-        21,
+        110.6,
         0,
-        -79.2
+        -24
       ],
       "rotationY": 130,
       "scale": 0.955,
@@ -12981,17 +15596,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_051",
+      "id": "palm_loop_051",
       "prefab": "palm_short",
       "position": [
-        27,
+        110.6,
         0,
-        -100.8
+        -40
       ],
       "rotationY": 183,
       "scale": 0.82,
@@ -13000,17 +15615,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_052",
+      "id": "palm_loop_052",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -131.5
+        -56
       ],
       "rotationY": 236,
       "scale": 0.91,
@@ -13019,17 +15634,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_053",
+      "id": "palm_loop_053",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        110.6,
         0,
-        -150.4
+        -72
       ],
       "rotationY": 289,
       "scale": 1,
@@ -13038,17 +15653,17 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
     {
-      "id": "palm_yard_054",
+      "id": "palm_loop_054",
       "prefab": "palm_short",
       "position": [
-        21,
+        110.6,
         0,
-        -129.2
+        -88
       ],
       "rotationY": 342,
       "scale": 0.865,
@@ -13057,7 +15672,7 @@
       "tags": [
         "palm",
         "prop",
-        "yard"
+        "loop"
       ],
       "shadow": false
     },
@@ -13065,9 +15680,9 @@
       "id": "palm_yard_055",
       "prefab": "palm_short",
       "position": [
-        27,
+        14.5,
         0,
-        -150.8
+        -19.5
       ],
       "rotationY": 35,
       "scale": 0.955,
@@ -13086,7 +15701,7 @@
       "position": [
         14.5,
         0,
-        -171.5
+        -38.4
       ],
       "rotationY": 88,
       "scale": 0.82,
@@ -13103,9 +15718,9 @@
       "id": "palm_yard_057",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        21,
         0,
-        -190.4
+        -17.2
       ],
       "rotationY": 141,
       "scale": 0.91,
@@ -13122,9 +15737,9 @@
       "id": "palm_yard_058",
       "prefab": "palm_short",
       "position": [
-        21,
+        27,
         0,
-        -169.2
+        -38.8
       ],
       "rotationY": 194,
       "scale": 1,
@@ -13141,9 +15756,9 @@
       "id": "palm_yard_059",
       "prefab": "palm_short",
       "position": [
-        27,
+        14.5,
         0,
-        -190.8
+        -81.5
       ],
       "rotationY": 247,
       "scale": 0.865,
@@ -13160,9 +15775,9 @@
       "id": "palm_yard_060",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        14.5,
         0,
-        -20.5
+        -100.4
       ],
       "rotationY": 300,
       "scale": 0.955,
@@ -13179,9 +15794,9 @@
       "id": "palm_yard_061",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        21,
         0,
-        -1.6
+        -79.2
       ],
       "rotationY": 353,
       "scale": 0.82,
@@ -13198,9 +15813,9 @@
       "id": "palm_yard_062",
       "prefab": "palm_short",
       "position": [
-        -21,
+        27,
         0,
-        -22.8
+        -100.8
       ],
       "rotationY": 46,
       "scale": 0.91,
@@ -13217,9 +15832,9 @@
       "id": "palm_yard_063",
       "prefab": "palm_short",
       "position": [
-        -27,
+        14.5,
         0,
-        -1.2
+        -131.5
       ],
       "rotationY": 99,
       "scale": 1,
@@ -13236,9 +15851,9 @@
       "id": "palm_yard_064",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        14.5,
         0,
-        -73.5
+        -150.4
       ],
       "rotationY": 152,
       "scale": 0.865,
@@ -13255,9 +15870,9 @@
       "id": "palm_yard_065",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        21,
         0,
-        -54.6
+        -129.2
       ],
       "rotationY": 205,
       "scale": 0.955,
@@ -13274,9 +15889,9 @@
       "id": "palm_yard_066",
       "prefab": "palm_short",
       "position": [
-        -21,
+        27,
         0,
-        -75.8
+        -150.8
       ],
       "rotationY": 258,
       "scale": 0.82,
@@ -13293,9 +15908,9 @@
       "id": "palm_yard_067",
       "prefab": "palm_short",
       "position": [
-        -27,
+        14.5,
         0,
-        -54.2
+        -171.5
       ],
       "rotationY": 311,
       "scale": 0.91,
@@ -13312,9 +15927,9 @@
       "id": "palm_yard_068",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        14.5,
         0,
-        -98.5
+        -190.4
       ],
       "rotationY": 4,
       "scale": 1,
@@ -13331,9 +15946,9 @@
       "id": "palm_yard_069",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        21,
         0,
-        -79.6
+        -169.2
       ],
       "rotationY": 57,
       "scale": 0.865,
@@ -13350,9 +15965,9 @@
       "id": "palm_yard_070",
       "prefab": "palm_short",
       "position": [
-        -21,
+        27,
         0,
-        -100.8
+        -190.8
       ],
       "rotationY": 110,
       "scale": 0.955,
@@ -13369,9 +15984,9 @@
       "id": "palm_yard_071",
       "prefab": "palm_short",
       "position": [
-        -27,
+        -14.5,
         0,
-        -79.2
+        -20.5
       ],
       "rotationY": 163,
       "scale": 0.82,
@@ -13390,7 +16005,7 @@
       "position": [
         -14.5,
         0,
-        -148.5
+        -1.6
       ],
       "rotationY": 216,
       "scale": 0.91,
@@ -13407,9 +16022,9 @@
       "id": "palm_yard_073",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        -21,
         0,
-        -129.6
+        -22.8
       ],
       "rotationY": 269,
       "scale": 1,
@@ -13426,9 +16041,9 @@
       "id": "palm_yard_074",
       "prefab": "palm_short",
       "position": [
-        -21,
+        -27,
         0,
-        -150.8
+        -1.2
       ],
       "rotationY": 322,
       "scale": 0.865,
@@ -13445,9 +16060,9 @@
       "id": "palm_yard_075",
       "prefab": "palm_short",
       "position": [
-        -27,
+        -14.5,
         0,
-        -129.2
+        -73.5
       ],
       "rotationY": 15,
       "scale": 0.955,
@@ -13466,7 +16081,7 @@
       "position": [
         -14.5,
         0,
-        -188.5
+        -54.6
       ],
       "rotationY": 68,
       "scale": 0.82,
@@ -13483,9 +16098,9 @@
       "id": "palm_yard_077",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        -21,
         0,
-        -169.6
+        -75.8
       ],
       "rotationY": 121,
       "scale": 0.91,
@@ -13502,9 +16117,9 @@
       "id": "palm_yard_078",
       "prefab": "palm_short",
       "position": [
-        -21,
+        -27,
         0,
-        -190.8
+        -54.2
       ],
       "rotationY": 174,
       "scale": 1,
@@ -13521,9 +16136,9 @@
       "id": "palm_yard_079",
       "prefab": "palm_short",
       "position": [
-        -27,
+        -14.5,
         0,
-        -169.2
+        -98.5
       ],
       "rotationY": 227,
       "scale": 0.865,
@@ -13540,9 +16155,9 @@
       "id": "palm_yard_080",
       "prefab": "palm_short",
       "position": [
-        30.824,
+        -14.5,
         0,
-        -232.389
+        -79.6
       ],
       "rotationY": 280,
       "scale": 0.955,
@@ -13559,9 +16174,9 @@
       "id": "palm_yard_081",
       "prefab": "palm_short",
       "position": [
-        40.274,
+        -21,
         0,
-        -248.757
+        -100.8
       ],
       "rotationY": 333,
       "scale": 0.82,
@@ -13578,9 +16193,9 @@
       "id": "palm_yard_082",
       "prefab": "palm_short",
       "position": [
-        35.303,
+        -27,
         0,
-        -227.147
+        -79.2
       ],
       "rotationY": 26,
       "scale": 0.91,
@@ -13597,9 +16212,9 @@
       "id": "palm_yard_083",
       "prefab": "palm_short",
       "position": [
-        51.299,
+        -14.5,
         0,
-        -242.853
+        -148.5
       ],
       "rotationY": 79,
       "scale": 1,
@@ -13616,9 +16231,9 @@
       "id": "palm_yard_084",
       "prefab": "palm_short",
       "position": [
-        -39.324,
+        -14.5,
         0,
-        -247.111
+        -129.6
       ],
       "rotationY": 132,
       "scale": 0.865,
@@ -13635,9 +16250,9 @@
       "id": "palm_yard_085",
       "prefab": "palm_short",
       "position": [
-        -29.874,
+        -21,
         0,
-        -230.743
+        -150.8
       ],
       "rotationY": 185,
       "scale": 0.955,
@@ -13654,9 +16269,9 @@
       "id": "palm_yard_086",
       "prefab": "palm_short",
       "position": [
-        -46.103,
+        -27,
         0,
-        -245.853
+        -129.2
       ],
       "rotationY": 238,
       "scale": 0.82,
@@ -13673,9 +16288,9 @@
       "id": "palm_yard_087",
       "prefab": "palm_short",
       "position": [
-        -40.499,
+        -14.5,
         0,
-        -224.147
+        -188.5
       ],
       "rotationY": 291,
       "scale": 0.91,
@@ -13692,9 +16307,9 @@
       "id": "palm_yard_088",
       "prefab": "palm_short",
       "position": [
-        -35.891,
+        -14.5,
         0,
-        -280.599
+        -169.6
       ],
       "rotationY": 344,
       "scale": 1,
@@ -13711,9 +16326,9 @@
       "id": "palm_yard_089",
       "prefab": "palm_short",
       "position": [
-        -41.732,
+        -21,
         0,
-        -262.624
+        -190.8
       ],
       "rotationY": 37,
       "scale": 0.865,
@@ -13730,9 +16345,9 @@
       "id": "palm_yard_090",
       "prefab": "palm_short",
       "position": [
-        -41.362,
+        -27,
         0,
-        -284.795
+        -169.2
       ],
       "rotationY": 90,
       "scale": 0.955,
@@ -13749,9 +16364,9 @@
       "id": "palm_yard_091",
       "prefab": "palm_short",
       "position": [
-        -53.744,
+        30.824,
         0,
-        -266.107
+        -232.389
       ],
       "rotationY": 143,
       "scale": 0.82,
@@ -13768,9 +16383,9 @@
       "id": "palm_yard_092",
       "prefab": "palm_short",
       "position": [
-        -8.708,
+        40.274,
         0,
-        -300.456
+        -248.757
       ],
       "rotationY": 196,
       "scale": 0.91,
@@ -13787,9 +16402,9 @@
       "id": "palm_yard_093",
       "prefab": "palm_short",
       "position": [
-        -25.974,
+        35.303,
         0,
-        -292.768
+        -227.147
       ],
       "rotationY": 249,
       "scale": 1,
@@ -13806,9 +16421,9 @@
       "id": "palm_yard_094",
       "prefab": "palm_short",
       "position": [
-        -9.25,
+        51.299,
         0,
-        -307.329
+        -242.853
       ],
       "rotationY": 302,
       "scale": 0.865,
@@ -13825,9 +16440,9 @@
       "id": "palm_yard_095",
       "prefab": "palm_short",
       "position": [
-        -31.424,
+        -39.324,
         0,
-        -304.025
+        -247.111
       ],
       "rotationY": 355,
       "scale": 0.955,
@@ -13844,9 +16459,9 @@
       "id": "palm_yard_096",
       "prefab": "palm_short",
       "position": [
-        24.238,
+        -29.874,
         0,
-        -293.541
+        -230.743
       ],
       "rotationY": 48,
       "scale": 0.82,
@@ -13863,9 +16478,9 @@
       "id": "palm_yard_097",
       "prefab": "palm_short",
       "position": [
-        6.972,
+        -46.103,
         0,
-        -301.228
+        -245.853
       ],
       "rotationY": 101,
       "scale": 0.91,
@@ -13882,9 +16497,9 @@
       "id": "palm_yard_098",
       "prefab": "palm_short",
       "position": [
-        28.983,
+        -40.499,
         0,
-        -298.544
+        -224.147
       ],
       "rotationY": 154,
       "scale": 1,
@@ -13901,9 +16516,9 @@
       "id": "palm_yard_099",
       "prefab": "palm_short",
       "position": [
-        11.691,
+        -35.891,
         0,
-        -312.81
+        -280.599
       ],
       "rotationY": 207,
       "scale": 0.865,
@@ -13920,9 +16535,9 @@
       "id": "palm_yard_100",
       "prefab": "palm_short",
       "position": [
-        41.145,
+        -41.732,
         0,
-        -264.431
+        -262.624
       ],
       "rotationY": 260,
       "scale": 0.955,
@@ -13939,9 +16554,9 @@
       "id": "palm_yard_101",
       "prefab": "palm_short",
       "position": [
-        35.304,
+        -41.362,
         0,
-        -282.406
+        -284.795
       ],
       "rotationY": 313,
       "scale": 0.82,
@@ -13958,9 +16573,9 @@
       "id": "palm_yard_102",
       "prefab": "palm_short",
       "position": [
-        48.037,
+        -53.744,
         0,
-        -264.253
+        -266.107
       ],
       "rotationY": 6,
       "scale": 0.91,
@@ -13977,9 +16592,9 @@
       "id": "palm_yard_103",
       "prefab": "palm_short",
       "position": [
-        47.069,
+        -8.708,
         0,
-        -286.649
+        -300.456
       ],
       "rotationY": 59,
       "scale": 1,
@@ -13996,9 +16611,9 @@
       "id": "palm_yard_104",
       "prefab": "palm_short",
       "position": [
-        -21.5,
+        -25.974,
         0,
-        81.5
+        -292.768
       ],
       "rotationY": 112,
       "scale": 0.865,
@@ -14015,9 +16630,9 @@
       "id": "palm_yard_105",
       "prefab": "palm_short",
       "position": [
-        -40.4,
+        -9.25,
         0,
-        81.5
+        -307.329
       ],
       "rotationY": 165,
       "scale": 0.955,
@@ -14034,9 +16649,9 @@
       "id": "palm_yard_106",
       "prefab": "palm_short",
       "position": [
-        -19.2,
+        -31.424,
         0,
-        75
+        -304.025
       ],
       "rotationY": 218,
       "scale": 0.82,
@@ -14053,9 +16668,9 @@
       "id": "palm_yard_107",
       "prefab": "palm_short",
       "position": [
-        -40.8,
+        24.238,
         0,
-        69
+        -293.541
       ],
       "rotationY": 271,
       "scale": 0.91,
@@ -14072,9 +16687,9 @@
       "id": "palm_yard_108",
       "prefab": "palm_short",
       "position": [
-        38.5,
+        6.972,
         0,
-        81.5
+        -301.228
       ],
       "rotationY": 324,
       "scale": 1,
@@ -14091,9 +16706,9 @@
       "id": "palm_yard_109",
       "prefab": "palm_short",
       "position": [
-        19.6,
+        28.983,
         0,
-        81.5
+        -298.544
       ],
       "rotationY": 17,
       "scale": 0.865,
@@ -14110,9 +16725,9 @@
       "id": "palm_yard_110",
       "prefab": "palm_short",
       "position": [
-        40.8,
+        11.691,
         0,
-        75
+        -312.81
       ],
       "rotationY": 70,
       "scale": 0.955,
@@ -14129,9 +16744,9 @@
       "id": "palm_yard_111",
       "prefab": "palm_short",
       "position": [
-        19.2,
+        41.145,
         0,
-        69
+        -264.431
       ],
       "rotationY": 123,
       "scale": 0.82,
@@ -14148,9 +16763,9 @@
       "id": "palm_yard_112",
       "prefab": "palm_short",
       "position": [
-        -45.5,
+        35.304,
         0,
-        81.5
+        -282.406
       ],
       "rotationY": 176,
       "scale": 0.91,
@@ -14167,9 +16782,9 @@
       "id": "palm_yard_113",
       "prefab": "palm_short",
       "position": [
-        -64.4,
+        48.037,
         0,
-        81.5
+        -264.253
       ],
       "rotationY": 229,
       "scale": 1,
@@ -14186,9 +16801,9 @@
       "id": "palm_yard_114",
       "prefab": "palm_short",
       "position": [
-        -43.2,
+        47.069,
         0,
-        75
+        -286.649
       ],
       "rotationY": 282,
       "scale": 0.865,
@@ -14205,9 +16820,9 @@
       "id": "palm_yard_115",
       "prefab": "palm_short",
       "position": [
-        -64.8,
+        -21.5,
         0,
-        69
+        81.5
       ],
       "rotationY": 335,
       "scale": 0.955,
@@ -14224,7 +16839,7 @@
       "id": "palm_yard_116",
       "prefab": "palm_short",
       "position": [
-        62.5,
+        -40.4,
         0,
         81.5
       ],
@@ -14243,9 +16858,9 @@
       "id": "palm_yard_117",
       "prefab": "palm_short",
       "position": [
-        43.6,
+        -19.2,
         0,
-        81.5
+        75
       ],
       "rotationY": 81,
       "scale": 0.91,
@@ -14262,9 +16877,9 @@
       "id": "palm_yard_118",
       "prefab": "palm_short",
       "position": [
-        64.8,
+        -40.8,
         0,
-        75
+        69
       ],
       "rotationY": 134,
       "scale": 1,
@@ -14281,9 +16896,9 @@
       "id": "palm_yard_119",
       "prefab": "palm_short",
       "position": [
-        43.2,
+        38.5,
         0,
-        69
+        81.5
       ],
       "rotationY": 187,
       "scale": 0.865,
@@ -14300,7 +16915,7 @@
       "id": "palm_yard_120",
       "prefab": "palm_short",
       "position": [
-        -69.5,
+        19.6,
         0,
         81.5
       ],
@@ -14319,9 +16934,9 @@
       "id": "palm_yard_121",
       "prefab": "palm_short",
       "position": [
-        -88.4,
+        40.8,
         0,
-        81.5
+        75
       ],
       "rotationY": 293,
       "scale": 0.82,
@@ -14338,9 +16953,9 @@
       "id": "palm_yard_122",
       "prefab": "palm_short",
       "position": [
-        -67.2,
+        19.2,
         0,
-        75
+        69
       ],
       "rotationY": 346,
       "scale": 0.91,
@@ -14357,9 +16972,9 @@
       "id": "palm_yard_123",
       "prefab": "palm_short",
       "position": [
-        -88.8,
+        -45.5,
         0,
-        69
+        81.5
       ],
       "rotationY": 39,
       "scale": 1,
@@ -14376,7 +16991,7 @@
       "id": "palm_yard_124",
       "prefab": "palm_short",
       "position": [
-        86.5,
+        -64.4,
         0,
         81.5
       ],
@@ -14395,9 +17010,9 @@
       "id": "palm_yard_125",
       "prefab": "palm_short",
       "position": [
-        67.6,
+        -43.2,
         0,
-        81.5
+        75
       ],
       "rotationY": 145,
       "scale": 0.955,
@@ -14414,9 +17029,9 @@
       "id": "palm_yard_126",
       "prefab": "palm_short",
       "position": [
-        88.8,
+        -64.8,
         0,
-        75
+        69
       ],
       "rotationY": 198,
       "scale": 0.82,
@@ -14433,9 +17048,9 @@
       "id": "palm_yard_127",
       "prefab": "palm_short",
       "position": [
-        67.2,
+        62.5,
         0,
-        69
+        81.5
       ],
       "rotationY": 251,
       "scale": 0.91,
@@ -14452,9 +17067,9 @@
       "id": "palm_yard_128",
       "prefab": "palm_short",
       "position": [
-        -38.5,
+        43.6,
         0,
-        110.5
+        81.5
       ],
       "rotationY": 304,
       "scale": 1,
@@ -14471,9 +17086,9 @@
       "id": "palm_yard_129",
       "prefab": "palm_short",
       "position": [
-        -19.6,
+        64.8,
         0,
-        110.5
+        75
       ],
       "rotationY": 357,
       "scale": 0.865,
@@ -14490,9 +17105,9 @@
       "id": "palm_yard_130",
       "prefab": "palm_short",
       "position": [
-        -40.8,
+        43.2,
         0,
-        117
+        69
       ],
       "rotationY": 50,
       "scale": 0.955,
@@ -14509,9 +17124,9 @@
       "id": "palm_yard_131",
       "prefab": "palm_short",
       "position": [
-        -19.2,
+        -69.5,
         0,
-        123
+        81.5
       ],
       "rotationY": 103,
       "scale": 0.82,
@@ -14528,9 +17143,9 @@
       "id": "palm_yard_132",
       "prefab": "palm_short",
       "position": [
-        21.5,
+        -88.4,
         0,
-        110.5
+        81.5
       ],
       "rotationY": 156,
       "scale": 0.91,
@@ -14547,9 +17162,9 @@
       "id": "palm_yard_133",
       "prefab": "palm_short",
       "position": [
-        40.4,
+        -67.2,
         0,
-        110.5
+        75
       ],
       "rotationY": 209,
       "scale": 1,
@@ -14566,9 +17181,9 @@
       "id": "palm_yard_134",
       "prefab": "palm_short",
       "position": [
-        19.2,
+        -88.8,
         0,
-        117
+        69
       ],
       "rotationY": 262,
       "scale": 0.865,
@@ -14585,9 +17200,9 @@
       "id": "palm_yard_135",
       "prefab": "palm_short",
       "position": [
-        40.8,
+        67.6,
         0,
-        123
+        81.5
       ],
       "rotationY": 315,
       "scale": 0.955,
@@ -14604,9 +17219,9 @@
       "id": "palm_yard_136",
       "prefab": "palm_short",
       "position": [
-        -62.5,
+        67.2,
         0,
-        110.5
+        69
       ],
       "rotationY": 8,
       "scale": 0.82,
@@ -14623,7 +17238,7 @@
       "id": "palm_yard_137",
       "prefab": "palm_short",
       "position": [
-        -43.6,
+        -38.5,
         0,
         110.5
       ],
@@ -14642,9 +17257,9 @@
       "id": "palm_yard_138",
       "prefab": "palm_short",
       "position": [
-        -64.8,
+        -19.6,
         0,
-        117
+        110.5
       ],
       "rotationY": 114,
       "scale": 1,
@@ -14661,9 +17276,9 @@
       "id": "palm_yard_139",
       "prefab": "palm_short",
       "position": [
-        -43.2,
+        -40.8,
         0,
-        123
+        117
       ],
       "rotationY": 167,
       "scale": 0.865,
@@ -14680,9 +17295,9 @@
       "id": "palm_yard_140",
       "prefab": "palm_short",
       "position": [
-        45.5,
+        -19.2,
         0,
-        110.5
+        123
       ],
       "rotationY": 220,
       "scale": 0.955,
@@ -14699,7 +17314,7 @@
       "id": "palm_yard_141",
       "prefab": "palm_short",
       "position": [
-        64.4,
+        21.5,
         0,
         110.5
       ],
@@ -14718,9 +17333,9 @@
       "id": "palm_yard_142",
       "prefab": "palm_short",
       "position": [
-        43.2,
+        40.4,
         0,
-        117
+        110.5
       ],
       "rotationY": 326,
       "scale": 0.91,
@@ -14737,9 +17352,9 @@
       "id": "palm_yard_143",
       "prefab": "palm_short",
       "position": [
-        64.8,
+        19.2,
         0,
-        123
+        117
       ],
       "rotationY": 19,
       "scale": 1,
@@ -14756,9 +17371,9 @@
       "id": "palm_yard_144",
       "prefab": "palm_short",
       "position": [
-        -86.5,
+        40.8,
         0,
-        110.5
+        123
       ],
       "rotationY": 72,
       "scale": 0.865,
@@ -14775,7 +17390,7 @@
       "id": "palm_yard_145",
       "prefab": "palm_short",
       "position": [
-        -67.6,
+        -62.5,
         0,
         110.5
       ],
@@ -14794,9 +17409,9 @@
       "id": "palm_yard_146",
       "prefab": "palm_short",
       "position": [
-        -88.8,
+        -43.6,
         0,
-        117
+        110.5
       ],
       "rotationY": 178,
       "scale": 0.82,
@@ -14813,9 +17428,9 @@
       "id": "palm_yard_147",
       "prefab": "palm_short",
       "position": [
-        -67.2,
+        -64.8,
         0,
-        123
+        117
       ],
       "rotationY": 231,
       "scale": 0.91,
@@ -14832,9 +17447,9 @@
       "id": "palm_yard_148",
       "prefab": "palm_short",
       "position": [
-        69.5,
+        -43.2,
         0,
-        110.5
+        123
       ],
       "rotationY": 284,
       "scale": 1,
@@ -14851,7 +17466,7 @@
       "id": "palm_yard_149",
       "prefab": "palm_short",
       "position": [
-        88.4,
+        45.5,
         0,
         110.5
       ],
@@ -14870,9 +17485,9 @@
       "id": "palm_yard_150",
       "prefab": "palm_short",
       "position": [
-        67.2,
+        64.4,
         0,
-        117
+        110.5
       ],
       "rotationY": 30,
       "scale": 0.955,
@@ -14889,9 +17504,9 @@
       "id": "palm_yard_151",
       "prefab": "palm_short",
       "position": [
-        88.8,
+        43.2,
         0,
-        123
+        117
       ],
       "rotationY": 83,
       "scale": 0.82,
@@ -14908,9 +17523,9 @@
       "id": "palm_yard_152",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        64.8,
         0,
-        152.5
+        123
       ],
       "rotationY": 136,
       "scale": 0.91,
@@ -14927,9 +17542,9 @@
       "id": "palm_yard_153",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        -86.5,
         0,
-        133.6
+        110.5
       ],
       "rotationY": 189,
       "scale": 1,
@@ -14946,9 +17561,9 @@
       "id": "palm_yard_154",
       "prefab": "palm_short",
       "position": [
-        21,
+        -67.6,
         0,
-        154.8
+        110.5
       ],
       "rotationY": 242,
       "scale": 0.865,
@@ -14965,9 +17580,9 @@
       "id": "palm_yard_155",
       "prefab": "palm_short",
       "position": [
-        27,
+        -88.8,
         0,
-        133.2
+        117
       ],
       "rotationY": 295,
       "scale": 0.955,
@@ -14984,9 +17599,9 @@
       "id": "palm_yard_156",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        -67.2,
         0,
-        135.5
+        123
       ],
       "rotationY": 348,
       "scale": 0.82,
@@ -15003,9 +17618,9 @@
       "id": "palm_yard_157",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        69.5,
         0,
-        154.4
+        110.5
       ],
       "rotationY": 41,
       "scale": 0.91,
@@ -15022,9 +17637,9 @@
       "id": "palm_yard_158",
       "prefab": "palm_short",
       "position": [
-        -21,
+        88.4,
         0,
-        133.2
+        110.5
       ],
       "rotationY": 94,
       "scale": 1,
@@ -15041,9 +17656,9 @@
       "id": "palm_yard_159",
       "prefab": "palm_short",
       "position": [
-        -27,
+        67.2,
         0,
-        154.8
+        117
       ],
       "rotationY": 147,
       "scale": 0.865,
@@ -15060,9 +17675,9 @@
       "id": "palm_yard_160",
       "prefab": "palm_short",
       "position": [
-        14.5,
+        88.8,
         0,
-        176.5
+        123
       ],
       "rotationY": 200,
       "scale": 0.955,
@@ -15081,7 +17696,7 @@
       "position": [
         14.5,
         0,
-        157.6
+        152.5
       ],
       "rotationY": 253,
       "scale": 0.82,
@@ -15098,9 +17713,9 @@
       "id": "palm_yard_162",
       "prefab": "palm_short",
       "position": [
-        21,
+        14.5,
         0,
-        178.8
+        133.6
       ],
       "rotationY": 306,
       "scale": 0.91,
@@ -15117,9 +17732,9 @@
       "id": "palm_yard_163",
       "prefab": "palm_short",
       "position": [
-        27,
+        21,
         0,
-        157.2
+        154.8
       ],
       "rotationY": 359,
       "scale": 1,
@@ -15136,9 +17751,9 @@
       "id": "palm_yard_164",
       "prefab": "palm_short",
       "position": [
-        -14.5,
+        27,
         0,
-        159.5
+        133.2
       ],
       "rotationY": 52,
       "scale": 0.865,
@@ -15157,7 +17772,7 @@
       "position": [
         -14.5,
         0,
-        178.4
+        135.5
       ],
       "rotationY": 105,
       "scale": 0.955,
@@ -15174,9 +17789,9 @@
       "id": "palm_yard_166",
       "prefab": "palm_short",
       "position": [
-        -21,
+        -14.5,
         0,
-        157.2
+        154.4
       ],
       "rotationY": 158,
       "scale": 0.82,
@@ -15193,12 +17808,563 @@
       "id": "palm_yard_167",
       "prefab": "palm_short",
       "position": [
+        -21,
+        0,
+        133.2
+      ],
+      "rotationY": 211,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_168",
+      "prefab": "palm_short",
+      "position": [
+        -27,
+        0,
+        154.8
+      ],
+      "rotationY": 264,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_169",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        176.5
+      ],
+      "rotationY": 317,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_170",
+      "prefab": "palm_short",
+      "position": [
+        14.5,
+        0,
+        157.6
+      ],
+      "rotationY": 10,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_171",
+      "prefab": "palm_short",
+      "position": [
+        21,
+        0,
+        178.8
+      ],
+      "rotationY": 63,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_172",
+      "prefab": "palm_short",
+      "position": [
+        27,
+        0,
+        157.2
+      ],
+      "rotationY": 116,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_173",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        159.5
+      ],
+      "rotationY": 169,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_174",
+      "prefab": "palm_short",
+      "position": [
+        -14.5,
+        0,
+        178.4
+      ],
+      "rotationY": 222,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_175",
+      "prefab": "palm_short",
+      "position": [
+        -21,
+        0,
+        157.2
+      ],
+      "rotationY": 275,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_176",
+      "prefab": "palm_short",
+      "position": [
         -27,
         0,
         178.8
       ],
-      "rotationY": 211,
+      "rotationY": 328,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_177",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        23.5
+      ],
+      "rotationY": 21,
       "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_178",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        42.4
+      ],
+      "rotationY": 74,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_179",
+      "prefab": "palm_short",
+      "position": [
+        75,
+        0,
+        21.2
+      ],
+      "rotationY": 127,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_180",
+      "prefab": "palm_short",
+      "position": [
+        69,
+        0,
+        42.8
+      ],
+      "rotationY": 180,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_181",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -0.5
+      ],
+      "rotationY": 233,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_182",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        18.4
+      ],
+      "rotationY": 286,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_183",
+      "prefab": "palm_short",
+      "position": [
+        75,
+        0,
+        -2.8
+      ],
+      "rotationY": 339,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_184",
+      "prefab": "palm_short",
+      "position": [
+        69,
+        0,
+        18.8
+      ],
+      "rotationY": 32,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_185",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -24.5
+      ],
+      "rotationY": 85,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_186",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -5.6
+      ],
+      "rotationY": 138,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_187",
+      "prefab": "palm_short",
+      "position": [
+        75,
+        0,
+        -26.8
+      ],
+      "rotationY": 191,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_188",
+      "prefab": "palm_short",
+      "position": [
+        69,
+        0,
+        -5.2
+      ],
+      "rotationY": 244,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_189",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -48.5
+      ],
+      "rotationY": 297,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_190",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -29.6
+      ],
+      "rotationY": 350,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_191",
+      "prefab": "palm_short",
+      "position": [
+        75,
+        0,
+        -50.8
+      ],
+      "rotationY": 43,
+      "scale": 0.82,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_192",
+      "prefab": "palm_short",
+      "position": [
+        69,
+        0,
+        -29.2
+      ],
+      "rotationY": 96,
+      "scale": 0.91,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_193",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -72.5
+      ],
+      "rotationY": 149,
+      "scale": 1,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_194",
+      "prefab": "palm_short",
+      "position": [
+        81.5,
+        0,
+        -53.6
+      ],
+      "rotationY": 202,
+      "scale": 0.865,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_195",
+      "prefab": "palm_short",
+      "position": [
+        75,
+        0,
+        -74.8
+      ],
+      "rotationY": 255,
+      "scale": 0.955,
+      "category": "prop",
+      "instanced": true,
+      "tags": [
+        "palm",
+        "prop",
+        "yard"
+      ],
+      "shadow": false
+    },
+    {
+      "id": "palm_yard_196",
+      "prefab": "palm_short",
+      "position": [
+        69,
+        0,
+        -53.2
+      ],
+      "rotationY": 308,
+      "scale": 0.82,
       "category": "prop",
       "instanced": true,
       "tags": [
