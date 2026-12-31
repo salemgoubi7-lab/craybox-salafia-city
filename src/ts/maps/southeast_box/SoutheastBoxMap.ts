@@ -24,6 +24,7 @@ import {
 	buildPlanRoadNetwork,
 	gradeTerrainForRoads,
 } from './SoutheastBoxRoads';
+import { buildRoadsFromPack } from './RoadPackBuilder';
 
 export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
 export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
@@ -102,10 +103,10 @@ export class SoutheastBoxMap {
 		this.building = true;
 
 		const tracker = loadingManager.addLoadingEntry('blueprint:archipelago');
-		analyzeCrayboxMaps()
-			.then((output) => {
+			analyzeCrayboxMaps()
+			.then(async (output) => {
 				if (this.disposed) return;
-				this.assembleWorld(output);
+				await this.assembleWorld(output);
 				this.built = true;
 				this.building = false;
 				if (this.pendingSpawn) {
@@ -121,7 +122,7 @@ export class SoutheastBoxMap {
 			});
 	}
 
-	private assembleWorld(output: BlueprintAnalysisOutput): void {
+	private async assembleWorld(output: BlueprintAnalysisOutput): Promise<void> {
 		this.blueprint = output.blueprint;
 		this.getHeightAt = output.getHeightAt;
 
@@ -131,9 +132,16 @@ export class SoutheastBoxMap {
 
 		this.buildTerrain(output);
 		this.buildOcean(output);
-		// Roads, rail and bridges removed at the owner's request (2026-12-31):
-		// the plan-traced network rendered as disconnected black slabs.
-		// Terrain and ocean remain; rebuild a proper network before re-enabling.
+		// Roads are now assembled ONLY from the ready-made modular road pack
+		// (owner-supplied GLB pieces placed along the plan chains). Rail and
+		// bridges stay removed until the owner's rail pack arrives.
+		try {
+			const pack = await buildRoadsFromPack(output.blueprint.planRoads ?? [], (x, z) => this.getHeightAt(x, z), SEA_LEVEL);
+			this.rootGroup.add(pack.group);
+			console.info(`[RoadPack] placed ${pack.piecesPlaced} pack pieces over ${pack.chainsUsed} plan chains.`);
+		} catch (err) {
+			console.error('[RoadPack] Failed to assemble pack roads:', err);
+		}
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
 		this.buildRoadSurface();
 
