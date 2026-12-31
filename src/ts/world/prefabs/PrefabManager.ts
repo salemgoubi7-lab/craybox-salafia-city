@@ -51,6 +51,9 @@ export class PrefabManager {
 	private bodies: CANNON.Body[] = [];
 	private triangles = 0;
 	private disposed = false;
+	/** `spawnEntities()` runs again on every restart; these keep the district single-build. */
+	private loading = false;
+	private instantiated = false;
 	private material: THREE.MeshStandardMaterial;
 	private instancedMaterial: THREE.MeshStandardMaterial;
 	/** One shared transparent glass for every window pane and storefront in the district. */
@@ -97,6 +100,14 @@ export class PrefabManager {
 
 	public load(loadingManager: LoadingManager): void {
 		const tracker = loadingManager.addLoadingEntry('prefabs:southeast');
+		// Restarting the scenario re-runs spawnEntities(), which calls load() again on this same
+		// manager. The district, its bodies, doors and garages are already in the world, so a
+		// second pass would stack a duplicate copy on top of everything.
+		if (this.disposed || this.loading || this.instantiated) {
+			loadingManager.doneLoading(tracker);
+			return;
+		}
+		this.loading = true;
 		Promise.all([this.fetchJson<PrefabManifest>(PREFAB_MANIFEST_PATH), this.fetchJson<SoutheastLayout>(SOUTHEAST_LAYOUT_PATH)])
 			.then(([manifest, layout]) => {
 				if (this.disposed) return;
@@ -182,6 +193,7 @@ export class PrefabManager {
 	private instantiateAll(): void {
 		const layout = this.layout;
 		if (!layout) return;
+		this.instantiated = true;
 
 		const instancedBuckets = new Map<string, LayoutInstance[]>();
 		for (const instance of layout.instances) {
