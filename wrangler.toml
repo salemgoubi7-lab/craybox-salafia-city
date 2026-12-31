@@ -1,0 +1,11 @@
+# Cloudflare Pages — automatic deploys on every push to main.
+# Connect this repo in the Cloudflare dashboard:
+#   Workers & Pages -> Create -> Pages -> Connect to Git
+#   Repo: salemgoubi7-lab/craybox-salafia-city
+#   Production branch: main
+#   Build command: npm run build
+#   Build output directory: dist
+# After connecting, every `git push` to main redeploys automatically.
+name = "craybox-salafia-city"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "dist"
