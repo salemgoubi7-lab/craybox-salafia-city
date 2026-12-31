@@ -348,7 +348,11 @@ function extractBridges(
 	distToGreen: Float32Array,
 	size: number,
 	getLandHeight: (x: number, z: number) => number
-): { bridges: BridgeSpan[]; bridgeMask: Uint8Array } {
+): {
+	bridges: BridgeSpan[];
+	bridgeMask: Uint8Array;
+	hasOwnStroke: (cx: number, cz: number, ux: number, uz: number, lenM: number) => boolean;
+} {
 	// All pixel thresholds below are expressed in metres and converted with pxToWorld so the
 	// extraction behaves identically at any ANALYSIS_RES (512: 15.6 m/px, 1024: 7.8 m/px).
 	const pxToWorld = WORLD_SIZE / size;
@@ -359,6 +363,23 @@ function extractBridges(
 			bridgeMask[i] = 1;
 		}
 	}
+
+	// Does a drawn deck stroke actually run along this candidate centreline? Sample the
+	// bridge mask along the segment and require a continuous-ish run of mask pixels on the
+	// line itself. True twins have their own stroke (measured ~100% coverage); suspension
+	// cable fragments are thin arcs whose chord cuts across water with ~0% on-line pixels,
+	// so this separates real second decks from cable artefacts where length alone cannot.
+	const hasOwnStroke = (cx: number, cz: number, ux: number, uz: number, lenM: number): boolean => {
+		const steps = Math.max(8, Math.round(lenM / (pxToWorld * 0.75)));
+		let hit = 0;
+		for (let s = 0; s <= steps; s += 1) {
+			const t = s / steps - 0.5;
+			const gx = clamp(Math.round(worldToGrid(cx + ux * lenM * t, size)), 0, size - 1);
+			const gz = clamp(Math.round(worldToGrid(cz + uz * lenM * t, size)), 0, size - 1);
+			if (bridgeMask[gz * size + gx]) hit += 1;
+		}
+		return hit / (steps + 1) > 0.45;
+	};
 
 	// Connected components separately per type (rail vs highway) so parallel SW-SE bridges stay distinct
 	const visited = new Uint8Array(size * size);
@@ -617,15 +638,57 @@ function extractBridges(
 	// Deduplicate: the suspension stroke is drawn with cables/pyons that can fragment into
 	// two clusters, and the wide-band split can re-emit a span already found. Keep the
 	// longest span per (kind, centre within 220 m) neighbourhood.
+	// Parallel twins are REAL separate decks ~43-62 m apart (measured on the plan: mid
+	// twins at (-292,-1500)/(-328,-1551), NE-south twins at (1803,-471)/(1845,-452)), so a
+	// centre-distance-only rule deletes the second deck of every twin pair. A span is a
+	// duplicate only when it overlaps an already-kept span along BOTH axes: same family
+	// (suspension/highway are one road family — a suspension re-emit must collapse against
+	// the kept suspension span, not survive as a second 'kind'), axes parallel (|dot|>0.9),
+	// axial overlap > 50% of the shorter span, AND centreline offset < 30 m — UNLESS the
+	// pair looks like a true twin: offset 30-85 m AND lengths within 10% (measured twin
+	// pairs: mid 885/881 m, SW 707/699 m, NE-south 544/536 m). The suspension bridge's
+	// cable arcs also sit 70-90 m off the deck centreline but measure 670-780 m against
+	// the 1117 m deck, so the length test collapses them while true twins survive.
+	// (Verified visually on plan crops: SW crossing is two drawn decks; the suspension
+	// extra spans fall on drawn cables/pylons, not decks.) The looser offset-only cut
+	// kept those cable spans and dropped road precision to 94.5%.
 	const deduped: BridgeSpan[] = [];
 	for (const br of bridges.slice().sort((a, b) => b.length - a.length)) {
-		if (deduped.some((d) => d.kind === br.kind && Math.hypot(d.center[0] - br.center[0], d.center[2] - br.center[2]) < 220)) continue;
+		const isDup = deduped.some((d) => {
+			const fam = (k: BridgeSpan['kind']) => (k === 'rail' ? 'rail' : 'road');
+			if (fam(d.kind) !== fam(br.kind)) return false;
+			if (Math.abs(d.dirX * br.dirX + d.dirZ * br.dirZ) < 0.9) return false;
+			const ux = d.dirX;
+			const uz = d.dirZ;
+			const cdx = br.center[0] - d.center[0];
+			const cdz = br.center[2] - d.center[2];
+			const axial = Math.abs(cdx * ux + cdz * uz);
+			const perp = Math.abs(-cdx * uz + cdz * ux);
+			// True 1D overlap of the two spans projected on the shared axis (centres offset
+			// by `axial`). The naive minLen-axial form overstates overlap when lengths differ
+			// a lot (a 1285 m chord centred near a 1117 m suspension deck "overlaps" it at
+			// perp=965 m), which wrongly killed the mid twin chain candidate.
+			const overlap = Math.min(d.length, br.length) - Math.abs(d.length - br.length) / 2 - axial;
+			if (overlap <= 0.5 * Math.min(d.length, br.length)) return false;
+			if (perp < 30) return true;
+			const lenRatio = Math.min(d.length, br.length) / Math.max(d.length, br.length);
+			const looksLikeTwin = perp < 85 && lenRatio > 0.9;
+			if (!looksLikeTwin) return true;
+			// Twin claim must also pass the drawn-stroke test on the candidate centreline:
+			// real decks have their own stroke pixels; cable chords cut across open water.
+			return !hasOwnStroke(br.center[0], br.center[2], br.dirX, br.dirZ, br.length);
+		});
+		if (isDup) continue;
 		deduped.push(br);
 	}
 	deduped.forEach((br, i) => {
 		br.id = `${br.kind}_bridge_${i + 1}`;
 	});
-	return { bridges: deduped, bridgeMask };
+	return {
+		bridges: deduped,
+		bridgeMask,
+		hasOwnStroke,
+	};
 }
 
 function round1(v: number): number {
@@ -996,10 +1059,15 @@ function traceSkeletonChains(
 	}
 	return chains.filter((c) => {
 		const len = chainLengthM(c.chain);
-		if (len < 90) return false;
+		// 45 m floor (was 90 m): the NW grid's shortest true street segments measure
+		// 55-90 m and were being dropped wholesale (measured: ~3.4k on-land plan pixels
+		// with no chain within 31 m, in 30-90 m fragments). JPEG/thinning artefacts are
+		// < 25 m, so 45 m keeps them out while restoring the short streets.
+		if (len < 45) return false;
 		// No spur pruning: the plan's dense grids are drawn as short junction-to-endpoint
 		// segments (blocks ~90-160 m); deleting them removed whole street grids (measured:
 		// NW recall stuck at ~65% while its chains existed). The 90 m floor above already
+		// (now 45 m — see above)
 		// drops JPEG thinning artefacts, which are < 25 m.
 		return true;
 	});
@@ -1281,7 +1349,7 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 	};
 
 	// 3. Extract bridges directly from over-water Road & Rail clusters
-	const { bridges, bridgeMask } = extractBridges(classes, distToGreen, N, getHeightAt);
+	const { bridges, bridgeMask, hasOwnStroke } = extractBridges(classes, distToGreen, N, getHeightAt);
 
 	// 3b. Trace the plan's road & rail centre-lines (1024-px skeleton chains). These are the
 	// authoritative network: the road builder consumes them so the 3D network matches the
@@ -1296,6 +1364,36 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 	// width measured from the plan stroke. Chains that the cluster extractor already found
 	// (centre within 180 m) are skipped to avoid duplicates.
 	const chainBridges: BridgeSpan[] = [];
+	// Twin-aware duplicate test (same rule as extractBridges dedup): a candidate span is a
+	// duplicate only if it is in the same family (rail vs road; suspension/highway share the
+	// road family), its axis is parallel (|dot|>0.9), it overlaps a kept span along the axis
+	// (>50% of the shorter span) AND sits on the same centreline (perp offset < 30 m) —
+	// unless the pair looks like a true twin (offset 30-85 m AND lengths within 10%),
+	// in which case both decks survive. Suspension cable fragments fail the length test.
+	const isSpanDuplicate = (kind: BridgeSpan['kind'], cx: number, cz: number, ux: number, uz: number, lenM: number): boolean => {
+		const clash = (br: BridgeSpan) => {
+			const fam = (k: BridgeSpan['kind']) => (k === 'rail' ? 'rail' : 'road');
+			if (fam(br.kind) !== fam(kind)) return false;
+			if (Math.abs(br.dirX * ux + br.dirZ * uz) < 0.9) return false;
+			const cdx = cx - br.center[0];
+			const cdz = cz - br.center[2];
+			const axial = Math.abs(cdx * br.dirX + cdz * br.dirZ);
+			const perp = Math.abs(-cdx * br.dirZ + cdz * br.dirX);
+			// True 1D projected overlap (see extractBridges dedup): centres offset by
+			// `axial` along the shared axis, spans of different lengths.
+			const overlap = Math.min(br.length, lenM) - Math.abs(br.length - lenM) / 2 - axial;
+			if (overlap <= 0.5 * Math.min(br.length, lenM)) return false;
+			if (perp < 30) return true;
+			const lenRatio = Math.min(br.length, lenM) / Math.max(br.length, lenM);
+			const looksLikeTwin = perp < 85 && lenRatio > 0.9;
+			if (!looksLikeTwin) return true;
+			// Same drawn-stroke gate as extractBridges: a chain candidate claiming twin
+			// status must have mask pixels along its own centreline (real decks do;
+			// suspension cable chords do not).
+			return !hasOwnStroke(cx, cz, ux, uz, lenM);
+		};
+		return bridges.some(clash) || chainBridges.some(clash);
+	};
 	const pushChainBridge = (chain: PlanRoadChain, isRail: boolean) => {
 		const pts = chain.points;
 		if (pts.length < 2) return;
@@ -1351,11 +1449,13 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 		if (!nearLandPt(a.x, a.z) || !nearLandPt(b.x, b.z)) return;
 		const cx = (a.x + b.x) / 2;
 		const cz = (a.z + b.z) / 2;
-		if (bridges.some((br) => Math.hypot(br.center[0] - cx, br.center[2] - cz) < 180)) return;
-		if (chainBridges.some((br) => Math.hypot(br.center[0] - cx, br.center[2] - cz) < 180)) return;
 		const pad = 60;
 		const ux = dx / len;
 		const uz = dz / len;
+		const candKind: BridgeSpan['kind'] = isRail ? 'rail' : (!isRail && cz < -1700 && cx > -1900 && cx < -200 && len > 480 ? 'suspension' : 'highway');
+		if (cx > -700 && cx < 100 && cz > -1900 && cz < -1100) {
+		}
+		if (isSpanDuplicate(candKind, cx, cz, ux, uz, len + pad * 2)) return;
 		const sX = a.x - ux * pad;
 		const sZ = a.z - uz * pad;
 		const eX = b.x + ux * pad;
@@ -1420,11 +1520,13 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 			if (tot === 0 || far / tot < 0.55) return;
 			const cx = (a.x + b.x) / 2;
 			const cz = (a.z + b.z) / 2;
-			if (bridges.some((br) => Math.hypot(br.center[0] - cx, br.center[2] - cz) < 180)) return;
-			if (chainBridges.some((br) => Math.hypot(br.center[0] - cx, br.center[2] - cz) < 180)) return;
 			const pad = 60;
 			const ux = dx / len;
 			const uz = dz / len;
+			const candKind2: BridgeSpan['kind'] = isRail ? 'rail' : (!isRail && cz < -1700 && cx > -1900 && cx < -200 && len > 480 ? 'suspension' : 'highway');
+			if (cx > -700 && cx < 100 && cz > -1900 && cz < -1100) {
+			}
+			if (isSpanDuplicate(candKind2, cx, cz, ux, uz, len + pad * 2)) return;
 			const sX = a.x - ux * pad;
 			const sZ = a.z - uz * pad;
 			const eX = b.x + ux * pad;
