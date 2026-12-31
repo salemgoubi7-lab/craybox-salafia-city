@@ -118,7 +118,29 @@ export class Car extends Vehicle implements IControllable
 			'5': 22,
 		};
 
-		if (this.shiftTimer > 0)
+		// Deep-water handling: cut engine acceleration and apply gradual drag (ignore bridges high above water)
+		const seaLevel = this.world && typeof this.world.waterLevel === 'number'
+			? this.world.waterLevel
+			: 0;
+		const terrainY = this.world && typeof this.world.getTerrainHeightAt === 'function'
+			? this.world.getTerrainHeightAt(this.collision.position.x, this.collision.position.z)
+			: 0;
+		const inDeepWater = terrainY < seaLevel - 0.8 && this.collision.position.y < seaLevel + 0.5;
+
+		if (inDeepWater)
+		{
+			this.applyEngineForce(0);
+			const linearDrag = Math.exp(-2.8 * timeStep);
+			const verticalDrag = Math.exp(-1.5 * timeStep);
+			const angularDrag = Math.exp(-2.0 * timeStep);
+			this.collision.velocity.x *= linearDrag;
+			this.collision.velocity.z *= linearDrag;
+			this.collision.velocity.y *= verticalDrag;
+			this.collision.angularVelocity.x *= angularDrag;
+			this.collision.angularVelocity.y *= angularDrag;
+			this.collision.angularVelocity.z *= angularDrag;
+		}
+		else if (this.shiftTimer > 0)
 		{
 			this.shiftTimer -= timeStep;
 			if (this.shiftTimer < 0) this.shiftTimer = 0;

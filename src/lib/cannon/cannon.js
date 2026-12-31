@@ -1354,11 +1354,14 @@ function pointInTriangle(p, a, b, c) {
     var dot11 = v1.dot( v1 );
     var dot12 = v1.dot( v2 );
 
+    var denom = dot00 * dot11 - dot01 * dot01;
+    var eps = 1e-6 * denom;
     var u,v;
 
-    return  ( (u = dot11 * dot02 - dot01 * dot12) >= 0 ) &&
-            ( (v = dot00 * dot12 - dot01 * dot02) >= 0 ) &&
-            ( u + v < ( dot00 * dot11 - dot01 * dot01 ) );
+    return  denom > 0 &&
+            ( (u = dot11 * dot02 - dot01 * dot12) >= -eps ) &&
+            ( (v = dot00 * dot12 - dot01 * dot02) >= -eps ) &&
+            ( u + v <= denom + eps );
 }
 
 /**
@@ -9450,9 +9453,6 @@ Heightfield.prototype.getIndexOfPosition = function (x, y, result, clamp) {
     var xi = Math.floor(x / w);
     var yi = Math.floor(y / w);
 
-    result[0] = xi;
-    result[1] = yi;
-
     if(clamp){
         // Clamp index to edges
         if(xi < 0){ xi = 0; }
@@ -9460,6 +9460,9 @@ Heightfield.prototype.getIndexOfPosition = function (x, y, result, clamp) {
         if(xi >= data.length - 1){ xi = data.length - 1; }
         if(yi >= data[0].length - 1){ yi = data[0].length - 1; }
     }
+
+    result[0] = xi;
+    result[1] = yi;
 
     // Bail out if we are out of the terrain
     if(xi < 0 || yi < 0 || xi >= data.length-1 || yi >= data[0].length-1){
@@ -9524,16 +9527,22 @@ Heightfield.prototype.getNormalAt = function(x, y, edgeClamp, result){
 Heightfield.prototype.getAabbAtIndex = function(xi, yi, result){
     var data = this.data;
     var elementSize = this.elementSize;
+    var h00 = data[xi][yi];
+    var h10 = data[xi + 1][yi];
+    var h01 = data[xi][yi + 1];
+    var h11 = data[xi + 1][yi + 1];
+    var minZ = Math.min(h00, h10, h01, h11);
+    var maxZ = Math.max(h00, h10, h01, h11);
 
     result.lowerBound.set(
         xi * elementSize,
         yi * elementSize,
-        data[xi][yi]
+        minZ
     );
     result.upperBound.set(
         (xi + 1) * elementSize,
         (yi + 1) * elementSize,
-        data[xi + 1][yi + 1]
+        maxZ
     );
 };
 

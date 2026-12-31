@@ -17,7 +17,9 @@ const _camRayOptions = { collisionFilterMask: CollisionGroups.Default, skipBackf
 /** Keeps the near plane (0.12 m) out of the wall the camera is pressed against. */
 const CAMERA_WALL_MARGIN = 0.25;
 /** Camera never dips below the surface under it by less than this. */
-const CAMERA_GROUND_MARGIN = 0.3;
+const CAMERA_GROUND_MARGIN = 0.55;
+/** Lateral sample radius approximating the near-plane half-width on steep slopes. */
+const CAMERA_FRUSTUM_SAMPLE = 0.3;
 
 export class CameraOperator implements IInputReceiver, IUpdatable
 {
@@ -109,6 +111,7 @@ export class CameraOperator implements IInputReceiver, IUpdatable
 			this.camera.position.y = THREE.MathUtils.clamp(this.camera.position.y, this.target.y, Number.POSITIVE_INFINITY);
 			this.camera.lookAt(this.target);
 			_camNewPos.subVectors(this.camera.position, this.target).normalize().multiplyScalar(this.targetRadius).add(this.target);
+			this.clampAboveGround(_camNewPos);
 			this.camera.position.copy(_camNewPos);
 		}
 		else
@@ -147,33 +150,51 @@ export class CameraOperator implements IInputReceiver, IUpdatable
 		if (!this.world.physicsWorld.raycastClosest(_camRayFrom, _camRayTo, _camRayOptions, this.rayResult)) return;
 
 		const hit = this.rayResult.hitPointWorld;
-		const rx = desired.x - hit.x;
-		const ry = desired.y - hit.y;
-		const rz = desired.z - hit.z;
-		const remaining = Math.sqrt(rx * rx + ry * ry + rz * rz);
-		if (remaining <= CAMERA_WALL_MARGIN) return;
-
-		// Park the camera on the character side of the hit, never behind the surface.
-                const k = CAMERA_WALL_MARGIN / remaining;
-		desired.set(hit.x - rx * k, hit.y - ry * k, hit.z - rz * k);
+		const hx = hit.x - this.target.x;
+		const hy = hit.y - this.target.y;
+		const hz = hit.z - this.target.z;
+		const hitDist = Math.sqrt(hx * hx + hy * hy + hz * hz);
+		const safeDist = Math.max(0.15, hitDist - CAMERA_WALL_MARGIN);
+		const invDist = 1 / distance;
+		desired.set(
+			this.target.x + dx * invDist * safeDist,
+			this.target.y + dy * invDist * safeDist,
+			this.target.z + dz * invDist * safeDist
+		);
 	}
 
 	/**
-	 * Downward probe every second frame so the camera can never slip under a floor, sidewalk,
-	 * porch or the terrain and show the underside of the world.
+	 * Every-frame terrain + physics floor clamp so the camera can never clip under
+	 * steep mountain slopes, floors, or bridge decks.
 	 */
 	private clampAboveGround(desired: THREE.Vector3): void
 	{
-		this.frame += 1;
-		if (this.frame % 2 === 1)
+		let floorY = -Infinity;
+
+		// Analytic terrain clamp (with lateral frustum samples for steep slopes)
+		if (typeof this.world.getTerrainHeightAt === 'function')
 		{
-			_camRayFrom.set(desired.x, desired.y + 0.6, desired.z);
-			_camRayTo.set(desired.x, desired.y - 6, desired.z);
-			if (this.world.physicsWorld.raycastClosest(_camRayFrom, _camRayTo, _camRayOptions, this.rayResult))
+			const c = this.world.getTerrainHeightAt(desired.x, desired.z);
+			const px = this.world.getTerrainHeightAt(desired.x + CAMERA_FRUSTUM_SAMPLE, desired.z);
+			const nx = this.world.getTerrainHeightAt(desired.x - CAMERA_FRUSTUM_SAMPLE, desired.z);
+			const pz = this.world.getTerrainHeightAt(desired.x, desired.z + CAMERA_FRUSTUM_SAMPLE);
+			const nz = this.world.getTerrainHeightAt(desired.x, desired.z - CAMERA_FRUSTUM_SAMPLE);
+			floorY = Math.max(c, px, nx, pz, nz);
+		}
+
+		// Downward physics raycast every frame catches bridges, ramps, and solid props.
+		// Start just above desired.y so cameras tucked beneath a bridge stay underneath it.
+		_camRayFrom.set(desired.x, desired.y + 0.8, desired.z);
+		_camRayTo.set(desired.x, desired.y - 6, desired.z);
+		if (this.world.physicsWorld.raycastClosest(_camRayFrom, _camRayTo, _camRayOptions, this.rayResult))
+		{
+			if (this.rayResult.hitPointWorld.y > floorY)
 			{
-				this.groundY = this.rayResult.hitPointWorld.y;
+				floorY = this.rayResult.hitPointWorld.y;
 			}
 		}
+
+		this.groundY = floorY > -Infinity ? floorY : this.groundY;
 		if (desired.y < this.groundY + CAMERA_GROUND_MARGIN)
 		{
 			desired.y = this.groundY + CAMERA_GROUND_MARGIN;

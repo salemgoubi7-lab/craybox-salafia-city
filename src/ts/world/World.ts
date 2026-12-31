@@ -33,6 +33,7 @@ import { Sky } from './Sky';
 import { Ocean } from './Ocean';
 import { ChunkManager } from './ChunkManager';
 import { SoutheastBoxMap, SOUTHEAST_BOX_HALF } from '../maps/southeast_box/SoutheastBoxMap';
+import { SEA_LEVEL } from '../maps/southeast_box/CrayboxBlueprint';
 import { isMobileDevice } from '../core/MemoryManager';
 
 const _worldScratchPos = new THREE.Vector3();
@@ -73,7 +74,7 @@ export class World
 	public gui: any;
 	public updatables: IUpdatable[] = [];
 	public activeMap: string = '';
-	public waterLevel: number = 0;
+	public waterLevel: number = SEA_LEVEL;
 
 	private lastScenarioID: string;
 	private fxaaPass: any;
@@ -271,9 +272,13 @@ export class World
 
 	public isInWater(x: number, feetY: number, z: number): boolean
 	{
+		if (this.southeastBoxMap)
+		{
+			return this.southeastBoxMap.isWaterAt(x, feetY, z);
+		}
 		const seaLevel = this.waterLevel;
-		if (feetY >= seaLevel - 0.2) return false;
-		return this.getTerrainHeightAt(x, z) < seaLevel;
+		if (feetY >= seaLevel - 0.35) return false;
+		return this.getTerrainHeightAt(x, z) < seaLevel - 0.5;
 	}
 
 	public isOutOfBounds(position: CANNON.Vec3): boolean

@@ -597,7 +597,10 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 		terrainGrid.push(row);
 	}
 
-	// Bilinear height lookup strictly matched to PlaneBufferGeometry (-WORLD_HALF..+WORLD_HALF, flipY = true)
+	// Exact triangle-plane height lookup strictly matched to Three.js mesh & Cannon.js Heightfield
+	// Diagonal in each cell connects (xi, zi) <-> (xi + 1, zi + 1):
+	//   fx <= fz -> triangle (a=(x0,z0), b=(x0,z0+1), c=(x0+1,z0+1))
+	//   fx >  fz -> triangle (a=(x0,z0), c=(x0+1,z0+1), d=(x0+1,z0))
 	const getHeightAt = (worldX: number, worldZ: number): number => {
 		if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return SEA_LEVEL;
 		const u = clamp((worldX + WORLD_HALF) / WORLD_SIZE, 0, 1);
@@ -612,7 +615,10 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 		const h10 = terrainGrid[z0][x0 + 1];
 		const h01 = terrainGrid[z0 + 1][x0];
 		const h11 = terrainGrid[z0 + 1][x0 + 1];
-		return lerp(lerp(h00, h10, fx), lerp(h01, h11, fx), fz);
+		if (fx <= fz) {
+			return h00 + (h01 - h00) * fz + (h11 - h01) * fx;
+		}
+		return h00 + (h10 - h00) * fx + (h11 - h10) * fz;
 	};
 
 	// 3. Extract bridges directly from over-water Road & Rail clusters

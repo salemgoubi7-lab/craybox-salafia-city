@@ -135,12 +135,33 @@ export class SoutheastBoxMap {
 
 		const pos = geo.getAttribute('position') as THREE.BufferAttribute;
 		const grid = output.blueprint.terrainGrid;
+		const stride = GRID_RES + 1;
 		for (let zi = 0; zi <= GRID_RES; zi += 1) {
 			for (let xi = 0; xi <= GRID_RES; xi += 1) {
-				const idx = zi * (GRID_RES + 1) + xi;
+				const idx = zi * stride + xi;
 				pos.setY(idx, grid[zi][xi]);
 			}
 		}
+		// Match Cannon.js Heightfield triangulation diagonal ((xi,zi)-(xi+1,zi+1))
+		// instead of PlaneBufferGeometry's default ((xi,zi+1)-(xi+1,zi)), keeping
+		// upward +Y front-face winding so the visual mesh and collider are identical.
+		const indices = new Uint32Array(GRID_RES * GRID_RES * 6);
+		let ptr = 0;
+		for (let zi = 0; zi < GRID_RES; zi += 1) {
+			for (let xi = 0; xi < GRID_RES; xi += 1) {
+				const a = zi * stride + xi;
+				const b = (zi + 1) * stride + xi;
+				const c = (zi + 1) * stride + (xi + 1);
+				const d = zi * stride + (xi + 1);
+				indices[ptr++] = a;
+				indices[ptr++] = b;
+				indices[ptr++] = c;
+				indices[ptr++] = a;
+				indices[ptr++] = c;
+				indices[ptr++] = d;
+			}
+		}
+		geo.setIndex(new THREE.BufferAttribute(indices, 1));
 		pos.needsUpdate = true;
 		geo.computeVertexNormals();
 		geo.computeBoundingSphere();
@@ -148,8 +169,10 @@ export class SoutheastBoxMap {
 		const tex = new THREE.CanvasTexture(output.terrainCanvas);
 		tex.flipY = true;
 		tex.encoding = THREE.sRGBEncoding;
-		tex.anisotropy = Math.min(8, this.world.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
-		tex.minFilter = THREE.LinearMipMapLinearFilter;
+		const maxAniso = this.world.renderer?.capabilities?.getMaxAnisotropy?.() || 1;
+		tex.magFilter = THREE.LinearFilter;
+		tex.minFilter = THREE.LinearMipmapLinearFilter;
+		tex.anisotropy = maxAniso;
 		tex.generateMipmaps = true;
 		tex.needsUpdate = true;
 
@@ -176,8 +199,9 @@ export class SoutheastBoxMap {
 		const depthTex = new THREE.CanvasTexture(output.oceanCanvas);
 		depthTex.flipY = true;
 		depthTex.encoding = THREE.sRGBEncoding;
-		depthTex.anisotropy = 4;
-		depthTex.minFilter = THREE.LinearMipMapLinearFilter;
+		depthTex.magFilter = THREE.LinearFilter;
+		depthTex.minFilter = THREE.LinearMipmapLinearFilter;
+		depthTex.anisotropy = this.world.renderer?.capabilities?.getMaxAnisotropy?.() || 1;
 		depthTex.generateMipmaps = true;
 		depthTex.needsUpdate = true;
 
@@ -529,8 +553,15 @@ export class SoutheastBoxMap {
 	/* ---------------------------------------------- 5. Cannon.js Heightfield */
 	private buildHeightfieldPhysics(grid: number[][]): void {
 		// Positive offset guarantees zero Cannon.js 0.6.2 inverted bottom faceNormals[1] errors
-		// across deep ocean seabed (-26 m) and alpine peaks (+420 m).
-		const HEIGHT_OFFSET = 50;
+		// across deep ocean seabed and alpine peaks (+420 m).
+		let minGridH = 0;
+		for (let zi = 0; zi <= GRID_RES; zi += 1) {
+			for (let xi = 0; xi <= GRID_RES; xi += 1) {
+				const h = grid[zi][xi];
+				if (h < minGridH) minGridH = h;
+			}
+		}
+		const HEIGHT_OFFSET = Math.max(50, Math.ceil(-minGridH) + 20);
 		const elementSize = WORLD_SIZE / GRID_RES;
 		const matrix: number[][] = [];
 		for (let xi = 0; xi <= GRID_RES; xi += 1) {
@@ -628,7 +659,9 @@ export class SoutheastBoxMap {
 	}
 
 	public isWaterAt(x: number, feetY: number, z: number): boolean {
-		return feetY < SEA_LEVEL - 0.2 && this.getHeightAt(x, z) < SEA_LEVEL;
+		const seaLevel = this.world.waterLevel;
+		if (feetY >= seaLevel - 0.35) return false;
+		return this.getHeightAt(x, z) < seaLevel - 0.5;
 	}
 
 	public getSpawnPosition(): [number, number, number] | null {
