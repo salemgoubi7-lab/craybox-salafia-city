@@ -9,10 +9,10 @@
     "metallicFactor": 0
   },
   "totals": {
-    "prefabs": 33,
-    "bytes": 1662120,
-    "triangles": 25720,
-    "vertices": 51682
+    "prefabs": 35,
+    "bytes": 1689384,
+    "triangles": 26112,
+    "vertices": 52490
   },
   "prefabs": [
     {
@@ -69,6 +69,300 @@
             0.09,
             0
           ]
+        }
+      ]
+    },
+    {
+      "id": "avenue_cross_16m",
+      "file": "roads/avenue_cross_16m.glb",
+      "category": "road",
+      "pivot": "bottom_center",
+      "bbox": [
+        21,
+        0.428,
+        21
+      ],
+      "bboxMin": [
+        -10.5,
+        -0.24,
+        -10.5
+      ],
+      "bboxMax": [
+        10.5,
+        0.188,
+        10.5
+      ],
+      "nodes": [
+        "AvenueCross"
+      ],
+      "triangles": 164,
+      "vertices": 328,
+      "bytes": 11300,
+      "colliders": [
+        {
+          "name": "corner_ws",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -9.25,
+            0.09,
+            -9.25
+          ]
+        },
+        {
+          "name": "corner_wn",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -9.25,
+            0.09,
+            9.25
+          ]
+        },
+        {
+          "name": "corner_es",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            9.25,
+            0.09,
+            -9.25
+          ]
+        },
+        {
+          "name": "corner_en",
+          "shape": "box",
+          "size": [
+            2.5,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            9.25,
+            0.09,
+            9.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street_end_20m",
+      "file": "roads/street_end_20m.glb",
+      "category": "road",
+      "pivot": "bottom_center",
+      "bbox": [
+        22.985,
+        0.428,
+        20.9
+      ],
+      "bboxMin": [
+        -11.493,
+        -0.24,
+        -20.5
+      ],
+      "bboxMax": [
+        11.493,
+        0.188,
+        0.4
+      ],
+      "nodes": [
+        "StreetEnd"
+      ],
+      "triangles": 228,
+      "vertices": 480,
+      "bytes": 15964,
+      "colliders": [
+        {
+          "name": "ring_00",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -9.776,
+            0.09,
+            -5.919
+          ],
+          "rotationY": -1.265
+        },
+        {
+          "name": "ring_01",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -10.243,
+            0.09,
+            -9.367
+          ],
+          "rotationY": -1.607
+        },
+        {
+          "name": "ring_02",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -9.531,
+            0.09,
+            -12.772
+          ],
+          "rotationY": -1.948
+        },
+        {
+          "name": "ring_03",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -7.719,
+            0.09,
+            -15.743
+          ],
+          "rotationY": -2.289
+        },
+        {
+          "name": "ring_04",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -5.019,
+            0.09,
+            -17.937
+          ],
+          "rotationY": -2.63
+        },
+        {
+          "name": "ring_05",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            -1.74,
+            0.09,
+            -19.101
+          ],
+          "rotationY": -2.971
+        },
+        {
+          "name": "ring_06",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            1.74,
+            0.09,
+            -19.101
+          ],
+          "rotationY": -3.312
+        },
+        {
+          "name": "ring_07",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            5.019,
+            0.09,
+            -17.937
+          ],
+          "rotationY": -3.653
+        },
+        {
+          "name": "ring_08",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            7.719,
+            0.09,
+            -15.743
+          ],
+          "rotationY": -3.994
+        },
+        {
+          "name": "ring_09",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            9.531,
+            0.09,
+            -12.772
+          ],
+          "rotationY": -4.335
+        },
+        {
+          "name": "ring_10",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            10.243,
+            0.09,
+            -9.367
+          ],
+          "rotationY": -4.677
+        },
+        {
+          "name": "ring_11",
+          "shape": "box",
+          "size": [
+            3.529,
+            0.18,
+            2.5
+          ],
+          "offset": [
+            9.776,
+            0.09,
+            -5.919
+          ],
+          "rotationY": -5.018
         }
       ]
     },

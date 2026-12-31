@@ -9,7 +9,7 @@ import { PALETTE, STYLE_BIBLE, MATERIALS } from './prefabs/palette.mjs';
 import { C } from './prefabs/geomkit.mjs';
 import {
   buildAvenueCulDeSac60,
-  buildAvenueStraight,
+  buildAvenueCross16, buildAvenueStraight, buildStreetEnd20,
   buildDrivewayPad,
   buildOverpassAbutment,
   buildOverpassBridge,
@@ -54,6 +54,8 @@ const outDir = path.resolve(__dirname, '../public/assets/prefabs');
 
 const PREFABS = [
   { id: 'avenue_straight_16m', file: 'roads/avenue_straight_16m.glb', category: 'road', build: buildAvenueStraight },
+  { id: 'avenue_cross_16m', file: 'roads/avenue_cross_16m.glb', category: 'road', build: buildAvenueCross16 },
+  { id: 'street_end_20m', file: 'roads/street_end_20m.glb', category: 'road', build: buildStreetEnd20 },
   { id: 'avenue_culdesac_60m', file: 'roads/avenue_culdesac_60m.glb', category: 'road', build: buildAvenueCulDeSac60 },
   { id: 'overpass_bridge_30m', file: 'roads/overpass_bridge_30m.glb', category: 'road', build: buildOverpassBridge },
   { id: 'overpass_abutment', file: 'roads/overpass_abutment.glb', category: 'road', build: buildOverpassAbutment },

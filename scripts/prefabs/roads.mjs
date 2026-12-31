@@ -68,6 +68,92 @@ export function buildAvenueStraight() {
 }
 
 /**
+ * Dead-end turnaround: a 9 m asphalt bulb with a sidewalk ring, pivot on the road end
+ * plane (local z = 0) and the bulb 9 m down local -Z. Rotation puts the mouth against the
+ * last straight tile, so an arm can end in a cul-de-sac instead of a raw asphalt cut.
+ */
+export function buildStreetEnd20() {
+  const buf = new Buf();
+  const r = 9;
+  const cz = -9;
+  const seg = 24;
+  const mouthHalf = Math.asin(ROAD_HALF / r);
+
+  disc(buf, { y: ASPHALT_TOP, z: cz, r, seg, color: C.asphalt });
+  buf.boxMinMax(-ROAD_HALF, -0.24, -2, ROAD_HALF, ASPHALT_TOP, 0.4, C.asphalt);
+
+  const start = Math.PI / 2 + mouthHalf;
+  const end = Math.PI / 2 - mouthHalf + Math.PI * 2;
+  annulus(buf, { y: SIDEWALK_TOP, z: cz, r0: r, r1: r + SIDEWALK, seg, startAngle: start, endAngle: end, color: C.sidewalk });
+  curbBand(buf, { z: cz, y0: ASPHALT_TOP, y1: SIDEWALK_TOP, r, seg, startAngle: start, endAngle: end, color: C.curb_face });
+  curbBand(buf, { z: cz, y0: 0, y1: SIDEWALK_TOP, r: r + SIDEWALK, seg, startAngle: start, endAngle: end, color: mix(C.sidewalk, C.asphalt, 0.35) });
+  sidewalks(buf, -1.2, 0);
+
+  // 12 boxes are enough to approximate the ring for the character capsule
+  const ringSegments = [];
+  const ringSeg = 12;
+  for (let i = 0; i < ringSeg; i += 1) {
+    const a = start + ((end - start) * i) / ringSeg;
+    const b = start + ((end - start) * (i + 1)) / ringSeg;
+    const mid = (a + b) / 2;
+    const chord = 2 * (r + SIDEWALK / 2) * Math.sin((b - a) / 2) + 0.05;
+    ringSegments.push({
+      name: `ring_${String(i).padStart(2, '0')}`,
+      size: [chord, SIDEWALK_TOP, SIDEWALK],
+      offset: [(r + SIDEWALK / 2) * Math.cos(mid), SIDEWALK_TOP / 2, cz + (r + SIDEWALK / 2) * Math.sin(mid)],
+      rotationY: -mid + Math.PI / 2,
+    });
+  }
+  return { nodes: [{ name: 'StreetEnd', buf }], colliders: ringSegments };
+}
+
+/**
+ * 16 x 16 four-way junction: the N-S avenue and an E-W street meet here. The asphalt
+ * covers the whole tile so both corridors stay seamless, and four corner squares carry
+ * the sidewalk across each quadrant where the two sidewalk runs meet.
+ */
+export function buildAvenueCross16() {
+  const buf = new Buf();
+  const half = 8;
+  buf.boxMinMax(-ROAD_HALF, -0.24, -half, ROAD_HALF, ASPHALT_TOP, half, C.asphalt);
+
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const x0 = sx > 0 ? ROAD_HALF : -ROAD_HALF - SIDEWALK;
+      const x1 = sx > 0 ? ROAD_HALF + SIDEWALK : -ROAD_HALF;
+      const z0 = sz > 0 ? half : -half - SIDEWALK;
+      const z1 = sz > 0 ? half + SIDEWALK : -half;
+      buf.boxMinMax(x0, 0, z0, x1, SIDEWALK_TOP, z1, C.sidewalk);
+      // curb faces on the two edges that look at the roadway
+      const cx0 = sx > 0 ? ROAD_HALF : -ROAD_HALF - 0.2;
+      const cx1 = sx > 0 ? ROAD_HALF + 0.2 : -ROAD_HALF;
+      buf.boxMinMax(cx0, 0, z0, cx1, SIDEWALK_TOP + 0.008, z1, C.curb_face);
+      const cz0 = sz > 0 ? half : -half - 0.2;
+      const cz1 = sz > 0 ? half + 0.2 : -half;
+      buf.boxMinMax(x0, 0, cz0, x1, SIDEWALK_TOP + 0.008, cz1, C.curb_face);
+    }
+  }
+
+  // stop lines: one per approach, on the right-hand half of that approach
+  paint(buf, -7.4, 6.9, -0.4, 7.1, PAINT_Y, C.line_white);
+  paint(buf, 0.4, -7.1, 7.4, -6.9, PAINT_Y, C.line_white);
+  paint(buf, 6.9, 0.4, 7.1, 7.4, PAINT_Y, C.line_white);
+  paint(buf, -7.1, -7.4, -6.9, -0.4, PAINT_Y, C.line_white);
+
+  const corners = [];
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      corners.push({
+        name: `corner_${sx > 0 ? 'e' : 'w'}${sz > 0 ? 'n' : 's'}`,
+        size: [SIDEWALK, SIDEWALK_TOP, SIDEWALK],
+        offset: [sx * (ROAD_HALF + SIDEWALK / 2), SIDEWALK_TOP / 2, sz * (half + SIDEWALK / 2)],
+      });
+    }
+  }
+  return { nodes: [{ name: 'AvenueCross', buf }], colliders: corners };
+}
+
+/**
  * 60 m drift / event plaza. Pivot sits on the avenue mouth plane (local z = 0); the bulb
  * centre is 28 m south of it, so a layout instance at (0, 0, -232) puts the centre at
  * (0, -260) and the 56 m asphalt disc stays tangent to the avenue throat.

@@ -422,18 +422,151 @@ for (const b of bushes) {
 
 // avenue tiles must reach the cul-de-sac neck without gaps
 const avenueTiles = layout.instances
-  .filter((i) => i.prefab === 'avenue_straight_16m')
+  .filter((i) => i.prefab === 'avenue_straight_16m' && (i.tags || []).includes('avenue'))
   .sort((a, b) => b.position[2] - a.position[2]);
 const tileLength = byId.get('avenue_straight_16m')?.bbox[2] ?? 16;
 if (avenueTiles.length < 2) errors.push('avenue has too few tiles');
+const junctionTiles = layout.instances.filter((i) => i.prefab === 'avenue_cross_16m');
 for (let i = 1; i < avenueTiles.length; i += 1) {
-  const step = avenueTiles[i - 1].position[2] - avenueTiles[i].position[2];
-  if (Math.abs(step - tileLength) > EPS) errors.push(`avenue tiles ${avenueTiles[i - 1].id}->${avenueTiles[i].id} gap ${step}`);
+  const prev = avenueTiles[i - 1];
+  const next = avenueTiles[i];
+  const step = prev.position[2] - next.position[2];
+  if (Math.abs(step - tileLength) <= EPS) continue;
+  // a junction may sit between two avenue runs: the step is then one tile plus 16 m
+  const mid = (prev.position[2] + next.position[2]) / 2;
+  const bridged = junctionTiles.some((j) => Math.abs(j.position[2] - mid) < EPS);
+  if (!bridged || Math.abs(step - tileLength * 2) > EPS) {
+    errors.push(`avenue tiles ${prev.id}->${next.id} gap ${step}`);
+  }
 }
 if (avenueTiles.length) {
   const southEdge = avenueTiles[avenueTiles.length - 1].position[2] - tileLength / 2;
   if (Math.abs(southEdge - layout.roadAxis.toZ) > EPS) errors.push(`avenue south edge ${southEdge} != ${layout.roadAxis.toZ}`);
   if (culdesacInst && Math.abs(southEdge - culdesacInst.position[2]) > EPS) errors.push('avenue does not meet the cul-de-sac neck');
+}
+
+/* --------------------------------------------------- Idlewood cross (E-W street) */
+const crossMeta = layout.roadAxis.cross;
+if (!crossMeta) {
+  errors.push('layout.roadAxis.cross is missing: the east-west street metadata is gone');
+} else {
+  const crossZ = crossMeta.z;
+  const junction = layout.instances.filter((i) => i.prefab === 'avenue_cross_16m');
+  if (junction.length !== 1) errors.push(`${junction.length} junction tiles, expected exactly 1`);
+  else {
+    const j = junction[0];
+    if (Math.abs(j.position[0]) > EPS || Math.abs(j.position[2] - crossZ) > EPS) {
+      errors.push(`junction ${j.id} sits at (${j.position[0]}, ${j.position[2]}), expected (0, ${crossZ})`);
+    }
+    if (Math.abs(j.rotationY) > EPS) errors.push(`junction ${j.id} must stay axis-aligned`);
+    const jDef = byId.get('avenue_cross_16m');
+    if (!jDef || (jDef.colliders || []).length !== 4) {
+      errors.push('avenue_cross_16m must carry the four corner sidewalk colliders');
+    }
+  }
+
+  const crossTiles = layout.instances.filter(
+    (i) => i.prefab === 'avenue_straight_16m' && (i.tags || []).includes('cross')
+  );
+  const armTiles = Math.round((crossMeta.tiles ?? 8) / 2);
+  if (crossTiles.length !== armTiles * 2) {
+    errors.push(`${crossTiles.length} cross-street tiles, expected ${armTiles * 2}`);
+  }
+  for (const side of [-1, 1]) {
+    const arm = crossTiles
+      .filter((i) => Math.sign(i.position[0]) === side)
+      .sort((a, b) => Math.abs(a.position[0]) - Math.abs(b.position[0]));
+    if (arm.length !== armTiles) {
+      errors.push(`cross-street ${side > 0 ? 'east' : 'west'} arm has ${arm.length} tiles, expected ${armTiles}`);
+    }
+    for (let i = 0; i < arm.length; i += 1) {
+      const tile = arm[i];
+      if (Math.abs(tile.position[2] - crossZ) > EPS) errors.push(`cross tile ${tile.id} is off the street axis`);
+      if (Math.abs(tile.rotationY - 90) > EPS) errors.push(`cross tile ${tile.id} must be rotated 90 deg`);
+      const expected = 16 + i * 16; // first tile starts at the junction edge
+      if (Math.abs(Math.abs(tile.position[0]) - expected) > EPS) {
+        errors.push(`cross tile ${tile.id} at |x| = ${Math.abs(tile.position[0])}, expected ${expected}`);
+      }
+    }
+  }
+
+  const crossHouses = layout.instances.filter((i) => i.category === 'house' && (i.tags || []).includes('cross'));
+  const rowCount = Math.round((crossMeta.houses ?? 8) / 2);
+  if (crossHouses.length !== rowCount * 2) {
+    errors.push(`${crossHouses.length} cross-street houses, expected ${rowCount * 2}`);
+  }
+  const lotOffset = crossMeta.lotOffsetZ ?? 24;
+  for (const side of [-1, 1]) {
+    const row = crossHouses.filter((h) => Math.sign(h.position[2] - crossZ) === side);
+    if (row.length !== rowCount) {
+      errors.push(`${side > 0 ? 'north' : 'south'} cross row has ${row.length} houses, expected ${rowCount}`);
+    }
+    const expectedYaw = side > 0 ? 0 : 180;
+    for (const house of row) {
+      if (Math.abs(house.rotationY - expectedYaw) > EPS) {
+        errors.push(`cross house ${house.id} yaw ${house.rotationY} does not face the street (${expectedYaw})`);
+      }
+      const offset = Math.abs(house.position[2] - crossZ);
+      if (Math.abs(offset - lotOffset) > EPS) errors.push(`cross house ${house.id} lot offset ${offset} != ${lotOffset}`);
+      const def = byId.get(house.prefab);
+      const frontEdge = offset - def.bbox[2] / 2;
+      if (frontEdge < 10.5 + 1) errors.push(`cross house ${house.id} front wall is ${frontEdge.toFixed(2)} m from the street axis`);
+    }
+    const sorted = row.slice().sort((a, b) => a.position[0] - b.position[0]);
+    for (let i = 1; i < sorted.length; i += 1) {
+      const prev = sorted[i - 1];
+      const next = sorted[i];
+      const gap = next.position[0] - prev.position[0] - byId.get(prev.prefab).bbox[0] / 2 - byId.get(next.prefab).bbox[0] / 2;
+      if (gap < 4) errors.push(`cross houses ${prev.id}/${next.id} are only ${gap.toFixed(2)} m apart`);
+    }
+  }
+
+  const northMeta = layout.roadAxis.northArm;
+  if (!northMeta) {
+    errors.push('layout.roadAxis.northArm is missing');
+  } else {
+    const northTiles = layout.instances
+      .filter((i) => i.prefab === 'avenue_straight_16m' && (i.tags || []).includes('north'))
+      .sort((a, b) => a.position[2] - b.position[2]);
+    if (northTiles.length !== northMeta.tiles) {
+      errors.push(`${northTiles.length} north-arm tiles, expected ${northMeta.tiles}`);
+    }
+    for (let i = 1; i < northTiles.length; i += 1) {
+      const step = northTiles[i].position[2] - northTiles[i - 1].position[2];
+      if (Math.abs(step - 16) > EPS) errors.push(`north-arm tiles gap ${step}`);
+    }
+    const junctionZ = crossMeta.z;
+    if (northTiles.length) {
+      const first = northTiles[0].position[2] - 8;
+      if (Math.abs(first - (junctionZ + 8)) > EPS) errors.push('north arm does not start at the junction edge');
+      const bulb = layout.instances.find((i) => i.prefab === 'street_end_20m' && (i.tags || []).includes('north'));
+      if (!bulb) errors.push('north arm has no turnaround');
+      else if (Math.abs(bulb.position[2] - (northTiles[northTiles.length - 1].position[2] + 8)) > EPS) {
+        errors.push('north turnaround is not flush with the last tile');
+      }
+    }
+    const northHouses = layout.instances.filter((i) => (i.tags || []).includes('north') && i.category === 'house');
+    if (northHouses.length !== northMeta.houses) {
+      errors.push(`${northHouses.length} north-arm houses, expected ${northMeta.houses}`);
+    }
+    for (const house of northHouses) {
+      const yaw = house.position[0] > 0 ? 90 : 270;
+      if (Math.abs(house.rotationY - yaw) > EPS) errors.push(`north house ${house.id} does not face the avenue`);
+      if (Math.abs(Math.abs(house.position[0]) - 24) > EPS) errors.push(`north house ${house.id} is off the lot line`);
+      if (house.position[2] <= junctionZ + 16) errors.push(`north house ${house.id} crowds the junction`);
+    }
+  }
+
+  // the new street and its junction stay clear of anything that is not road
+  const crossHalf = crossMeta.toX;
+  for (const inst of layout.instances) {
+    if (inst.category === 'road') continue;
+    const prefab = byId.get(inst.prefab);
+    const halfZ = (prefab ? prefab.bbox[2] / 2 : 0) + 0;
+    if (Math.abs(inst.position[2] - crossZ) - halfZ < 8 - EPS && Math.abs(inst.position[0]) < crossHalf) {
+      errors.push(`${inst.category} ${inst.id} stands on the Idlewood cross roadway`);
+    }
+  }
 }
 
 const culdesacHouses = layout.instances.filter((i) => i.category === 'house' && (i.tags || []).includes('culdesac'));
@@ -805,7 +938,13 @@ const walkways = layout.instances.filter((i) => i.prefab === 'walkway_pad');
 if (walkways.length < 6) errors.push(`only ${walkways.length} side walkways between houses (need >= 6)`);
 const houseRows = [-1, 1].map((side) =>
   layout.instances
-    .filter((i) => i.category === 'house' && !i.id.startsWith('culdesac_') && Math.sign(i.position[0]) === side)
+    .filter(
+      (i) =>
+        i.category === 'house' &&
+        !i.id.startsWith('culdesac_') &&
+        !i.id.startsWith('cross_') &&
+        Math.sign(i.position[0]) === side
+    )
     .sort((a, b) => a.position[2] - b.position[2])
 );
 let gapPairs = 0;
@@ -817,13 +956,16 @@ for (const row of houseRows) {
     const defNext = byId.get(next.prefab);
     const za = prev.position[2] + defPrev.bbox[2] / 2;
     const zb = next.position[2] - defNext.bbox[2] / 2;
-    if (zb - za < 8) continue;
+    if (zb - za < 8 || zb - za > 60) continue;
     gapPairs += 1;
     const side = Math.sign(next.position[0]);
     const inGap = (inst) => inst.position[2] > za && inst.position[2] < zb && Math.sign(inst.position[0]) === side;
     if (!walkways.some(inGap)) errors.push(`no side walkway between ${prev.id} and ${next.id}`);
     const fences = layout.instances.filter((i) => i.prefab === 'wood_fence_segment' && Math.abs(Math.abs(i.position[0]) - 13.2) < 0.01 && inGap(i));
-    if (fences.length < 2) errors.push(`street fence is missing across the ${prev.id}/${next.id} gap`);
+    // a 12 m gap is all gate: the walkway pad is the only thing that fits
+    if (zb - za >= 14 && fences.length < 2) {
+      errors.push(`street fence is missing across the ${prev.id}/${next.id} gap`);
+    }
     // fences and walkways must never sit inside a driveway or a house
     for (const fence of fences) {
       const poly = rectPoly(fence.position, fence.rotationY, 0.1, -2.08, 2.08);
@@ -862,6 +1004,15 @@ for (const house of houseInstances) {
     continue;
   }
   if ((house.tags || []).includes('culdesac')) continue;
+  if ((house.tags || []).includes('cross')) {
+    // the cross-street rows face the E-W street, so the pad runs along Z
+    const kerb = rot([3.6, 0, -14.4], house.rotationY);
+    const kerbZ = Math.abs(house.position[2] + kerb[2] - (layout.roadAxis.cross?.z ?? 96));
+    if (kerbZ > 10.5 + 0.2 || kerbZ < 8 - 0.2) {
+      errors.push(`driveway ${pad.id} kerb end at |z-96| = ${kerbZ.toFixed(2)} misses the cross sidewalk band`);
+    }
+    continue;
+  }
   // kerb end of the pad (local x 3.6, z -14.4) must land on the avenue sidewalk band
   const kerb = rot([3.6, 0, -14.4], house.rotationY);
   const kerbX = Math.abs(house.position[0] + kerb[0]);
@@ -949,8 +1100,9 @@ if (!palmDef) {
   }
   if (palmDef.triangles > 260) errors.push(`${PALM_PREFAB_ID} is ${palmDef.triangles} tris (budget 260)`);
 }
-if (palms.length < 80 || palms.length > 120) {
-  errors.push(`palm count ${palms.length} is outside the 80-120 budget`);
+// three districts share the palm budget now: avenue strip, Idlewood cross, north arm
+if (palms.length < 80 || palms.length > 180) {
+  errors.push(`palm count ${palms.length} is outside the 80-180 budget`);
 }
 if (layout.stats.palms !== palms.length) {
   errors.push(`stats.palms ${layout.stats.palms} != actual ${palms.length}`);

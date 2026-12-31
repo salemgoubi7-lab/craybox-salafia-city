@@ -9,7 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outFile = path.resolve(__dirname, '../public/maps/southeast_layout.json');
 
 const TILE = 16;
-const AVENUE_NORTH_Z = 104; // north edge of the avenue asphalt
+const AVENUE_NORTH_Z = 88; // avenue asphalt stops at the cross-street junction
+const CROSS_Z = 96; // centre line of the east-west street (Idlewood cross)
+const CROSS_TILE_X = [16, 32, 48, 64, 80]; // tile centres each side of the junction
 const CULDESAC_MOUTH_Z = -232; // south edge of the avenue = cul-de-sac prefab pivot
 const CULDESAC_CENTRE_Z = -260; // bulb centre C = (0, -260), 28 m south of the mouth
 const CULDESAC_ASPHALT_R = 28; // 56 m drift disc
@@ -61,6 +63,41 @@ for (let z = AVENUE_NORTH_Z - TILE / 2; z >= CULDESAC_MOUTH_Z + TILE / 2; z -= T
     rotationY: 0,
     category: 'road',
     tags: ['road', 'avenue'],
+  });
+}
+
+add({
+  id: 'cross_junction_01',
+  prefab: 'avenue_cross_16m',
+  position: [0, 0, CROSS_Z],
+  rotationY: 0,
+  category: 'road',
+  tags: ['road', 'junction', 'cross'],
+});
+
+/* ---------------------------------------- Idlewood cross (east-west street at Z = 96) */
+// The avenue ends in a four-way junction; the new street runs 64 m east and west of it,
+// four 16 m tiles per arm, and the two rows of lots face it from north and south.
+for (const side of [-1, 1]) {
+  for (const cx of CROSS_TILE_X) {
+    add({
+      id: `cross_${side > 0 ? 'e' : 'w'}${String(CROSS_TILE_X.indexOf(cx) + 1).padStart(2, '0')}`,
+      prefab: 'avenue_straight_16m',
+      position: [side * cx, 0, CROSS_Z],
+      rotationY: 90,
+      category: 'road',
+      tags: ['road', 'cross'],
+    });
+  }
+
+  // each arm ends in a 9 m turnaround rather than a raw asphalt cut at the district edge
+  add({
+    id: `cross_end_${side > 0 ? 'east' : 'west'}`,
+    prefab: 'street_end_20m',
+    position: [side * (CROSS_TILE_X[CROSS_TILE_X.length - 1] + TILE / 2), 0, CROSS_Z],
+    rotationY: side > 0 ? 270 : 90,
+    category: 'road',
+    tags: ['road', 'cross', 'deadend'],
   });
 }
 
@@ -187,6 +224,101 @@ for (const house of CULDESAC_HOUSES) {
   });
 }
 
+/* ---------------------------------------- Idlewood cross houses (Z = 96) */
+// Eight lots, four north and four south of the new street. Lot centres sit 24 m off the
+// street axis — the same setback the avenue lots use, so the shared driveway pad reaches
+// the kerb band exactly — and the 24 m lot pitch leaves a 12 m side yard between
+// neighbours. Front facades face the street: rotationY 0 for the north row (front =
+// local -Z) and 180 for the south row.
+const CROSS_LOT_Z = 24;
+const CROSS_LOT_X = [30, 54, 78];
+const CROSS_STYLES = {
+  north: ['house_beige_1story_open', 'house_pink_1story_open', 'house_white_2story_open', 'house_gray_1story_open', 'house_yellow_1story_open', 'house_blue_2story_open'],
+  south: ['house_yellow_1story_open', 'house_gray_1story_open', 'house_blue_2story_open', 'house_pink_1story_open', 'house_beige_1story_open', 'house_white_2story_open'],
+};
+const CROSS_HOUSES = [];
+for (const side of [-1, 1]) {
+  const row = side > 0 ? 'north' : 'south';
+  CROSS_STYLES[row].forEach((prefab, i) => {
+    const sign = i % 2 === 0 ? -1 : 1;
+    const index = CROSS_HOUSES.length;
+    CROSS_HOUSES.push({
+      id: `cross_house_${String(index + 1).padStart(2, '0')}`,
+      prefab,
+      side,
+      position: [sign * CROSS_LOT_X[Math.floor(i / 2)], 0, CROSS_Z + side * CROSS_LOT_Z],
+      rotationY: side > 0 ? 0 : 180,
+    });
+  });
+}
+
+for (const house of CROSS_HOUSES) {
+  if (inBridgeFootprint(house.position[0], house.position[2], 8, 8)) {
+    throw new Error(`cross house ${house.id} intersects the overpass footprint`);
+  }
+  add({
+    id: house.id,
+    prefab: house.prefab,
+    position: house.position,
+    rotationY: house.rotationY,
+    category: 'house',
+    tags: ['house', 'landmark', 'cross'],
+    shadow: true,
+    meta: { street: 'cross', side: house.side, facesStreet: 1 },
+  });
+}
+
+/* ------------------------------------------------- Idlewood north arm (Z 104..168) */
+// The junction is a full cross, so the avenue carries on north for five tiles and ends in
+// the same 9 m turnaround the side street uses. Four lots face the avenue, two on each
+// side, and the bulb verge takes a couple of benches instead of a fifth row. The first lot
+// row sits at Z = 144, clear of the cross-street north row (Z 114..126).
+const NORTH_ARM_TILES = [112, 128, 144, 160, 176];
+const NORTH_BULB_Z = 184;
+const NORTH_LOTS = [
+  { x: 24, z: 144, prefab: 'house_gray_1story_open' },
+  { x: -24, z: 144, prefab: 'house_white_2story_open' },
+  { x: 24, z: 168, prefab: 'house_pink_1story_open' },
+  { x: -24, z: 168, prefab: 'house_beige_1story_open' },
+].map((lot, index) => ({
+  ...lot,
+  id: `north_house_${String(index + 1).padStart(2, '0')}`,
+  position: [lot.x, 0, lot.z],
+  rotationY: lot.x > 0 ? 90 : 270,
+}));
+
+for (const z of NORTH_ARM_TILES) {
+  add({
+    id: `avenue_n${String(NORTH_ARM_TILES.indexOf(z) + 1).padStart(2, '0')}`,
+    prefab: 'avenue_straight_16m',
+    position: [0, 0, z],
+    rotationY: 0,
+    category: 'road',
+    tags: ['road', 'avenue', 'north'],
+  });
+}
+add({
+  id: 'avenue_north_end',
+  prefab: 'street_end_20m',
+  position: [0, 0, NORTH_BULB_Z],
+  rotationY: 180,
+  category: 'road',
+  tags: ['road', 'avenue', 'north', 'deadend'],
+});
+
+for (const house of NORTH_LOTS) {
+  add({
+    id: house.id,
+    prefab: house.prefab,
+    position: house.position,
+    rotationY: house.rotationY,
+    category: 'house',
+    tags: ['house', 'landmark', 'north'],
+    shadow: true,
+    meta: { street: 'avenue-north', facesAvenue: 1 },
+  });
+}
+
 /* ------------------------------------------------ lot frontage paving (driveways) */
 // The paving lives in its own prefab so the house bbox stays a clean house-sized box.
 // Authored in the house's local frame: driveway on the +X side, walkway on the porch axis.
@@ -194,7 +326,7 @@ const PAVING_SPANS = [
   [1.4, 5.8],
   [-2.8, -1.2],
 ];
-for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
+for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS]) {
   add({
     id: `${house.id}_driveway`,
     prefab: 'driveway_pad',
@@ -216,6 +348,8 @@ for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
 for (const side of [-1, 1]) {
   for (let z = 90; z >= -180; z -= 30) {
     if (inBridgeFootprint(side * 11.3, z, 0.5, 0.5)) continue;
+    // the Idlewood cross runs through Z 88..104: its own corner lamps take over there
+    if (Math.abs(z - CROSS_Z) < 12) continue;
     add({
       prefab: 'street_lamp',
       position: [side * 11.3, 0, z],
@@ -402,6 +536,134 @@ add({
   shadow: false,
 });
 
+/* ------------------------------------------------ Idlewood cross street dressing */
+// The new rows reuse the cul-de-sac lot recipe: side fences, a rear fence and two short
+// front runs that stop either side of the walkway, plus a lamp and a palm per lot.
+for (const house of CROSS_HOUSES) {
+  const origin = house.position;
+  const rot = house.rotationY;
+
+  for (const sx of [-1, 1]) {
+    for (const lz of [-6, -2, 2, 6]) {
+      add({
+        prefab: 'wood_fence_segment',
+        position: toWorld(origin, rot, [sx * 12.6, 0, lz]),
+        rotationY: (rot + 90) % 360,
+        category: 'prop',
+        instanced: true,
+        tags: ['fence', 'wood', 'cross'],
+        shadow: false,
+      });
+    }
+  }
+  for (const lx of [-8, -4, 0, 4, 8]) {
+    add({
+      prefab: 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, 13.5]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'cross'],
+      shadow: false,
+    });
+  }
+  for (const lx of [-9.4, 9.4]) {
+    add({
+      prefab: 'wood_fence_segment',
+      position: toWorld(origin, rot, [lx, 0, -6.6]),
+      rotationY: rot,
+      category: 'prop',
+      instanced: true,
+      tags: ['fence', 'wood', 'cross'],
+      shadow: false,
+    });
+  }
+}
+
+// kerbside lamps: arms point at the roadway, so the north row faces south and vice versa
+for (const sx of [-1, 1]) {
+  for (const side of [-1, 1]) {
+    add({
+      id: `lamp_cross_${sx > 0 ? 'e' : 'w'}${side > 0 ? 'n' : 's'}`,
+      prefab: 'street_lamp',
+      position: [sx * 13.6, 0, CROSS_Z + side * 11.3],
+      rotationY: side > 0 ? 0 : 180,
+      category: 'prop',
+      instanced: true,
+      tags: ['lamp', 'cross'],
+      shadow: false,
+    });
+  }
+}
+
+// junction corner furniture: hydrant on the south-east verge, bin on the north-west one
+add({
+  id: 'hydrant_cross',
+  prefab: 'fire_hydrant',
+  position: [12.2, 0, 82.4],
+  rotationY: 0,
+  category: 'prop',
+  tags: ['hydrant', 'cross'],
+  shadow: false,
+});
+add({
+  id: 'bin_cross',
+  prefab: 'trash_bin',
+  position: [-12.2, 0, 109.6],
+  rotationY: 0,
+  category: 'prop',
+  instanced: true,
+  tags: ['bin', 'cross'],
+  shadow: false,
+});
+
+/* ---------------------------------------------------- Idlewood north arm dressing */
+// Verge palms and kerbside lamps follow the avenue cadence; the turnaround verge takes
+// two benches that face the bulb instead of a fence line.
+for (const z of [120, 150, 176]) {
+  for (const side of [-1, 1]) {
+    add({
+      id: `lamp_north_${side > 0 ? 'e' : 'w'}_${z}`,
+      prefab: 'street_lamp',
+      position: [side * 11.3, 0, z],
+      rotationY: side > 0 ? 90 : 270,
+      category: 'prop',
+      instanced: true,
+      tags: ['lamp', 'north'],
+      shadow: false,
+    });
+  }
+}
+add({
+  id: 'bench_north_east',
+  prefab: 'bench',
+  position: [7, 0, 171.5],
+  rotationY: 151,
+  category: 'prop',
+  instanced: true,
+  tags: ['bench', 'north'],
+  shadow: false,
+});
+add({
+  id: 'bench_north_west',
+  prefab: 'bench',
+  position: [-7, 0, 171.5],
+  rotationY: 209,
+  category: 'prop',
+  instanced: true,
+  tags: ['bench', 'north'],
+  shadow: false,
+});
+add({
+  id: 'bin_north_bulb',
+  prefab: 'trash_bin',
+  position: [10.4, 0, 177.6],
+  rotationY: 0,
+  category: 'prop',
+  instanced: true,
+  tags: ['bin', 'north'],
+  shadow: false,
+});
 /* ---------------------------------------------------- CRAY WEAR clothing store */
 // East north stretch, on the first empty lot north of house_blue. Front facade faces
 // west (-X, rotationY 90) so the glazed storefront and its door look straight at the
@@ -592,14 +854,16 @@ function addBush(x, z, scaleHint = 0) {
 // hydrant. All of it is derived from the fixed HOUSES table, so it stays deterministic.
 const GATE_OFFSET = 4.6;
 for (const side of [-1, 1]) {
-  const row = HOUSES.filter((h) => Math.sign(h.position[0]) === side).sort((a, b) => a.position[2] - b.position[2]);
+  const row = [...HOUSES, ...NORTH_LOTS]
+    .filter((h) => Math.sign(h.position[0]) === side)
+    .sort((a, b) => a.position[2] - b.position[2]);
   row.forEach((house, index) => {
     if (index === 0) return;
     const prev = row[index - 1];
     const za = prev.position[2] + 6.05; // half of the 12.1 m house width along Z
     const zb = house.position[2] - 6.05;
     const span = zb - za;
-    if (span < 8) return;
+    if (span < 8 || span > 60) return; // >60 m means the junction sits between them
     const gateZ = za + GATE_OFFSET;
     add({
       id: `gap_walkway_${side > 0 ? 'e' : 'w'}_${index}`,
@@ -611,8 +875,9 @@ for (const side of [-1, 1]) {
       tags: ['walkway', 'gap'],
       shadow: false,
     });
-    // street-side fence across the gap, skipping the gate
-    const count = Math.max(1, Math.floor((span - 4) / 4));
+    // street-side fence across the gap, skipping the gate. Gaps under 14 m leave the gate
+    // as the only opening, so a fence there would block the walkway.
+    const count = span >= 14 ? Math.max(1, Math.floor((span - 4) / 4)) : 0;
     for (let k = 0; k < count; k += 1) {
       const z = za + 2 + k * 4;
       if (Math.abs(z - gateZ) < 2.9) continue;
@@ -650,6 +915,16 @@ for (const side of [-1, 1]) {
 for (const house of CULDESAC_HOUSES) {
   const [x, , z] = aroundCentre(house.phi + 24, 42);
   addBush(x, z, house.index);
+}
+
+// Idlewood north arm: bulb and mid-street verges
+for (const [bx, bz] of [[-10.6, 168.4], [10.6, 168.4], [-10.6, 132], [10.6, 132]]) {
+  addBush(bx, bz);
+}
+
+// Idlewood cross: one bush per lot gap on both verges
+for (const [bx, bz] of [[-62, 109.6], [-44, 109.6], [20, 109.6], [44, 109.6], [-20, 82.4], [-44, 82.4], [38, 82.4], [62, 82.4]]) {
+  addBush(bx, bz);
 }
 
 // store forecourt edges and the dump lot perimeter
@@ -723,7 +998,16 @@ for (const phi of PALM_PLAZA_ANGLES) {
   addPalm(x, z, 'plaza');
 }
 
-for (const house of [...HOUSES, ...CULDESAC_HOUSES]) {
+// corner quadrants and the strip past the outermost lots: the front verge is only 0.4 m
+// deep, so kerbside palms would land inside the lots
+for (const cx of [-70, -16, 16, 70]) {
+  for (const side of [-1, 1]) addPalm(cx, CROSS_Z + side * 12.5, 'cross');
+}
+for (const z of [120, 144, 168]) {
+  for (const side of [-1, 1]) addPalm(side * PALM_VERGE_X, z, 'north');
+}
+
+for (const house of [...HOUSES, ...CULDESAC_HOUSES, ...CROSS_HOUSES, ...NORTH_LOTS]) {
   for (const [lx, lz] of PALM_YARD_OFFSETS) {
     const [x, , z] = toWorld(house.position, house.rotationY, [lx, 0, lz]);
     addPalm(x, z, 'yard');
@@ -747,6 +1031,24 @@ const layout = {
     toZ: CULDESAC_MOUTH_Z,
     tiles: tiles.length,
     culdesacCentreZ: CULDESAC_CENTRE_Z,
+    cross: {
+      axis: `Z=${CROSS_Z}`,
+      z: CROSS_Z,
+      fromX: -CROSS_TILE_X[CROSS_TILE_X.length - 1] - TILE / 2,
+      toX: CROSS_TILE_X[CROSS_TILE_X.length - 1] + TILE / 2,
+      tiles: CROSS_TILE_X.length * 2,
+      junctionId: 'cross_junction_01',
+      houses: CROSS_HOUSES.length,
+      lotOffsetZ: CROSS_LOT_Z,
+    },
+    northArm: {
+      axis: 'X=0',
+      fromZ: NORTH_ARM_TILES[0] - TILE / 2,
+      toZ: NORTH_BULB_Z,
+      tiles: NORTH_ARM_TILES.length,
+      bulbZ: NORTH_BULB_Z,
+      houses: NORTH_LOTS.length,
+    },
   },
   bridge: {
     axis: 'X',
