@@ -2155,11 +2155,15 @@ function buildTerrainCanvas(
 }
 
 /**
- * Generates an ocean depth color map: bright turquoise shallows hugging every island beach
- * grading smoothly into deep Pacific navy in open sea and central shipping channels.
+ * Generates the depth-COLOUR canvas for the base plane under the official
+ * Water addon: turquoise shallows -> mid blue -> deep navy by shore
+ * distance (0..750 m), gentle fbm variation, and a bright baked surf band
+ * hugging the beach so the shoreline stays registered with the terrain.
  */
 function buildOceanCanvas(distToLand: Float32Array, analysisSize: number): HTMLCanvasElement {
-	const T = 512;
+	// 1024 (matching terrain) so the turquoise shallows + foam stay crisp at
+	// ground level instead of blurring away at 512.
+	const T = 1024;
 	const canvas = document.createElement('canvas');
 	canvas.width = T;
 	canvas.height = T;
@@ -2167,36 +2171,58 @@ function buildOceanCanvas(distToLand: Float32Array, analysisSize: number): HTMLC
 	const out = ctx.createImageData(T, T);
 	const dst = out.data;
 
+	// Deterministic value-noise fbm for the shoreline breaker mask.
+	const lat = (ix: number, iy: number, s: number) => detHash01(ix, iy, s);
+	const vnoise = (x: number, y: number, s: number) => {
+		const ix = Math.floor(x), iy = Math.floor(y);
+		const fx = x - ix, fy = y - iy;
+		const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+		const a = lat(ix, iy, s), b = lat(ix + 1, iy, s), c = lat(ix, iy + 1, s), d = lat(ix + 1, iy + 1, s);
+		return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+	};
+	const fbm = (x: number, y: number) =>
+		vnoise(x, y, 101) * 0.55 + vnoise(x * 2.1, y * 2.1, 202) * 0.28 + vnoise(x * 4.3, y * 4.3, 303) * 0.17;
+
 	for (let py = 0; py < T; py += 1) {
+		// Canvas row 0 (flipY -> v=1) maps to -Z (north) after rotateX(-PI/2),
+		// and analysis row 0 is also north (gridToWorld), so rows align directly.
 		const ay = Math.min(analysisSize - 1, (py * analysisSize) / T | 0);
 		for (let px = 0; px < T; px += 1) {
 			const ax = Math.min(analysisSize - 1, (px * analysisSize) / T | 0);
-			const d = distToLand[ay * analysisSize + ax];
+			const dPx = distToLand[ay * analysisSize + ax]; // analysis pixels (7.8 m/px)
 			const i = (py * T + px) * 4;
 
-			// Shallow turquoise coastal halo -> mid teal channel -> deep navy ocean
-			const tMid = smoothstep(0.5, 11, d);
-			const tDeep = smoothstep(9, 34, d);
-			let r = lerp(82, 34, tMid);
-			let g = lerp(188, 118, tMid);
-			let b = lerp(196, 148, tMid);
-			r = lerp(r, 16, tDeep);
-			g = lerp(g, 52, tDeep);
-			b = lerp(b, 82, tDeep);
-
-			// Subtle crisp surf foam edge right against the beach
-			if (d > 0.2 && d < 2.2) {
-				const foam = 1 - Math.abs(d - 1.1) / 1.1;
-				r = lerp(r, 224, foam * 0.45);
-				g = lerp(g, 244, foam * 0.45);
-				b = lerp(b, 248, foam * 0.45);
+			const distM = Math.min(750, dPx * 7.8125);
+			// Noise mask at ~15 m feature scale over the whole 8 km world.
+			const noise = fbm((px / T) * 220, (py / T) * 220);
+			// Soft baked surf band hugging the beach.
+			const surf = Math.max(0, 1 - distM / 60) * 0.8 + Math.max(0, 1 - Math.abs(distM - 110) / 45) * 0.3;
+			// Depth colour gradient for the base plane under the official Water
+			// addon: turquoise shallows -> mid blue -> deep navy, with a gentle
+			// noise variation and a bright baked surf band at the shoreline.
+			const t = Math.min(1, distM / 750);
+			const e = t * t * (3 - 2 * t);
+			let r: number, g: number, b: number;
+			if (e < 0.45) {
+				const k = e / 0.45;
+				r = 96 + (38 - 96) * k;
+				g = 222 + (150 - 222) * k;
+				b = 212 + (196 - 212) * k;
+			} else {
+				const k = (e - 0.45) / 0.55;
+				r = 38 + (13 - 38) * k;
+				g = 150 + (56 - 150) * k;
+				b = 196 + (92 - 196) * k;
 			}
-
-			// Deterministic wave speckle
-			const wv = (detHash01(px >> 1, py >> 1, 91) - 0.5) * 6;
-			dst[i] = clamp(Math.round(r + wv), 0, 255);
-			dst[i + 1] = clamp(Math.round(g + wv), 0, 255);
-			dst[i + 2] = clamp(Math.round(b + wv), 0, 255);
+			const nv = 0.94 + noise * 0.12;
+			r *= nv; g *= nv; b *= nv;
+			const sf = Math.min(1, surf) * 0.55;
+			r += (245 - r) * sf;
+			g += (252 - g) * sf;
+			b += (250 - b) * sf;
+			dst[i] = clamp(Math.round(r), 0, 255);
+			dst[i + 1] = clamp(Math.round(g), 0, 255);
+			dst[i + 2] = clamp(Math.round(b), 0, 255);
 			dst[i + 3] = 255;
 		}
 	}

@@ -33,7 +33,8 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "resolveJsonModule": true
   },
   "exclude": [
     "dist",

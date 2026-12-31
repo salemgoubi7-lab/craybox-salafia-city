@@ -8,6 +8,8 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { FXAAShader  } from 'three/examples/jsm/shaders/FXAAShader';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
+import { AtmosphereSystem } from './AtmosphereSystem';
 
 import { Detector } from '../../lib/utils/Detector';
 import { Stats } from '../../lib/utils/Stats';
@@ -47,6 +49,8 @@ export class World
 	public stats: any;
 	public graphicsWorld: THREE.Scene;
 	public sky: Sky;
+	public atmosphere: AtmosphereSystem;
+	public atmoFog: THREE.FogExp2 = new THREE.FogExp2(0xcfe8ff, 0.00022);
 	public ocean: Ocean;
 	public chunkManager: ChunkManager;
 	public physicsWorld: CANNON.World;
@@ -175,6 +179,11 @@ export class World
 		this.inputManager = new InputManager(this, this.renderer.domElement);
 		this.cameraOperator = new CameraOperator(this, this.camera, this.params.Mouse_Sensitivity);
 		this.sky = new Sky(this);
+		// Cinematic atmosphere: procedural sky + day/night + adaptive lighting/fog.
+		// Created with a placeholder fog; SoutheastBoxMap.build() swaps in the
+		// archipelago FogExp2 (see AtmosphereSystem binding in initSoutheastBox).
+		this.atmosphere = new AtmosphereSystem(this.graphicsWorld, this.sky, this.atmoFog);
+		this.registerUpdatable(this.atmosphere);
 		this.chunkManager = new ChunkManager(this, 250, 0.5);
 		this.registerUpdatable(this.chunkManager);
 		
@@ -804,6 +813,15 @@ export class World
 		);
 		this.composer = new EffectComposer(this.renderer);
 		this.composer.addPass(renderPass);
+		// Selective-feel bloom: high threshold so only HDR sources (sun disc,
+		// water sun glitter, sky highlights) glow; strength kept cinematic-low.
+		const bloomPass = new UnrealBloomPass(
+			new THREE.Vector2(window.innerWidth * pixelRatio, window.innerHeight * pixelRatio),
+			0.35, // strength
+			0.55, // radius
+			1.0 // threshold (HDR only)
+		);
+		this.composer.addPass(bloomPass);
 		this.composer.addPass(fxaaPass);
 		this.fxaaPass = fxaaPass;
 	}

@@ -13,3 +13,10 @@ coverage/
 
 # QA artefacts (screenshots are large; reports stay in git)
 tools/qa-output/screens/
+
+# temp / local artefacts
+.netlify/
+tools/qa-output/reports/
+tools/shot_tmp_*.mjs
+tools/ref/
+*.tmp

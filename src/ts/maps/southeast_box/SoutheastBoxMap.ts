@@ -24,6 +24,7 @@ import {
 	buildPlanRoadNetwork,
 	gradeTerrainForRoads,
 } from './SoutheastBoxRoads';
+import { Water } from 'three/examples/jsm/objects/Water';
 
 export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
 export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
@@ -46,6 +47,7 @@ export class SoutheastBoxMap {
 	private blueprint: CrayboxBlueprint | null = null;
 	private roadNetwork: RoadNetwork | null = null;
 	private getHeightAt: (x: number, z: number) => number = () => 2;
+	private terrainGrid: number[][] | null = null;
 	private built: boolean = false;
 	private building: boolean = false;
 	private pendingSpawn: LoadingManager | null = null;
@@ -59,19 +61,18 @@ export class SoutheastBoxMap {
 	public build(): void {
 		this.world.waterLevel = SEA_LEVEL;
 
-		// Horizon-matched atmospheric haze for 8000x8000 m scale (keeps foreground crisp)
-		const fog = new THREE.FogExp2(0xcfe8ff, 0.00022);
-		fog.color.convertSRGBToLinear();
+		// Atmospheric fog is owned by the AtmosphereSystem (colour locked to
+		// the sky horizon, density keyframed by time of day). Reuse the world's
+		// shared fog instance so there is exactly one fog authority.
+		const fog = this.world.atmoFog ?? new THREE.FogExp2(0xcfe8ff, 0.00022);
 		this.world.graphicsWorld.fog = fog;
 
-		// Golden coastal daylight lighting
-		if (this.world.sky) {
+		// Initial daylight through the time-of-day clock (mid-morning).
+		if (this.world.atmosphere) {
+			this.world.atmosphere.setTimeOfDay(10.5);
+		} else if (this.world.sky) {
 			this.world.sky.phi = 44;
 			this.world.sky.theta = 138;
-			if (this.world.params) {
-				this.world.params.Sun_Elevation = 44;
-				this.world.params.Sun_Rotation = 138;
-			}
 		}
 
 		this.world.graphicsWorld.add(this.rootGroup);
@@ -124,6 +125,7 @@ export class SoutheastBoxMap {
 	private async assembleWorld(output: BlueprintAnalysisOutput): Promise<void> {
 		this.blueprint = output.blueprint;
 		this.getHeightAt = output.getHeightAt;
+		this.terrainGrid = output.blueprint.terrainGrid;
 
 		// Salafia City roads are graded into the shared heightfield *before* the terrain mesh and
 		// the Cannon heightfield are built, so ground, collider and asphalt cannot disagree.
@@ -131,8 +133,6 @@ export class SoutheastBoxMap {
 
 		this.buildTerrain(output);
 		this.buildOcean(output);
-		// All roads removed at the owner's explicit instruction: no road
-		// meshes are built or added. Terrain, ocean and physics only.
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
 		this.buildRoadSurface();
 
@@ -352,7 +352,10 @@ export class SoutheastBoxMap {
 
 	/* --------------------------------------------------------------- 2. Ocean */
 	private buildOcean(output: BlueprintAnalysisOutput): void {
-		// Depth-mapped archipelago ocean (turquoise beaches -> deep Pacific navy)
+		// Official three.js Water addon (no hand-written shaders): planar
+		// reflections + scrolling normal-map ripples + sun glitter. A depth-
+		// colour base plane sits just below it so the approved turquoise
+		// shallows survive through the transparent official surface.
 		const depthTex = new THREE.CanvasTexture(output.oceanCanvas);
 		depthTex.flipY = true;
 		depthTex.encoding = THREE.sRGBEncoding;
@@ -362,18 +365,74 @@ export class SoutheastBoxMap {
 		depthTex.generateMipmaps = true;
 		depthTex.needsUpdate = true;
 
-		const oceanGeo = new THREE.PlaneBufferGeometry(WORLD_SIZE, WORLD_SIZE, 1, 1);
-		oceanGeo.rotateX(-Math.PI / 2);
-		const oceanMat = new THREE.MeshLambertMaterial({
-			map: depthTex,
-			transparent: false,
-			side: THREE.FrontSide,
+		// Depth-colour base (turquoise -> navy) just under the official surface.
+		const baseGeo = new THREE.PlaneBufferGeometry(WORLD_SIZE, WORLD_SIZE, 1, 1);
+		baseGeo.rotateX(-Math.PI / 2);
+		const baseMat = new THREE.MeshLambertMaterial({ map: depthTex });
+		const base = new THREE.Mesh(baseGeo, baseMat);
+		base.position.set(0, SEA_LEVEL - 0.45, 0);
+
+		// Tileable procedural normal map for the official Water addon
+		// (sum of integer-frequency waves => perfectly periodic).
+		const NS = 256;
+		const nCanvas = document.createElement('canvas');
+		nCanvas.width = NS;
+		nCanvas.height = NS;
+		const nCtx = nCanvas.getContext('2d')!;
+		const nImg = nCtx.createImageData(NS, NS);
+		const waves: [number, number, number, number][] = [
+			[3, 2, 1.0, 0.0], [5, -3, 0.7, 1.7], [-7, 4, 0.5, 3.1],
+			[11, 9, 0.32, 5.2], [-13, -6, 0.24, 2.4], [17, 12, 0.16, 4.0],
+		];
+		const heightAt = (u: number, v: number) => {
+			let h = 0;
+			for (const [fx, fy, amp, ph] of waves) {
+				h += amp * Math.sin((fx * u + fy * v) * Math.PI * 2 + ph);
+			}
+			return h;
+		};
+		const strength = 0.85;
+		for (let y = 0; y < NS; y += 1) {
+			for (let x = 0; x < NS; x += 1) {
+				const u = x / NS;
+				const v = y / NS;
+				const dx = (heightAt((u + 1 / NS) % 1, v) - heightAt((u - 1 / NS + 1) % 1, v)) * strength;
+				const dy = (heightAt(u, (v + 1 / NS) % 1) - heightAt(u, (v - 1 / NS + 1) % 1)) * strength;
+				const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+				const i = (y * NS + x) * 4;
+				nImg.data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+				nImg.data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+				nImg.data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+				nImg.data[i + 3] = 255;
+			}
+		}
+		nCtx.putImageData(nImg, 0, 0);
+		const waterNormals = new THREE.CanvasTexture(nCanvas);
+		waterNormals.wrapS = THREE.RepeatWrapping;
+		waterNormals.wrapT = THREE.RepeatWrapping;
+
+		const sunDir = new THREE.Vector3(0.5, 0.8, 0.3).normalize();
+		// Extended past the world edge so the reflective surface reaches the
+		// horizon instead of ending in a straight line at the map border.
+		const waterGeo = new THREE.PlaneBufferGeometry(20000, 20000, 1, 1);
+		waterGeo.rotateX(-Math.PI / 2);
+		const water = new Water(waterGeo, {
+			textureWidth: 512,
+			textureHeight: 512,
+			waterNormals,
+			sunDirection: sunDir.clone(),
+			sunColor: 0xffffff,
+			waterColor: 0x2a6f8f,
+			distortionScale: 1.4,
+			alpha: 0.55,
+			fog: true,
 		});
-		if (this.world.sky?.csm) this.world.sky.csm.setupMaterial(oceanMat);
-		const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-		oceanMesh.name = 'ArchipelagoOcean';
-		oceanMesh.position.set(0, SEA_LEVEL, 0);
-		oceanMesh.receiveShadow = false;
+		water.position.set(0, SEA_LEVEL, 0);
+		const waterUniforms = (water.material as THREE.ShaderMaterial).uniforms;
+		// The addon samples normals at worldPos.xz * size and internally
+		// divides by ~103, so size=4 gives ~26 m tiles (1.5-8 m ripples):
+		// smooth at distance, no aliasing streaks up close.
+		waterUniforms.size.value = 4;
 
 		// Outer deep ocean skirt extending past camera.far (6500 m) to the horizon
 		const skirtGeo = new THREE.PlaneBufferGeometry(22000, 22000, 1, 1);
@@ -383,58 +442,38 @@ export class SoutheastBoxMap {
 			side: THREE.FrontSide,
 		});
 		const skirt = new THREE.Mesh(skirtGeo, skirtMat);
-		skirt.position.set(0, SEA_LEVEL - 0.3, 0);
+		skirt.position.set(0, SEA_LEVEL - 2.2, 0);
 
-		// Lightweight animated ripple sheen layer (1 draw call, zero FBOs)
-		const ripCanvas = document.createElement('canvas');
-		ripCanvas.width = 128;
-		ripCanvas.height = 128;
-		const ctx = ripCanvas.getContext('2d');
-		if (ctx) {
-			ctx.clearRect(0, 0, 128, 128);
-			let seed = 0x2f6e2b1;
-			const next = () => {
-				seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
-				return (seed >>> 8) / 16777216;
-			};
-			for (let i = 0; i < 360; i += 1) {
-				const x = next() * 128;
-				const y = next() * 128;
-				const w = 10 + next() * 26;
-				const h = 1.5 + next() * 2;
-				ctx.fillStyle = next() > 0.5 ? 'rgba(215,245,255,0.28)' : 'rgba(10,36,56,0.20)';
-				ctx.fillRect(x, y, w, h);
-			}
-		}
-		const ripTex = new THREE.CanvasTexture(ripCanvas);
-		ripTex.wrapS = THREE.RepeatWrapping;
-		ripTex.wrapT = THREE.RepeatWrapping;
-		ripTex.repeat.set(76, 76);
-		const ripGeo = new THREE.PlaneBufferGeometry(WORLD_SIZE + 1600, WORLD_SIZE + 1600, 1, 1);
-		ripGeo.rotateX(-Math.PI / 2);
-		const ripMat = new THREE.MeshBasicMaterial({
-			map: ripTex,
-			transparent: true,
-			opacity: 0.24,
-			depthWrite: false,
-			side: THREE.FrontSide,
-		});
-		const ripMesh = new THREE.Mesh(ripGeo, ripMat);
-		ripMesh.position.set(0, SEA_LEVEL + 0.05, 0);
-
+		// Drive the official addon clock + sun; expose a CPU wave height
+		// helper for future buoyancy (boats/player).
+		const tmpSun = new THREE.Vector3();
+		const getWaveHeightAt = (x: number, z: number, t: number) =>
+			SEA_LEVEL +
+			Math.sin(x * 0.021 + t * 0.9) * 0.22 +
+			Math.sin(z * 0.017 - t * 0.7) * 0.18 +
+			Math.sin((x + z) * 0.011 + t * 0.5) * 0.15;
 		this.waterUpdater = {
 			updateOrder: 12,
 			update: (dt: number) => {
-				ripTex.offset.x = (ripTex.offset.x + dt * 0.014) % 1;
-				ripTex.offset.y = (ripTex.offset.y + dt * 0.009) % 1;
+				waterUniforms.time.value += dt * 0.45;
+				const atmo = (this.world as unknown as { atmosphere?: { getSunDirection?: (o: THREE.Vector3) => THREE.Vector3 } }).atmosphere;
+				if (atmo?.getSunDirection) {
+					atmo.getSunDirection(tmpSun);
+				} else if (this.world.sky?.sunPosition && this.world.sky.sunPosition.lengthSq() > 0) {
+					tmpSun.copy(this.world.sky.sunPosition).normalize();
+				} else {
+					tmpSun.set(0.5, 0.8, 0.3).normalize();
+				}
+				(waterUniforms.sunDirection.value as THREE.Vector3).copy(tmpSun);
 			},
 		};
 		this.world.registerUpdatable(this.waterUpdater);
+		(window as unknown as { getWaveHeightAt?: typeof getWaveHeightAt }).getWaveHeightAt = getWaveHeightAt;
 
-		this.ownedGeometries.push(oceanGeo, skirtGeo, ripGeo);
-		this.ownedMaterials.push(oceanMat, skirtMat, ripMat);
-		this.ownedTextures.push(depthTex, ripTex);
-		this.rootGroup.add(skirt, oceanMesh, ripMesh);
+		this.ownedGeometries.push(skirtGeo, baseGeo, waterGeo);
+		this.ownedMaterials.push(skirtMat, baseMat, water.material as THREE.Material);
+		this.ownedTextures.push(depthTex, waterNormals);
+		this.rootGroup.add(skirt, base, water);
 	}
 
 	/* ------------------------------------------------------------- 3. Bridges */
