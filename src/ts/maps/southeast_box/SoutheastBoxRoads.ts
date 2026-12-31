@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BridgeSpan } from './CrayboxBlueprint';
+import { BridgeSpan, PlanRoadChain, classifyBiome } from './CrayboxBlueprint';
 
 /**
 * Salafia City — Southeast BOX road & sidewalk infrastructure.
@@ -86,6 +86,8 @@ export interface RoadNetworkOptions {
 	worldHalf?: number;
 	/** Contour sampling step in metres for the coastline trace. */
 	traceStep?: number;
+	/** Centre-line chains traced from the layout plan (the authoritative 4-island network). */
+	planRoads?: PlanRoadChain[];
 }
 
 const EPS = 1e-6;
@@ -1597,6 +1599,203 @@ export function detectIntersections(roads: RoadPath[]): RoadIntersection[] {
 		}
 	}
 	return out;
+}
+
+/* ------------------------------------------------- plan-faithful full-archipelago network */
+
+/**
+ * Builds the road network for ALL FOUR islands directly from the centre-line chains traced
+ * out of the original layout plan (see CrayboxBlueprint.extractPlanChains). This replaces
+ * the procedural single-island generator for the plan network:
+ *
+ *   - every land chain becomes an at-grade road whose half-width is measured from the plan
+ *     stroke itself (clamped to a drivable 5.5–11 m), graded into the shared heightfield by
+ *     the same pipeline the SE city always used;
+ *   - over-water chains are owned by the extracted bridge spans — the at-grade road stops at
+ *     the shoreline and a graded ramp climbs to the bridge deck on each side;
+ *   - chains that end mid-land near a bridge landing are extended onto that landing so the
+ *     network is continuous across every crossing;
+ *   - junctions are detected geometrically and welded exactly like the procedural network.
+ *
+ * The procedural generator (`buildSoutheastRoadNetwork`) is kept untouched as a fallback and
+ * for its port/highway dressing; the map prefers this plan network when chains exist.
+ */
+export function buildPlanRoadNetwork(options: RoadNetworkOptions): RoadNetwork {
+	const getHeightAt = options.getHeightAt;
+	const seaLevel = options.seaLevel ?? 0;
+	const bridges = options.bridges || [];
+	const chains = options.planRoads || [];
+	const stationStep = 5;
+	const roads: RoadPath[] = [];
+	const pads: { x: number; z: number; radius: number; y: number }[] = [];
+
+	const isDry = (x: number, z: number) => getHeightAt(x, z) >= seaLevel + 0.4;
+
+	/** Nearest bridge landing (start/end) within reach of a point, with its deck height. */
+	const nearestLanding = (x: number, z: number, maxDist: number) => {
+		let best: { x: number; z: number; deckY: number; id: string; dist: number } | null = null;
+		for (const br of bridges) {
+			if (br.kind === 'rail') continue;
+			for (const e of [br.start, br.end]) {
+				const d = Math.hypot(e[0] - x, e[2] - z);
+				if (d <= maxDist && (!best || d < best.dist)) {
+					best = { x: e[0], z: e[2], deckY: br.deckY, id: br.id, dist: d };
+				}
+			}
+		}
+		return best;
+	};
+
+	/**
+	 * Trims a land chain to its dry runs and extends any run end that stops short of a bridge
+	 * landing (within 260 m, over water or shoreline) out to that landing so the road meets
+	 * the bridge ramp. Returns the runs as point lists.
+	 */
+	const landRuns = (points: Vec2[]): Vec2[][] => {
+		const runs: Vec2[][] = [];
+		let current: Vec2[] = [];
+		const flush = (run: Vec2[]) => {
+			if (run.length >= 2) runs.push(run.slice());
+		};
+		// Bridge narrow wet notches (<= 60 m of consecutive wet points) instead of cutting
+		// the road: heightmap classification dips below sea level along tidal creeks and
+		// river mouths that the plan draws as land roads. Wide water still splits the run
+		// so bridge spans own the real crossings.
+		const MAX_NOTCH = 60;
+		let wetStreak: { x: number; z: number }[] = [];
+		for (let i = 0; i < points.length; i += 1) {
+			const p = points[i];
+			if (isDry(p.x, p.z)) {
+				if (wetStreak.length && wetStreak.length <= MAX_NOTCH) {
+					for (const w of wetStreak) current.push(w);
+				} else if (wetStreak.length) {
+					flush(current);
+					current = [];
+				}
+				wetStreak = [];
+				current.push(p);
+			} else {
+				wetStreak.push(p);
+			}
+		}
+		if (wetStreak.length && wetStreak.length <= MAX_NOTCH) {
+			for (const w of wetStreak) current.push(w);
+		}
+		flush(current);
+		// Extend run ends onto nearby bridge landings (the plan strokes end at the waterline;
+		// the bridge abutment sits ~84 m offshore of the stroke end).
+		for (const run of runs) {
+			for (const atStart of [true, false]) {
+				const end = atStart ? run[0] : run[run.length - 1];
+				const landing = nearestLanding(end.x, end.z, 260);
+				if (!landing || landing.dist < 12) continue;
+				const ext = { x: landing.x, z: landing.z };
+				if (atStart) run.unshift(ext);
+				else run.push(ext);
+			}
+		}
+		// 40 m floor drops junction shards; spur pruning is gone from the tracer, so genuine
+		// short grid segments (>= 90 m chains) survive here as full runs.
+		return runs.filter((r) => polylineLength(r) >= 40);
+	};
+
+	const commitPlanChain = (chain: PlanRoadChain, run: Vec2[], suffix: string): RoadPath | null => {
+		const stations = resamplePolyline(run, stationStep, false);
+		if (stations.length < 3) return null;
+		const halfWidth = clamp(chain.halfWidthM, 5.5, 11);
+		const graded = buildGradeProfile(stations, getHeightAt, {
+			step: stationStep,
+			smoothRadius: 7,
+			maxGradient: chain.biome === 'southwest_mountain' ? 0.14 : 0.1,
+			seaLevel,
+			closed: false,
+		});
+		graded.forEach((s, i) => {
+			stations[i].y = s.y;
+		});
+		// Bridge approach ramps: where a run end was extended onto a landing, climb from the
+		// graded ground profile to the deck height over the last ~110 m so the road meets the
+		// bridge slab flush (the bridge itself owns the water crossing).
+		for (const atStart of [true, false]) {
+			const idx = atStart ? 0 : stations.length - 1;
+			const st = stations[idx];
+			const landing = nearestLanding(st.x, st.z, 30);
+			if (!landing) continue;
+			const targetY = landing.deckY + 0.05;
+			const rampStations = Math.min(24, stations.length);
+			for (let k = 0; k < rampStations; k += 1) {
+				const i = atStart ? k : stations.length - 1 - k;
+				const w = 1 - k / rampStations;
+				stations[i].y = lerp(stations[i].y, targetY, w * w * (3 - 2 * w));
+			}
+		}
+		const corridor = halfWidth + 3 + 8;
+		const road: RoadPath = {
+			id: suffix ? `${chain.id}${suffix}` : chain.id,
+			kind: 'street',
+			elevated: false,
+			closed: false,
+			halfWidth,
+			sidewalkWidth: 3,
+			promenadeWidth: 0,
+			corridor,
+			stations,
+			length: stations[stations.length - 1].distance - stations[0].distance,
+		};
+		roads.push(road);
+		return road;
+	};
+
+	for (const chain of chains) {
+		if (chain.kind !== 'road') continue;
+		// Wide chains are plan BUILDINGS, not streets: the NE industrial blocks and port
+		// sheds are drawn as solid grey rectangles (half-widths 20-54 m measured on the
+		// skeleton). Building them as roads paved over the blocks with 22 m slabs.
+		// Real streets measure <= ~23 m half-width (highways/twins); 24 m is the ceiling.
+		if (chain.halfWidthM > 24) continue;
+		if (chain.overWater) {
+			// The extracted bridge span owns this crossing; only its dry approach stubs (the
+			// parts of the stroke still on land) become road so the deck connects both shores.
+			const runs = landRuns(chain.points);
+			runs.forEach((run, i) => commitPlanChain(chain, run, runs.length > 1 ? `_a${i}` : ''));
+			continue;
+		}
+		const runs = landRuns(chain.points);
+		runs.forEach((run, i) => commitPlanChain(chain, run, runs.length > 1 ? `_r${i}` : ''));
+	}
+
+	const intersections = detectIntersections(roads);
+	// Junction pads + welding, identical discipline to the procedural network.
+	for (const it of intersections) {
+		const a = roads.find((r) => r.id === it.roadA);
+		const b = roads.find((r) => r.id === it.roadB);
+		if (!a || !b) continue;
+		pads.push({
+			x: it.x,
+			z: it.z,
+			radius: Math.max(a.halfWidth + a.sidewalkWidth, b.halfWidth + b.sidewalkWidth) + 5,
+			y: (profileYAt(a, it.x, it.z) + profileYAt(b, it.x, it.z)) / 2,
+		});
+	}
+	weldJunctionProfiles(roads, intersections);
+
+	const lengthM = roads.reduce((sum, r) => sum + r.length, 0);
+	return {
+		island: [],
+		roads,
+		intersections,
+		blocks: [],
+		pads,
+		seaLevel,
+		stats: {
+			roads: roads.length,
+			atGradeRoads: roads.length,
+			elevatedRoads: 0,
+			intersections: intersections.length,
+			blocks: 0,
+			lengthM: Math.round(lengthM),
+		},
+	};
 }
 
 /* ------------------------------------------------------------------- grading pass */

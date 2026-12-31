@@ -21,7 +21,7 @@ import {
 import {
 	RoadNetwork,
 	buildRoadMeshes,
-	buildSoutheastRoadNetwork,
+	buildPlanRoadNetwork,
 	gradeTerrainForRoads,
 } from './SoutheastBoxRoads';
 
@@ -146,12 +146,16 @@ export class SoutheastBoxMap {
 	/* ------------------------------------------- 0. Salafia City road infrastructure */
 	private buildRoadInfrastructure(output: BlueprintAnalysisOutput): void {
 		const started = performance.now();
-		const network = buildSoutheastRoadNetwork({
+		// The plan-traced network is authoritative (all four islands, exact plan geometry).
+		// Fall back to the procedural single-island generator only if tracing found nothing.
+		const planChains = output.blueprint.planRoads ?? [];
+		const network = buildPlanRoadNetwork({
 			getHeightAt: this.getHeightAt,
 			bridges: output.blueprint.bridges,
 			spawn: output.blueprint.spawn.player,
 			seaLevel: SEA_LEVEL,
 			worldHalf: WORLD_HALF,
+			planRoads: planChains,
 		});
 		const grade = gradeTerrainForRoads(output.blueprint.terrainGrid, network, {
 			gridRes: GRID_RES,
@@ -161,6 +165,7 @@ export class SoutheastBoxMap {
 		});
 		this.roadNetwork = network;
 		(window as any).SALAFIA_ROAD_NETWORK = network;
+		(window as any).CRAYBOX_PLAN_ROADS = planChains;
 
 		// Actors are re-seated on the graded surface, never on the pre-grading one.
 		const sp = output.blueprint.spawn;
@@ -194,6 +199,7 @@ export class SoutheastBoxMap {
 			polygonOffset: true,
 			polygonOffsetFactor: -1,
 			polygonOffsetUnits: -2,
+			side: THREE.DoubleSide,
 		});
 		const markingMat = new THREE.MeshStandardMaterial({
 			vertexColors: THREE.VertexColors,
@@ -217,6 +223,7 @@ export class SoutheastBoxMap {
 			color: new THREE.Color(0xa5a096).convertSRGBToLinear(),
 			roughness: 0.86,
 			metalness: 0.08,
+			side: THREE.DoubleSide,
 		});
 		const mats = [asphaltMat, markingMat, sidewalkMat, curbMat, structureMat];
 		if (this.world.sky?.csm) mats.forEach((m) => this.world.sky?.csm?.setupMaterial(m));
@@ -654,6 +661,16 @@ export class SoutheastBoxMap {
 		const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, count);
 		const railL = new THREE.InstancedMesh(railGeo, railMat, count);
 		const railR = new THREE.InstancedMesh(railGeo, railMat, count);
+		// Gravel ballast bed under the sleepers so the track never floats on bare grass
+		// (at-grade) or on the steel deck (on bridges).
+		const ballastGeo = new THREE.BoxBufferGeometry(11, 0.55, 19);
+		const ballastMat = new THREE.MeshStandardMaterial({
+			color: new THREE.Color(0x8a8578).convertSRGBToLinear(),
+			roughness: 0.98,
+			metalness: 0,
+		});
+		const ballast = new THREE.InstancedMesh(ballastGeo, ballastMat, count);
+		ballast.name = 'RailwayBallast';
 		sleepers.name = 'RailwaySleepers';
 		railL.name = 'RailwayTrackLeft';
 		railR.name = 'RailwayTrackRight';
@@ -665,6 +682,12 @@ export class SoutheastBoxMap {
 			const perpX = Math.cos(yaw);
 			const perpZ = -Math.sin(yaw);
 			const baseY = s.isBridge ? s.y + 0.35 : s.y + 0.25;
+
+			dummy.position.set(s.x, baseY - 0.28, s.z);
+			dummy.rotation.set(0, yaw, 0);
+			dummy.scale.set(1, 1, 1);
+			dummy.updateMatrix();
+			ballast.setMatrixAt(i, dummy.matrix);
 
 			dummy.position.set(s.x, baseY, s.z);
 			dummy.rotation.set(0, yaw, 0);
@@ -683,13 +706,16 @@ export class SoutheastBoxMap {
 		sleepers.instanceMatrix.needsUpdate = true;
 		railL.instanceMatrix.needsUpdate = true;
 		railR.instanceMatrix.needsUpdate = true;
+		ballast.instanceMatrix.needsUpdate = true;
 		sleepers.frustumCulled = false;
 		railL.frustumCulled = false;
 		railR.frustumCulled = false;
+		ballast.frustumCulled = false;
+		ballast.receiveShadow = true;
 
-		this.ownedGeometries.push(sleeperGeo, railGeo);
-		this.ownedMaterials.push(sleeperMat, railMat);
-		this.rootGroup.add(sleepers, railL, railR);
+		this.ownedGeometries.push(sleeperGeo, railGeo, ballastGeo);
+		this.ownedMaterials.push(sleeperMat, railMat, ballastMat);
+		this.rootGroup.add(ballast, sleepers, railL, railR);
 	}
 
 	/* ---------------------------------------------- 5. Cannon.js Heightfield */
