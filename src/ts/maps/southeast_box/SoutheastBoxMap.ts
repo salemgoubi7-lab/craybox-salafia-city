@@ -131,8 +131,9 @@ export class SoutheastBoxMap {
 
 		this.buildTerrain(output);
 		this.buildOcean(output);
-		this.buildBridges(output.blueprint.bridges);
-		this.buildRailNetwork(output.blueprint);
+		// Roads, rail and bridges removed at the owner's request (2026-12-31):
+		// the plan-traced network rendered as disconnected black slabs.
+		// Terrain and ocean remain; rebuild a proper network before re-enabling.
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
 		this.buildRoadSurface();
 
@@ -146,17 +147,25 @@ export class SoutheastBoxMap {
 	/* ------------------------------------------- 0. Salafia City road infrastructure */
 	private buildRoadInfrastructure(output: BlueprintAnalysisOutput): void {
 		const started = performance.now();
-		// The plan-traced network is authoritative (all four islands, exact plan geometry).
-		// Fall back to the procedural single-island generator only if tracing found nothing.
+		// Roads removed at the owner's request: keep an empty network object so
+		// downstream consumers (grading, meshes, audit hooks) stay valid no-ops.
 		const planChains = output.blueprint.planRoads ?? [];
-		const network = buildPlanRoadNetwork({
-			getHeightAt: this.getHeightAt,
-			bridges: output.blueprint.bridges,
-			spawn: output.blueprint.spawn.player,
+		const network: RoadNetwork = {
+			island: [],
+			roads: [],
+			intersections: [],
+			blocks: [],
+			pads: [],
 			seaLevel: SEA_LEVEL,
-			worldHalf: WORLD_HALF,
-			planRoads: planChains,
-		});
+			stats: {
+				roads: 0,
+				atGradeRoads: 0,
+				elevatedRoads: 0,
+				intersections: 0,
+				blocks: 0,
+				lengthM: 0,
+			},
+		};
 		const grade = gradeTerrainForRoads(output.blueprint.terrainGrid, network, {
 			gridRes: GRID_RES,
 			worldSize: WORLD_SIZE,
