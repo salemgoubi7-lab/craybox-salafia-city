@@ -10,3 +10,6 @@ coverage/
 
 # agent memory
 .openhands/
+
+# QA artefacts (screenshots are large; reports stay in git)
+tools/qa-output/screens/

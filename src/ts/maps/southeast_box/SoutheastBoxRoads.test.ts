@@ -1,17 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-RoadIntersection,
-RoadPath,
-RoadStation,
-TerrainField,
-buildRoadMeshes,
-buildTerrainField,
-coastalRingAtDistance,
-gradeTerrainForRoads,
-polylineLength,
-traceContours,
-traceShorelines,
+	RoadIntersection,
+	RoadPath,
+	RoadStation,
+	TerrainField,
+	buildRoadMeshes,
+	buildTerrainField,
+	coastalRingAtDistance,
+	gradeTerrainForRoads,
+	polylineLength,
+	traceContours,
+	traceShorelines,
+	DECK_STRIPS,
+	DECK_HALVES,
 } from './SoutheastBoxRoads';
 
 const SEA_LEVEL = 0;
@@ -139,7 +141,7 @@ test('buildRoadMeshes lays asphalt, curbs, sidewalks and colliders for an at-gra
 const road = straightRoad('street_a', 0, 0, 400);
 const set = buildRoadMeshes(flatNetwork([road]), { getHeightAt: () => 10 });
 
-assert.equal(set.stats.asphaltQuads, (road.stations.length - 1) * 2);
+assert.equal(set.stats.asphaltQuads, (road.stations.length - 1) * DECK_STRIPS * DECK_HALVES);
 assert.ok(set.stats.sidewalkQuads > 0, 'sidewalks are generated');
 assert.ok(set.stats.collidersByKind.sidewalk > 0, 'sidewalk colliders are generated');
 assert.equal(set.stats.collidersByKind.deck, 0);

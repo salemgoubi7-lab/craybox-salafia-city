@@ -7,7 +7,7 @@ export const SEA_LEVEL = 0.0;
 export const WATER_LEVEL = SEA_LEVEL;
 export const MAX_ELEVATION = 420;
 export const BRIDGE_DECK_Y = 35;
-export const GRID_RES = 160; // 161 x 161 heightfield vertices (50 m spacing)
+export const GRID_RES = 320; // 321 x 321 heightfield vertices (25 m spacing — fine enough to grade a road corridor)
 export const ANALYSIS_RES = 512; // Fast, accurate mask/bridge/rail extraction
 export const TEXTURE_RES = 1024; // Crisp terrain & ocean depth textures
 
@@ -1080,16 +1080,9 @@ function buildTerrainCanvas(
 				b = lerp(b, sbnd, sandT * 0.92);
 			}
 
-			// Crisp asphalt land roads & gravel railway beds drawn directly from Layout Map
-			if (cls === PxClass.Road && !isBridge) {
-				r = 62 + grain * 0.25;
-				g = 66 + grain * 0.25;
-				b = 72 + grain * 0.25;
-			} else if (cls === PxClass.Rail && !isBridge) {
-				r = 108 + grain * 0.3;
-				g = 96 + grain * 0.28;
-				b = 84 + grain * 0.25;
-			}
+			// The layout map's road/rail pixels are deliberately NOT baked into the terrain texture:
+			// the real 3D network owns the pavement, and painting the source map left grey blotches
+			// and rust-red rail dashes smeared across the grass.
 
 			dst[o] = clamp(Math.round(r), 0, 255);
 			dst[o + 1] = clamp(Math.round(g), 0, 255);

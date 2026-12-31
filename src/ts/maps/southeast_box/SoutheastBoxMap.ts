@@ -79,6 +79,9 @@ export class SoutheastBoxMap {
 
 		// Expose terrain query globally for vehicles/debugging
 		(window as any).getTerrainHeightAt = (x: number, z: number) => this.getGroundHeight(x, z);
+		// Inspection hooks: the road QA pipeline drives the camera and reads perf counters.
+		(window as any).CRAYBOX_CAMERA = this.world.camera;
+		(window as any).CRAYBOX_WORLD = this.world;
 
 		// Expose future GitHub manifest loader bound directly to the live scene & CSM
 		window.loadCrayboxAssetsFromRepo = (manifestUrl: string) =>

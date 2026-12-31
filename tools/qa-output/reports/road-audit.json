@@ -1,0 +1,56 @@
+{
+ "generatedAt": "2026-12-31T18:29:35.728Z",
+ "step": 1,
+ "samples": 7424302,
+ "triangles": 327112,
+ "roadsInspected": 90,
+ "lengthM": 90539,
+ "summary": {
+  "terrain-clipping": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "floating-surface": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "sidewalk-overlap": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "missing-curb": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "disconnected-junction": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "extreme-slope": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  },
+  "cross-slope": {
+   "critical": 0,
+   "warning": 0,
+   "worst": 0,
+   "roads": 0
+  }
+ },
+ "hotspots": [],
+ "defects": [],
+ "critical": 0,
+ "passed": true
+}
