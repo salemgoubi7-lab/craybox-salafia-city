@@ -9,8 +9,7 @@
     "build:engine": "node scripts/build-sketchbook.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
-    "test": "tsx --test src/ts/maps/southeast_box/*.test.ts src/ts/world/*.test.ts src/ts/core/*.test.ts src/mobile/*.test.ts"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

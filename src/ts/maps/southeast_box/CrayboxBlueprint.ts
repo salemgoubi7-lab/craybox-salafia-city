@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CityMaskSource } from './CityMasks';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 
 export const WORLD_SIZE = 8000;
 export const WORLD_HALF = WORLD_SIZE / 2;
@@ -124,19 +124,42 @@ export interface CrayboxBlueprint {
 	};
 }
 
+export interface RepoAssetEntry {
+	id: string;
+	url: string;
+	category: AssetSlotCategory;
+	biome?: BiomeId;
+	subtype?: string;
+	targetHeight?: number;
+	targetFootprint?: number;
+	maxCount?: number;
+	castShadow?: boolean;
+}
+
+export interface RepoAssetManifest {
+	baseUrl?: string;
+	assets: RepoAssetEntry[];
+}
+
+export interface RepoLoadResult {
+	loaded: number;
+	placed: number;
+	skipped: number;
+	errors: string[];
+}
+
 export interface BlueprintAnalysisOutput {
 	blueprint: CrayboxBlueprint;
 	terrainCanvas: HTMLCanvasElement;
 	oceanCanvas: HTMLCanvasElement;
 	getHeightAt: (x: number, z: number) => number;
-	/** Road/rail/water raster plus distance fields, consumed by the procedural city builder. */
-	masks: CityMaskSource;
 }
 
 declare global {
 	interface Window {
 		CRAYBOX_BLUEPRINT?: CrayboxBlueprint;
 		exportCrayboxBlueprint?: () => void;
+		loadCrayboxAssetsFromRepo?: (manifestUrl: string) => Promise<RepoLoadResult>;
 	}
 }
 
@@ -939,24 +962,11 @@ export async function analyzeCrayboxMaps(): Promise<BlueprintAnalysisOutput> {
 	window.CRAYBOX_BLUEPRINT = blueprint;
 	window.exportCrayboxBlueprint = exportCrayboxBlueprint;
 
-	// Raster + distance fields handed to the procedural city builder.
-	const masks: CityMaskSource = {
-		resolution: N,
-		worldSize: WORLD_SIZE,
-		classes,
-		distanceToRoad: distToRoad,
-		distanceToWater: distToWater,
-		landMask,
-		bridgeMask,
-		distanceToLand: distToLand,
-	};
-
 	return {
 		blueprint,
 		terrainCanvas,
 		oceanCanvas,
 		getHeightAt,
-		masks,
 	};
 }
 
@@ -1158,4 +1168,131 @@ export function exportCrayboxBlueprint(): void {
 	a.click();
 	a.remove();
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Future GitHub / jsDelivr asset pipeline hook.
+ * Fetches a manifest.json, loads GLB/GLTF meshes, auto-normalizes scale & ground pivot via Box3,
+ * and populates window.CRAYBOX_BLUEPRINT.assetSlots with zero terrain/road rebuild!
+ */
+export async function loadCrayboxAssetsFromRepo(
+	manifestUrl: string,
+	options?: { scene?: THREE.Scene; csm?: any }
+): Promise<RepoLoadResult> {
+	const blueprint = window.CRAYBOX_BLUEPRINT;
+	const result: RepoLoadResult = { loaded: 0, placed: 0, skipped: 0, errors: [] };
+	if (!blueprint) {
+		result.errors.push('CRAYBOX_BLUEPRINT is not initialized yet.');
+		return result;
+	}
+
+	const worldScene: THREE.Scene | undefined =
+		options?.scene ?? (window as any).world?.graphicsWorld;
+	const csm: any = options?.csm ?? (window as any).world?.sky?.csm;
+	if (!worldScene) {
+		result.errors.push('Three.js Scene is not available.');
+		return result;
+	}
+
+	const res = await fetch(manifestUrl);
+	if (!res.ok) {
+		const msg = `Manifest HTTP ${res.status}: ${manifestUrl}`;
+		result.errors.push(msg);
+		return result;
+	}
+	const manifest = (await res.json()) as RepoAssetManifest;
+	const baseUrl = manifest.baseUrl
+		? manifest.baseUrl.endsWith('/') ? manifest.baseUrl : `${manifest.baseUrl}/`
+		: manifestUrl.slice(0, manifestUrl.lastIndexOf('/') + 1);
+
+	const container = new THREE.Group();
+	container.name = 'CrayboxRepoAssets';
+	worldScene.add(container);
+
+	const loader = new GLTFLoader();
+	const tmpBox = new THREE.Box3();
+	const tmpSize = new THREE.Vector3();
+	const tmpCenter = new THREE.Vector3();
+	const dummy = new THREE.Object3D();
+
+	for (const entry of manifest.assets || []) {
+		const pool = blueprint.assetSlots[entry.category] ?? [];
+		const matchingSlots = pool.filter((slot) => {
+			if (entry.biome && slot.biome !== entry.biome) return false;
+			if (entry.subtype && slot.subtype !== entry.subtype) return false;
+			return true;
+		});
+		const chosen = entry.maxCount ? matchingSlots.slice(0, entry.maxCount) : matchingSlots;
+		if (chosen.length === 0) {
+			result.skipped += 1;
+			continue;
+		}
+
+		const modelUrl = /^https?:\/\//i.test(entry.url) ? entry.url : `${baseUrl}${entry.url}`;
+		try {
+			const gltf = await new Promise<any>((resolve, reject) => {
+				loader.load(modelUrl, resolve, undefined, reject);
+			});
+			const root: THREE.Object3D = gltf.scene;
+			root.updateMatrixWorld(true);
+
+			// Normalize scale & bottom-center pivot via Box3
+			tmpBox.setFromObject(root);
+			tmpBox.getSize(tmpSize);
+			tmpBox.getCenter(tmpCenter);
+			let scale = 1;
+			if (entry.targetHeight && tmpSize.y > 0.001) {
+				scale = entry.targetHeight / tmpSize.y;
+			} else if (entry.targetFootprint && Math.max(tmpSize.x, tmpSize.z) > 0.001) {
+				scale = entry.targetFootprint / Math.max(tmpSize.x, tmpSize.z);
+			}
+			root.scale.setScalar(scale);
+			root.position.set(-tmpCenter.x * scale, -tmpBox.min.y * scale, -tmpCenter.z * scale);
+			root.updateMatrixWorld(true);
+
+			// Collect meshes for fast InstancedMesh placement
+			const meshes: THREE.Mesh[] = [];
+			root.traverse((child: any) => {
+				if (child.isMesh && child.geometry) {
+					if (csm?.setupMaterial && child.material) {
+						csm.setupMaterial(child.material);
+					}
+					meshes.push(child);
+				}
+			});
+
+			for (const srcMesh of meshes) {
+				const mat = Array.isArray(srcMesh.material)
+					? (srcMesh.material[0] as THREE.Material).clone()
+					: (srcMesh.material as THREE.Material).clone();
+				if (csm?.setupMaterial) csm.setupMaterial(mat);
+				const inst = new THREE.InstancedMesh(srcMesh.geometry, mat, chosen.length);
+				inst.name = `repo_${entry.id}_${srcMesh.name}`;
+				inst.castShadow = entry.castShadow === true;
+				inst.receiveShadow = true;
+
+				const localMat = srcMesh.matrixWorld.clone();
+				const slotMat = new THREE.Matrix4();
+				for (let i = 0; i < chosen.length; i += 1) {
+					const s = chosen[i];
+					dummy.position.set(s.x, s.y, s.z);
+					dummy.rotation.set(0, (s.rotationY * Math.PI) / 180, 0);
+					dummy.scale.setScalar(1);
+					dummy.updateMatrix();
+					slotMat.multiplyMatrices(dummy.matrix, localMat);
+					inst.setMatrixAt(i, slotMat);
+				}
+				inst.instanceMatrix.needsUpdate = true;
+				inst.frustumCulled = false;
+				container.add(inst);
+			}
+
+			result.loaded += 1;
+			result.placed += chosen.length;
+		} catch (err: any) {
+			result.errors.push(`${entry.id}: ${err?.message || String(err)}`);
+		}
+	}
+
+	return result;
 }
