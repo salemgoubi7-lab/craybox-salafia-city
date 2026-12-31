@@ -24,7 +24,6 @@ import {
 	buildPlanRoadNetwork,
 	gradeTerrainForRoads,
 } from './SoutheastBoxRoads';
-import { buildRoadsFromPack } from './RoadPackBuilder';
 
 export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
 export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
@@ -132,16 +131,8 @@ export class SoutheastBoxMap {
 
 		this.buildTerrain(output);
 		this.buildOcean(output);
-		// Roads are now assembled ONLY from the ready-made modular road pack
-		// (owner-supplied GLB pieces placed along the plan chains). Rail and
-		// bridges stay removed until the owner's rail pack arrives.
-		try {
-			const pack = await buildRoadsFromPack(output.blueprint.planRoads ?? [], (x, z) => this.getHeightAt(x, z), SEA_LEVEL);
-			this.rootGroup.add(pack.group);
-			console.info(`[RoadPack] placed ${pack.piecesPlaced} pack pieces over ${pack.chainsUsed} plan chains.`);
-		} catch (err) {
-			console.error('[RoadPack] Failed to assemble pack roads:', err);
-		}
+		// All roads removed at the owner's explicit instruction: no road
+		// meshes are built or added. Terrain, ocean and physics only.
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
 		this.buildRoadSurface();
 
