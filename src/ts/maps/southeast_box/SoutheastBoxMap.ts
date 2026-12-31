@@ -15,9 +15,12 @@ import {
 	WORLD_HALF,
 	WORLD_SIZE,
 	analyzeCrayboxMaps,
+	classifyBiome,
 	exportCrayboxBlueprint,
-	loadCrayboxAssetsFromRepo,
 } from './CrayboxBlueprint';
+import { AssetRegistry } from './AssetRegistry';
+import { CityDistricts, CityDistrictStats } from './CityDistricts';
+import { CityBiome } from './CityBuilder';
 
 export const SOUTHEAST_BOX_SIZE = WORLD_SIZE; // 8000 m
 export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
@@ -25,7 +28,9 @@ export const SOUTHEAST_BOX_HALF = WORLD_HALF; // 4000 m
 /**
  * Phase 1 — CRAY BOX 4-Island Archipelago built deterministically from the 3 official maps:
  * Layout Map (water / land / road / rail), Heightmap (relief), and 3D Satellite Render (biome colors).
- * Exposes window.CRAYBOX_BLUEPRINT, exportCrayboxBlueprint(), and loadCrayboxAssetsFromRepo().
+ * Also queues the procedural city (external GLB library + instanced districts) as a second
+ * loading task once terrain, ocean, bridges, rail, and heightfield physics are live.
+ * Exposes window.CRAYBOX_BLUEPRINT and exportCrayboxBlueprint().
  */
 export class SoutheastBoxMap {
 	private world: World;
@@ -43,6 +48,9 @@ export class SoutheastBoxMap {
 	private building: boolean = false;
 	private pendingSpawn: LoadingManager | null = null;
 	private disposed: boolean = false;
+	private city: CityDistricts | null = null;
+	private cityRegistry: AssetRegistry | null = null;
+	private cityPromise: Promise<void> | null = null;
 
 	constructor(world: World) {
 		this.world = world;
@@ -72,13 +80,6 @@ export class SoutheastBoxMap {
 
 		// Expose terrain query globally for vehicles/debugging
 		(window as any).getTerrainHeightAt = (x: number, z: number) => this.getGroundHeight(x, z);
-
-		// Expose future GitHub manifest loader bound directly to the live scene & CSM
-		window.loadCrayboxAssetsFromRepo = (manifestUrl: string) =>
-			loadCrayboxAssetsFromRepo(manifestUrl, {
-				scene: this.world.graphicsWorld,
-				csm: this.world.sky?.csm,
-			});
 	}
 
 	public spawnEntities(loadingManager: LoadingManager): void {
@@ -91,11 +92,15 @@ export class SoutheastBoxMap {
 		if (this.building) return;
 		this.building = true;
 
+		// Warm the GLB cache in parallel with the map analysis: the 100+ models download from the
+		// public CDN while the layout/height/satellite images are still being classified.
+		this.prewarmCityAssets();
+
 		const tracker = loadingManager.addLoadingEntry('blueprint:archipelago');
 		analyzeCrayboxMaps()
 			.then((output) => {
 				if (this.disposed) return;
-				this.assembleWorld(output);
+				this.assembleWorld(output, loadingManager);
 				this.built = true;
 				this.building = false;
 				if (this.pendingSpawn) {
@@ -111,7 +116,7 @@ export class SoutheastBoxMap {
 			});
 	}
 
-	private assembleWorld(output: BlueprintAnalysisOutput): void {
+	private assembleWorld(output: BlueprintAnalysisOutput, loadingManager: LoadingManager): void {
 		this.blueprint = output.blueprint;
 		this.getHeightAt = output.getHeightAt;
 
@@ -120,6 +125,10 @@ export class SoutheastBoxMap {
 		this.buildBridges(output.blueprint.bridges);
 		this.buildRailNetwork(output.blueprint);
 		this.buildHeightfieldPhysics(output.blueprint.terrainGrid);
+
+		// Terrain, ocean, bridges, rail and the heightfield collider are live: the city is a
+		// secondary loading task so nothing here depends on it.
+		this.queueCityBuild(loadingManager, output);
 
 		console.info(
 			`[CRAY BOX Blueprint ready] ${output.blueprint.stats.bridges} bridges, ` +
@@ -654,6 +663,99 @@ export class SoutheastBoxMap {
 		this.exportButton = btn;
 	}
 
+	/**
+	 * Starts downloading the external model library immediately so the byte transfer overlaps with
+	 * the (CPU bound) map analysis instead of starting after it.
+	 */
+	private prewarmCityAssets(): void {
+		if (this.cityRegistry || this.disposed) return;
+		this.cityRegistry = new AssetRegistry({ csm: this.world.sky?.csm ?? null });
+		this.cityRegistry.prefetch();
+	}
+
+	/**
+	 * Secondary loading task: build the procedural city once the world geometry exists.
+	 * Registered as its own `LoadingManager` entry so the loading screen waits for it without
+	 * blocking the terrain/blueprint entry.
+	 */
+	private queueCityBuild(loadingManager: LoadingManager, output: BlueprintAnalysisOutput): void {
+		if (this.cityPromise || this.disposed) return;
+
+		const tracker = loadingManager.addLoadingEntry('city:districts');
+		const registry = this.cityRegistry ?? new AssetRegistry({ csm: this.world.sky?.csm ?? null });
+
+		this.cityPromise = CityDistricts.create({
+			masks: output.masks,
+			getHeightAt: output.getHeightAt,
+			classifyBiome: (x, z) => classifyBiome(x, z) as CityBiome,
+			biomeStats: output.blueprint.biomes,
+			seaLevel: SEA_LEVEL,
+			worldHalf: WORLD_HALF,
+			host: {
+				scene: this.world.graphicsWorld,
+				physicsWorld: this.world.physicsWorld,
+				chunkManager: this.world.chunkManager,
+				csm: this.world.sky?.csm ?? null,
+				registerUpdatable: (updatable) => this.world.registerUpdatable(updatable as never),
+				getPlayerPosition: () => this.getStreamingAnchor(),
+				createStaticBox: (halfExtents, position, yaw) => {
+					const body = new CANNON.Body({ mass: 0 });
+					const shape = new CANNON.Box(new CANNON.Vec3(halfExtents.x, halfExtents.y, halfExtents.z));
+					shape.collisionFilterMask = ~CollisionGroups.TrimeshColliders;
+					body.addShape(shape);
+					body.position.set(position.x, position.y, position.z);
+					body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yaw);
+					body.computeAABB();
+					return body;
+				},
+			},
+			registry,
+			concurrency: 12,
+			deadlineMs: 22000,
+			onProgress: (progress) => {
+				if (tracker) tracker.progress = Math.min(0.98, progress.fraction * 0.9);
+			},
+		})
+			.then((city) => {
+				if (this.disposed) {
+					city.dispose();
+					return;
+				}
+				this.city = city;
+				const stats: CityDistrictStats = city.getStats();
+				(window as any).crayBoxCity = stats;
+				console.info(
+					`[CRAY BOX City] ${stats.buildings} buildings / ${stats.natureProps} nature props / ` +
+						`${stats.streetProps} street props, ${stats.assetsLoaded} models ` +
+						`(${stats.assetsFailed} failed, ${stats.assetsDeferred} deferred), ` +
+						`${stats.batches} batches (${stats.activeBatches} active), ` +
+						`load ${stats.loadMs} ms + build ${stats.buildMs} ms.`
+				);
+				if (stats.assetsFailed > 0) {
+					console.warn('[CRAY BOX City] Failed models:', city.registry.errors);
+				}
+			})
+			.catch((err) => {
+				console.error('[CRAY BOX City] Procedural city build failed:', err);
+			})
+			.finally(() => {
+				if (tracker) tracker.progress = 1;
+				loadingManager.doneLoading(tracker);
+			});
+	}
+
+	/** Streaming anchor: the controlled vehicle, the player, or the camera. */
+	private getStreamingAnchor(): { x: number; y: number; z: number } {
+		const character = this.world.characters?.[0];
+		if (character) {
+			const controlled = character.controlledObject as unknown as { position?: THREE.Vector3 } | undefined;
+			if (controlled?.position) return controlled.position;
+			if (character.position) return character.position;
+		}
+		const camera = this.world.camera;
+		return camera ? camera.position : { x: 0, y: 0, z: 0 };
+	}
+
 	public getGroundHeight(x: number, z: number): number {
 		return this.getHeightAt(x, z);
 	}
@@ -670,6 +772,14 @@ export class SoutheastBoxMap {
 
 	public dispose(): void {
 		this.disposed = true;
+		if (this.city) {
+			this.city.dispose();
+			this.city = null;
+		} else if (this.cityRegistry) {
+			this.cityRegistry.dispose();
+		}
+		this.cityRegistry = null;
+		this.cityPromise = null;
 		if ((window as any).getTerrainHeightAt) {
 			delete (window as any).getTerrainHeightAt;
 		}
