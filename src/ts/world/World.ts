@@ -110,14 +110,14 @@ export class World
 		// MSAA + a 1.5x pixel-ratio cap: sharp silhouette edges on the road, sidewalk and fences
 		// without the fill-rate cost of a full-DPR buffer on high-density phone screens.
 		this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+		this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
 		this.renderer.setSize(window.innerWidth, window.innerHeight);
 		this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
 		this.renderer.toneMappingExposure = 0.95;
 		// Authored palette is sRGB; encode on output so vertex colours land on their hex values.
 		this.renderer.outputEncoding = THREE.sRGBEncoding;
 		this.renderer.shadowMap.enabled = true;
-		this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+		this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
 		this.generateHTML();
 
@@ -127,7 +127,7 @@ export class World
 			if (scope.isDisposed) return;
 			const width = window.innerWidth;
 			const height = window.innerHeight;
-			const currentPixelRatio = Math.min(scope.renderer.getPixelRatio(), 1.5);
+			const currentPixelRatio = Math.min(scope.renderer.getPixelRatio(), 1);
 
 			scope.camera.aspect = width / height;
 			scope.camera.updateProjectionMatrix();
@@ -806,7 +806,7 @@ export class World
 		if (this.composer) return;
 		const renderPass = new RenderPass(this.graphicsWorld, this.camera);
 		const fxaaPass = new ShaderPass(FXAAShader);
-		const pixelRatio = Math.min(this.renderer.getPixelRatio(), 1.5);
+		const pixelRatio = Math.min(this.renderer.getPixelRatio(), 1);
 		fxaaPass.material['uniforms'].resolution.value.set(
 			1 / (window.innerWidth * pixelRatio),
 			1 / (window.innerHeight * pixelRatio)
@@ -816,7 +816,7 @@ export class World
 		// Selective-feel bloom: high threshold so only HDR sources (sun disc,
 		// water sun glitter, sky highlights) glow; strength kept cinematic-low.
 		const bloomPass = new UnrealBloomPass(
-			new THREE.Vector2(window.innerWidth * pixelRatio, window.innerHeight * pixelRatio),
+			new THREE.Vector2(window.innerWidth * pixelRatio * 0.5, window.innerHeight * pixelRatio * 0.5),
 			0.35, // strength
 			0.55, // radius
 			1.0 // threshold (HDR only)

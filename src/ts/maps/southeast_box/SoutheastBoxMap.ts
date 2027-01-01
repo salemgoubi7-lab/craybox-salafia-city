@@ -417,8 +417,8 @@ export class SoutheastBoxMap {
 		const waterGeo = new THREE.PlaneBufferGeometry(20000, 20000, 1, 1);
 		waterGeo.rotateX(-Math.PI / 2);
 		const water = new Water(waterGeo, {
-			textureWidth: 512,
-			textureHeight: 512,
+			textureWidth: 256,
+			textureHeight: 256,
 			waterNormals,
 			sunDirection: sunDir.clone(),
 			sunColor: 0xffffff,
