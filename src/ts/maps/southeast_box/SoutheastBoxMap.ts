@@ -446,6 +446,17 @@ export class SoutheastBoxMap {
 
 		// Drive the official addon clock + sun; expose a CPU wave height
 		// helper for future buoyancy (boats/player).
+		// The addon's onBeforeRender re-renders the whole scene into the mirror
+		// target EVERY frame, ignoring the chunk culling. Throttle it: refresh
+		// the reflection only every 4th frame (~15 fps reflection is invisible
+		// at this world scale) — the water shader still animates every frame.
+		const origOnBeforeRender = water.onBeforeRender.bind(water);
+		let waterFrame = 0;
+		water.onBeforeRender = (renderer, scene, camera) => {
+			waterFrame += 1;
+			if (waterFrame % 4 !== 0) return;
+			origOnBeforeRender(renderer, scene, camera);
+		};
 		const tmpSun = new THREE.Vector3();
 		const getWaveHeightAt = (x: number, z: number, t: number) =>
 			SEA_LEVEL +
