@@ -20,3 +20,8 @@ tools/qa-output/reports/
 tools/shot_tmp_*.mjs
 tools/ref/
 *.tmp
+
+# Cloudflare Pages: use npm (bun.lock removed on purpose)
+package-lock.json
+bun.lock
+bun.lockb
